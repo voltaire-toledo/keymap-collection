@@ -145,6 +145,8 @@ export function formatChangelogHtml(release) {
  * @param {ReturnType<createStore>} [store] - Reactive application store
  */
 export function initUI(allLayers, grid, externalStore) {
+  const keyboardsById = new Map(KEYBOARD_CATALOG.map((keyboard) => [keyboard.id, keyboard]));
+  const getKeyboard = (keyboardId) => keyboardsById.get(keyboardId);
   // ---------------------------------------------------------------------------
   // 1. Cached DOM Elements
   // ---------------------------------------------------------------------------
@@ -246,7 +248,19 @@ export function initUI(allLayers, grid, externalStore) {
       dom.matrixHold.textContent = matrix.hold;
       dom.matrixDance.textContent = matrix.dance;
       dom.matrixLong.textContent = matrix.long;
-      dom.matrixCombo.innerHTML = matrix.combo;
+
+      if (dom.matrixCombo) {
+        dom.matrixCombo.replaceChildren();
+        if (matrix.combo) {
+          const lines = String(matrix.combo).split(/\r?\n|<br\s*\/?>/i);
+          lines.forEach((line, index) => {
+            if (index > 0) {
+              dom.matrixCombo.appendChild(document.createElement("br"));
+            }
+            dom.matrixCombo.appendChild(document.createTextNode(line));
+          });
+        }
+      }
 
       const setCellState = (cellEl, valEl, val) => {
         if (!cellEl || !valEl) return;
@@ -352,7 +366,7 @@ export function initUI(allLayers, grid, externalStore) {
 
   function renderStage(state) {
     const { keyboardId, layerId } = state;
-    const keyboard = KEYBOARD_CATALOG.find((k) => k.id === keyboardId);
+    const keyboard = getKeyboard(keyboardId);
 
     if (keyboardId === "b1pro") {
       const csStage = document.getElementById("coming-soon-stage");
@@ -497,7 +511,7 @@ export function initUI(allLayers, grid, externalStore) {
 
   function openChangelogModal() {
     const state = store.getState();
-    const keyboard = KEYBOARD_CATALOG.find((k) => k.id === state.keyboardId);
+    const keyboard = getKeyboard(state.keyboardId);
     if (!keyboard) return;
 
     const release = keyboard.releases?.find((r) => r.id === state.releaseId) || keyboard.releases?.[0] || null;
@@ -652,7 +666,7 @@ export function initUI(allLayers, grid, externalStore) {
     if (!dom.versionSelectEl) return;
     dom.versionSelectEl.innerHTML = "";
 
-    const keyboard = KEYBOARD_CATALOG.find((k) => k.id === keyboardId);
+    const keyboard = getKeyboard(keyboardId);
     const releases = keyboard?.releases || [];
 
     if (!releases.length) {
@@ -699,7 +713,7 @@ export function initUI(allLayers, grid, externalStore) {
   if (dom.versionSelectEl) {
     dom.versionSelectEl.addEventListener("change", (e) => {
       const releaseId = e.target.value;
-      const keyboard = KEYBOARD_CATALOG.find((k) => k.id === store.getState().keyboardId);
+      const keyboard = getKeyboard(store.getState().keyboardId);
       const rel = keyboard?.releases?.find((r) => r.id === releaseId) || null;
       store.setState({ releaseId });
       renderReleaseUI(rel);
@@ -738,6 +752,15 @@ export function initUI(allLayers, grid, externalStore) {
       { name: "Windows", platform: "win" },
     ];
 
+    // Pre-group layer IDs by platform in a single pass
+    const layersByPlatform = {};
+    for (const id in allLayers) {
+      const layer = allLayers[id];
+      if (layer && layer.platform) {
+        (layersByPlatform[layer.platform] ||= []).push(id);
+      }
+    }
+
     groups.forEach((group) => {
       const groupEl = document.createElement("div");
       groupEl.className = "sidebar-group";
@@ -747,20 +770,19 @@ export function initUI(allLayers, grid, externalStore) {
       labelEl.textContent = group.name;
       groupEl.appendChild(labelEl);
 
-      Object.keys(allLayers)
-        .filter((id) => allLayers[id].platform === group.platform)
-        .forEach((id) => {
-          const layer = allLayers[id];
-          const btn = document.createElement("button");
-          btn.className = "layer-btn";
-          btn.type = "button";
-          btn.dataset.layer = id;
-          btn.innerHTML = `<span class="num">${String(layer.num).padStart(2, "0")}</span><span>${escapeHtml(layer.name)}</span>`;
-          btn.addEventListener("click", () => {
-            store.setState({ layerId: id, selectedCoord: null, selectedCell: null });
-          });
-          groupEl.appendChild(btn);
+      const layerIds = layersByPlatform[group.platform] || [];
+      layerIds.forEach((id) => {
+        const layer = allLayers[id];
+        const btn = document.createElement("button");
+        btn.className = "layer-btn";
+        btn.type = "button";
+        btn.dataset.layer = id;
+        btn.innerHTML = `<span class="num">${String(layer.num).padStart(2, "0")}</span><span>${escapeHtml(layer.name)}</span>`;
+        btn.addEventListener("click", () => {
+          store.setState({ layerId: id, selectedCoord: null, selectedCell: null });
         });
+        groupEl.appendChild(btn);
+      });
 
       dom.layerSidebarEl.appendChild(groupEl);
     });
