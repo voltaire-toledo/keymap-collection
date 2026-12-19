@@ -5,6 +5,8 @@
 # so a CI build should match a local WSL build.
 set -euo pipefail
 ver=${1:?version}; out=${2:?outdir}
+mkdir -p "$out"
+out=$(cd "$out" && pwd)
 root=$(cd "$(dirname "$0")/../.." && pwd)
 src=$root/firmware/qmk/v1_max_ansi_encoder/vial8
 QMK_REPO=https://github.com/Tymon3310/vial-qmk.git
