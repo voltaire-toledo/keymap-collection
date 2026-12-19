@@ -31,6 +31,7 @@ jobs:
         run: |
           echo "Applying custom keymap and hardware overrides..."
           cp -r firmware/qmk/v1_max_ansi_encoder/qmk-overlay/* qmk_firmware/
+          find qmk_firmware/keyboards/keychron/v1_max -type f \( -name '*.mk' -o -name '*.c' -o -name '*.h' \) -exec sed -i 's/\r$//' {} +
 
       - name: Compile V1 Max Firmware (QMK CLI Container)
         run: |
@@ -38,7 +39,7 @@ jobs:
             -v "$GITHUB_WORKSPACE/qmk_firmware:/qmk_firmware" \
             -w /qmk_firmware \
             qmkfm/qmk_cli:latest \
-            qmk compile -kb keychron/v1_max/ansi_encoder -km default
+            bash -c "git config --global --add safe.directory '*' && qmk compile -kb keychron/v1_max/ansi_encoder -km default"
 
       - name: Find and Stage Firmware Binary
         run: |
