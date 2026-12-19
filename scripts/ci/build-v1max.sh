@@ -10,11 +10,11 @@ src=$root/firmware/qmk/v1_max_ansi_encoder/vial8
 QMK_REPO=https://github.com/Tymon3310/vial-qmk.git
 QMK_SHA=ab64ffa3b40b7eaf75b6b5eb756f200b5e42ea68
 
-if ! command -v arm-none-eabi-gcc >/dev/null; then
+if ! command -v arm-none-eabi-gcc >/dev/null || ! command -v dfu-suffix >/dev/null; then
   sudo_=$(command -v sudo || true)
   $sudo_ apt-get update -qq
   DEBIAN_FRONTEND=noninteractive $sudo_ apt-get install -y -qq git make python3-pip python3-venv \
-    gcc-arm-none-eabi binutils-arm-none-eabi libnewlib-arm-none-eabi
+    gcc-arm-none-eabi binutils-arm-none-eabi libnewlib-arm-none-eabi dfu-util
 fi
 arm-none-eabi-gcc --version | head -1
 
