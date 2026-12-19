@@ -140,13 +140,20 @@ export function formatChangelogHtml(release) {
 
 /**
  * Initializes and binds the complete User Interface and Event Loop.
- * @param {Record<string, Object>} allLayers - Complete dictionary of layer maps
- * @param {Array<Array<Array<number>>>} grid - Geometry bounding grid
+ * @param {Record<string, {layers: Object, grid: Array, viewBox: string, art: boolean,
+ *   groups?: Array<{name: string, platform: string}>, switchText?: (layer: Object) => string}>} boards
+ *   Per-keyboard data, keyed by catalog id. Keyboards without an entry show "Coming Soon".
  * @param {ReturnType<createStore>} [store] - Reactive application store
  */
-export function initUI(allLayers, grid, externalStore) {
-  const keyboardsById = new Map(KEYBOARD_CATALOG.map((keyboard) => [keyboard.id, keyboard]));
-  const getKeyboard = (keyboardId) => keyboardsById.get(keyboardId);
+export function initUI(boards, externalStore) {
+  let board = null;
+  let allLayers = {};
+  let grid = null;
+  function useBoard(id) {
+    board = boards[id] || null;
+    allLayers = board?.layers || {};
+    grid = board?.grid || null;
+  }
   // ---------------------------------------------------------------------------
   // 1. Cached DOM Elements
   // ---------------------------------------------------------------------------
@@ -216,7 +223,9 @@ export function initUI(allLayers, grid, externalStore) {
   const initialColorwayIdx = Math.max(0, COLORWAYS.findIndex((c) => c.id === activeDocColorway));
 
   const urlHash = location.hash.replace("#", "");
-  const defaultKeyboard = KEYBOARD_CATALOG[0];
+  const hashBoardId = Object.keys(boards).find((id) => boards[id].layers[urlHash] || id === urlHash);
+  const defaultKeyboard = KEYBOARD_CATALOG.find((k) => k.id === hashBoardId) || KEYBOARD_CATALOG[0];
+  useBoard(defaultKeyboard.id);
   const initialLayerId = allLayers[urlHash]
     ? urlHash
     : defaultKeyboard?.defaultLayer || Object.keys(allLayers)[0] || "m_base";
@@ -248,19 +257,7 @@ export function initUI(allLayers, grid, externalStore) {
       dom.matrixHold.textContent = matrix.hold;
       dom.matrixDance.textContent = matrix.dance;
       dom.matrixLong.textContent = matrix.long;
-
-      if (dom.matrixCombo) {
-        dom.matrixCombo.replaceChildren();
-        if (matrix.combo) {
-          const lines = String(matrix.combo).split(/\r?\n|<br\s*\/?>/i);
-          lines.forEach((line, index) => {
-            if (index > 0) {
-              dom.matrixCombo.appendChild(document.createElement("br"));
-            }
-            dom.matrixCombo.appendChild(document.createTextNode(line));
-          });
-        }
-      }
+      dom.matrixCombo.innerHTML = matrix.combo;
 
       const setCellState = (cellEl, valEl, val) => {
         if (!cellEl || !valEl) return;
@@ -341,7 +338,7 @@ export function initUI(allLayers, grid, externalStore) {
 
     if (dom.infoContext) {
       dom.infoContext.textContent = activeLayer
-        ? `${activeLayer.name} (${activeLayer.platform.toUpperCase()})`
+        ? `${activeLayer.name}${activeLayer.platform === "any" ? "" : ` (${activeLayer.platform.toUpperCase()})`}`
         : "Active Layer";
     }
 
@@ -366,17 +363,26 @@ export function initUI(allLayers, grid, externalStore) {
 
   function renderStage(state) {
     const { keyboardId, layerId } = state;
-    const keyboard = getKeyboard(keyboardId);
+    const keyboard = KEYBOARD_CATALOG.find((k) => k.id === keyboardId);
 
-    if (keyboardId === "b1pro") {
+    if (board) {
+      if (dom.overlay && board.viewBox) dom.overlay.setAttribute("viewBox", board.viewBox);
+      if (dom.boardImg) dom.boardImg.style.display = board.art ? "" : "none";
+      if (dom.boardWrap) dom.boardWrap.classList.toggle("no-art", !board.art);
+      const cwPicker = document.getElementById("colorway-picker");
+      if (cwPicker) cwPicker.style.display = board.art ? "" : "none";
+      if (dom.boardWrap && board.viewBox) {
+        const [, , vw, vh] = board.viewBox.split(" ");
+        dom.boardWrap.style.setProperty("--board-aspect", `${vw}/${vh}`);
+      }
       const csStage = document.getElementById("coming-soon-stage");
       if (csStage) csStage.remove();
 
       [dom.switchIndicator, dom.boardWrap, dom.infoPanel, dom.legend, dom.stagePlatform].forEach(
         (el) => el && (el.style.display = "")
       );
-      if (dom.colorwaySwatch) dom.colorwaySwatch.style.display = "";
-      if (dom.colorwaySlider) dom.colorwaySlider.style.display = "";
+      if (dom.colorwaySwatch) dom.colorwaySwatch.style.display = board.art ? "" : "none";
+      if (dom.colorwaySlider) dom.colorwaySlider.style.display = board.art ? "" : "none";
 
       if (dom.layerSidebarEl && !dom.layerSidebarEl.querySelector(".layer-btn")) {
         populateSidebar();
@@ -395,12 +401,15 @@ export function initUI(allLayers, grid, externalStore) {
           </span>
           <span class="stage-title-text">${String(layer.num).padStart(2, "0")} · ${escapeHtml(layerDisplayName)}</span>
         `;
-        dom.stagePlatform.textContent = layer.platform === "mac" ? "macOS" : "Windows";
+        dom.stagePlatform.textContent =
+          layer.platform === "mac" ? "macOS" : layer.platform === "win" ? "Windows" : keyboard?.firmware || "";
 
         // TASK-16: Derive switch indicator strictly from platform, eliminating magic numbers
         const isWindowsMode = layer.platform === "win";
-        dom.switchArrow.textContent = isWindowsMode ? "⚙" : "";
-        dom.switchText.textContent = isWindowsMode
+        dom.switchArrow.textContent = isWindowsMode || board.switchText ? "⚙" : "⌘";
+        dom.switchText.textContent = board.switchText
+          ? board.switchText(layer)
+          : isWindowsMode
           ? "Physical Win/Mac switch set to: WIN"
           : "Physical Win/Mac switch set to: MAC";
 
@@ -463,6 +472,7 @@ export function initUI(allLayers, grid, externalStore) {
             <span class="coming-soon-badge">Coming Soon</span>
             <h3>${keyboard ? keyboard.name : "Keyboard"} (${keyboard ? keyboard.firmware : ""})</h3>
             <p>Interactive keymap visualization and firmware assets for this keyboard target are currently under development.</p>
+            ${keyboard?.pageUrl ? `<p><a class="changelog-link-btn" href="${keyboard.pageUrl}">Open the ${keyboard.pageLabel || "reference page"} →</a></p>` : ""}
           </div>
         `;
       }
@@ -511,7 +521,7 @@ export function initUI(allLayers, grid, externalStore) {
 
   function openChangelogModal() {
     const state = store.getState();
-    const keyboard = getKeyboard(state.keyboardId);
+    const keyboard = KEYBOARD_CATALOG.find((k) => k.id === state.keyboardId);
     if (!keyboard) return;
 
     const release = keyboard.releases?.find((r) => r.id === state.releaseId) || keyboard.releases?.[0] || null;
@@ -636,7 +646,7 @@ export function initUI(allLayers, grid, externalStore) {
 
   // Document-wide click deselect
   document.addEventListener("click", (e) => {
-    if (!e.target.closest(".key")) {
+    if (!e.target.closest(".key, .lens")) {
       const state = store.getState();
       if (state.selectedCoord !== null) {
         store.setState({ selectedCoord: null, selectedCell: null });
@@ -666,7 +676,7 @@ export function initUI(allLayers, grid, externalStore) {
     if (!dom.versionSelectEl) return;
     dom.versionSelectEl.innerHTML = "";
 
-    const keyboard = getKeyboard(keyboardId);
+    const keyboard = KEYBOARD_CATALOG.find((k) => k.id === keyboardId);
     const releases = keyboard?.releases || [];
 
     if (!releases.length) {
@@ -703,9 +713,23 @@ export function initUI(allLayers, grid, externalStore) {
       dom.modelSelectEl.appendChild(opt);
     });
 
+    dom.modelSelectEl.value = defaultKeyboard.id;
     dom.modelSelectEl.addEventListener("change", (e) => {
       const keyboardId = e.target.value;
-      store.setState({ keyboardId });
+      useBoard(keyboardId);
+      const kb = KEYBOARD_CATALOG.find((k) => k.id === keyboardId);
+      if (board) {
+        populateSidebar();
+        populateMobilePicker();
+      }
+      store.setState({
+        keyboardId,
+        layerId: board
+          ? kb?.defaultLayer && allLayers[kb.defaultLayer] ? kb.defaultLayer : Object.keys(allLayers)[0]
+          : store.getState().layerId,
+        selectedCoord: null,
+        selectedCell: null,
+      });
       populateVersionSelector(keyboardId);
     });
   }
@@ -713,7 +737,7 @@ export function initUI(allLayers, grid, externalStore) {
   if (dom.versionSelectEl) {
     dom.versionSelectEl.addEventListener("change", (e) => {
       const releaseId = e.target.value;
-      const keyboard = getKeyboard(store.getState().keyboardId);
+      const keyboard = KEYBOARD_CATALOG.find((k) => k.id === store.getState().keyboardId);
       const rel = keyboard?.releases?.find((r) => r.id === releaseId) || null;
       store.setState({ releaseId });
       renderReleaseUI(rel);
@@ -747,19 +771,10 @@ export function initUI(allLayers, grid, externalStore) {
     `;
     dom.layerSidebarEl.appendChild(headerEl);
 
-    const groups = [
+    const groups = board?.groups || [
       { name: "macOS", platform: "mac" },
       { name: "Windows", platform: "win" },
     ];
-
-    // Pre-group layer IDs by platform in a single pass
-    const layersByPlatform = {};
-    for (const id in allLayers) {
-      const layer = allLayers[id];
-      if (layer && layer.platform) {
-        (layersByPlatform[layer.platform] ||= []).push(id);
-      }
-    }
 
     groups.forEach((group) => {
       const groupEl = document.createElement("div");
@@ -770,19 +785,20 @@ export function initUI(allLayers, grid, externalStore) {
       labelEl.textContent = group.name;
       groupEl.appendChild(labelEl);
 
-      const layerIds = layersByPlatform[group.platform] || [];
-      layerIds.forEach((id) => {
-        const layer = allLayers[id];
-        const btn = document.createElement("button");
-        btn.className = "layer-btn";
-        btn.type = "button";
-        btn.dataset.layer = id;
-        btn.innerHTML = `<span class="num">${String(layer.num).padStart(2, "0")}</span><span>${escapeHtml(layer.name)}</span>`;
-        btn.addEventListener("click", () => {
-          store.setState({ layerId: id, selectedCoord: null, selectedCell: null });
+      Object.keys(allLayers)
+        .filter((id) => allLayers[id].platform === group.platform)
+        .forEach((id) => {
+          const layer = allLayers[id];
+          const btn = document.createElement("button");
+          btn.className = "layer-btn";
+          btn.type = "button";
+          btn.dataset.layer = id;
+          btn.innerHTML = `<span class="num">${String(layer.num).padStart(2, "0")}</span><span>${escapeHtml(layer.name)}</span>`;
+          btn.addEventListener("click", () => {
+            store.setState({ layerId: id, selectedCoord: null, selectedCell: null });
+          });
+          groupEl.appendChild(btn);
         });
-        groupEl.appendChild(btn);
-      });
 
       dom.layerSidebarEl.appendChild(groupEl);
     });
@@ -790,15 +806,19 @@ export function initUI(allLayers, grid, externalStore) {
 
   populateSidebar();
 
-  if (dom.mobilePickerEl) {
+  function populateMobilePicker() {
+    if (!dom.mobilePickerEl) return;
     dom.mobilePickerEl.innerHTML = "";
     Object.keys(allLayers).forEach((id) => {
       const layer = allLayers[id];
       const opt = document.createElement("option");
       opt.value = id;
-      opt.textContent = `${layer.num} · ${layer.platform.toUpperCase()} ${layer.name}`;
+      opt.textContent = `${layer.num} · ${layer.platform === "any" ? "" : layer.platform.toUpperCase() + " "}${layer.name}`;
       dom.mobilePickerEl.appendChild(opt);
     });
+  }
+  populateMobilePicker();
+  if (dom.mobilePickerEl) {
     dom.mobilePickerEl.addEventListener("change", (e) => {
       store.setState({ layerId: e.target.value, selectedCoord: null, selectedCell: null });
     });

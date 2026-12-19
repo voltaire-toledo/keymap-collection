@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>V1 Max Vial Hardware Inspector</title>
+  <link rel="stylesheet" href="v1max.css" />
+  <script defer src="../js/studio.js"></script>
+</head>
+<body class="light">
+  <div class="page">
+    <header class="mast">
+      <h1>V1 Max Vial Hardware Inspector</h1>
+      <a href="../#v1_base">All keymaps</a>
+      <button id="theme" type="button" aria-label="Switch to dark mode">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path class="moon" d="M21 13A9 9 0 0 1 11 3 9 9 0 1 0 21 13Z"/>
+          <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+        </svg>
+      </button>
+    </header>
+    <p class="sub">Check your keymap after flashing firmware or editing it in Vial. <a href="#verify">Connect your keyboard</a></p>
+
+    <nav id="tabs" class="tabs" aria-label="Layers"></nav>
+
+    <section class="stage">
+      <div class="stage-head">
+        <h2 id="layer-title"></h2>
+        <p id="layer-desc"></p>
+        <div class="toggles">
+          <label><input type="checkbox" id="show-hex" /> Vial codes</label>
+          <label><input type="checkbox" id="show-src" /> QMK names</label>
+          <label><input type="checkbox" id="show-trans" checked /> Ghost base under ▽</label>
+        </div>
+      </div>
+      <svg id="board" role="img" aria-label="Keyboard layer"></svg>
+      <div class="knob" id="knob"></div>
+    </section>
+
+    <div class="grid2">
+      <section class="card" id="inspector">
+        <h3>Key</h3>
+        <p class="muted">Click a key.</p>
+      </section>
+
+      <section class="card" id="verify">
+        <h3>Compare with your V1 Max</h3>
+        <p>The inspector reads your key assignments and knob controls across all eight layers. Select a highlighted key to compare its Vial code with the reference on this page.</p>
+        <p><strong>Read-only.</strong> The inspector cannot change your keymap or flash firmware.</p>
+        <p class="muted" id="instructions">Use Chrome or Edge with WebHID. Connect by USB and close Vial so the browser can access your keyboard.</p>
+        <button id="connect" type="button" aria-describedby="instructions">Read from keyboard</button>
+        <p id="verify-status" role="status" class="muted"></p>
+      </section>
+    </div>
+
+    <section class="card">
+      <h3>Behaviour that isn't on the keycaps</h3>
+      <table class="facts">
+        <tr><th>Tap-hold timings</th><td>Tapping term 200 ms · Quick tap 200 ms · Flow Tap 150 ms · Permissive Hold on · Chordal Hold on.
+          Set once on first boot; Vial → <em>QMK Settings</em> shows and edits them.</td></tr>
+        <tr><th>Chordal Hold</th><td>Home-row mod + key on the <em>same hand</em> = tap. Mods work across hands. Top and bottom rows count as either hand.</td></tr>
+        <tr><th>Space = Nav</th><td>Within 150 ms of typing, Space always types a space (Flow Tap). Pause briefly before holding it.</td></tr>
+        <tr><th>Alt/GUI swap</th><td>Hold <kbd>Fn</kbd>+<kbd>Win</kbd>+<kbd>Alt</kbd> for 3 s. Swaps <em>every</em> Alt/GUI, home-row S/D included. Saved across reboots.
+          The key that now sends GUI glows amber for 5 s.</td></tr>
+        <tr><th>Mac/Win switch</th><td>Does <em>not</em> change layers. <strong>Mac</strong> = Alt/GUI swapped (Ctrl Opt Cmd) and Ctrl shortcuts sent as Cmd. <strong>Win</strong> = normal. Layer lights are always on (need RGB on).</td></tr>
+        <tr><th>Layer lights</th><td id="led-legend"></td></tr>
+        <tr><th>Other layer</th><td>Windows Alt codes; Num Lock is switched on automatically. Hold Shift for double lines.
+          Rounded corners need AutoHotkey v2:
+<pre>+F21::SendText "╭"
++F22::SendText "╮"
++F23::SendText "╰"
++F24::SendText "╯"</pre></td></tr>
+        <tr><th>Tap-dances</th><td>Built into firmware (200 ms between taps). In Vial they show as raw codes <code>0x7E..</code>; they can be moved but not edited there.</td></tr>
+        <tr><th>Factory reset</th><td>Hold <kbd>Fn</kbd>+<kbd>J</kbd>+<kbd>Z</kbd> for 3 s. Vial unlock: hold <kbd>Esc</kbd>+<kbd>Enter</kbd>.</td></tr>
+      </table>
+    </section>
+  </div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

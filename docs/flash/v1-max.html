@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flash the Keychron V1 Max (QMK + Vial, vial8)</title>
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+  <nav><a href="../index.html#v1max">&larr; Back to keymaps</a></nav>
+  <main>
+<h1 id="flash-the-keychron-v1-max-qmk--vial-vial8">Flash the Keychron V1 Max (QMK + Vial, vial8)</h1>
+<p>For the <strong>ANSI V1 Max with the knob</strong>. Other boards (ISO, JIS, no knob, plain V1) need different firmware: don't use this file.</p>
+<p>Allow about ten minutes. Use a USB-C data cable connected directly to your computer. All keycaps stay in place.</p>
+<h2 id="1-download-and-check-the-firmware">1. Download and check the firmware</h2>
+<p>Choose <strong>Download firmware</strong> on the <a href="../index.html#v1max">V1 Max keymap</a>. The example below uses the <a href="../play/downloads/keychron_v1_max_ansi_encoder_vial8-v0.7.bin">v0.7 ANSI knob build</a>. For another release, substitute its filename and verify the checksum against that release.</p>
+<p>In PowerShell, open the download folder and run</p>
+<pre class="powershell"><code>Get-FileHash .\keychron_v1_max_ansi_encoder_vial8-v0.7.bin -Algorithm SHA256</code></pre>
+<p>On macOS use <code>shasum -a 256</code> or on Linux use <code>sha256sum</code> followed by the filename. The site's v0.7 file should match <code>186fae2727b5b3c1a24f43e5514711ebbf29c005bd22c8654a8e6bbcec56ab02</code>. Stop if it differs.</p>
+<h2 id="2-install-dfu-util-once">2. Install dfu-util (once)</h2>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows</td>
+<td><code>scoop install dfu-util</code> (or <code>winget install --scope user dfu-util</code>)</td>
+</tr>
+<tr>
+<td>macOS</td>
+<td><code>brew install dfu-util</code></td>
+</tr>
+<tr>
+<td>Linux</td>
+<td><code>sudo apt install dfu-util</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-back-up-your-vial-layout">3. Back up your Vial layout</h2>
+<p>The first boot of a new version can reset the stored keymap. In Vial, use <strong>File → Save current layout</strong> to keep a <code>.vil</code> copy. Don't load an older <code>.vil</code> into a newer version if the release notes say the layers moved.</p>
+<h2 id="4-put-the-keyboard-into-bootloader-mode">4. Put the keyboard into bootloader mode</h2>
+<p><img src="img/v1max-1-switch.svg" alt="Back of the keyboard: mode switch on Cable and USB-C port highlighted" /></p>
+<ol type="1">
+<li>Set the rear connection switch to <strong>Cable</strong>. Close Vial and Keychron Launcher.</li>
+<li>Hold <strong>Esc</strong>, the top-left key, and disconnect the USB cable from the keyboard.</li>
+<li>Keep <strong>Esc</strong> held down as you reconnect the cable directly to the computer. Wait a few seconds, then release <strong>Esc</strong>.</li>
+</ol>
+<p><img src="img/v1max-2-esc.svg" alt="Hold the top-left Esc key while reconnecting USB to enter DFU mode" /></p>
+<p>The keyboard may stay dark. Verify that the computer sees the bootloader before continuing.</p>
+<pre class="powershell"><code>dfu-util -l</code></pre>
+<p>You should see lines starting <code>Found DFU: [0483:df11]</code>. If the device is missing, verify Cable mode, try a different data cable or USB port, then repeat the Esc sequence. Disconnect any other DFU devices before flashing.</p>
+<p>See <a href="https://www.keychron.com/pages/how-to-factory-reset-or-use-the-launcher-web-app-to-flash-firmware-for-your-keyboard">Keychron’s Esc procedure</a> for the USB reconnect sequence.</p>
+<h2 id="5-flash">5. Flash</h2>
+<pre class="powershell"><code>dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D keychron_v1_max_ansi_encoder_vial8-v0.7.bin</code></pre>
+<p>Expect <code>File downloaded successfully</code>.</p>
+<div class="warning">
+<div class="title">
+<p>Warning</p>
+</div>
+<p>A <code>Device's firmware is corrupt</code> message near the start is normal. <strong>Don't unplug during <code>Download</code></strong>; if it happens, go back to step 4 and flash again. The bootloader is in ROM, so the keyboard can always be recovered this way.</p>
+</div>
+<p>The keyboard restarts and lights up within about 3 seconds.</p>
+<h2 id="6-check-it-works">6. Check it works</h2>
+<ol type="1">
+<li>Open <a href="https://vial.rocks">https://vial.rocks</a> in Chrome or Edge (or the Vial app) and pick the Keychron V1 Max. You should see <strong>8 layer tabs</strong>.</li>
+<li>Type a few words, turn the knob for volume, then hold <strong>Fn</strong> and turn it for RGB brightness.</li>
+<li>Check your OS selection on the <a href="../index.html#v1max">V1 Max keymap</a>. The preview can show a newer version than the download.</li>
+</ol>
+<h2 id="go-back-to-stock-firmware">Go back to stock firmware</h2>
+<p>Download Keychron's V1 Max firmware from keychron.com and flash it the same way (steps 4–5), or use a stock backup made with: <code>dfu-util -d 0483:df11 -a 0 -s 0x08000000:262144 -U stock-backup.bin</code></p>
+
+  </main>
+</body>
+</html>

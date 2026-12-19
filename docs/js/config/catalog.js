@@ -95,7 +95,34 @@ export const KEYBOARD_CATALOG = [
     layout: "ANSI 75%",
     repoUrl: "https://github.com/voltaire-toledo/VT-QMK-V1Max",
     svgAssetDir: "assets/v1max",
+    defaultLayer: "v1_base",
+    pageUrl: "v1max/",
+    pageLabel: "vial8 verify page (reads the keyboard over WebHID)",
     releases: [
+      {
+        id: "vial8-0.8",
+        version: "vial8 v0.8",
+        name: "vial8 v0.8 (Vial, 8 layers)",
+        badge: "Pending QC",
+        status: "upcoming",
+        default: true,
+        date: "2026-12-13",
+        zipUrl: "#",
+        zipFilename: "keychron_v1_max_ansi_encoder_vial8.bin",
+        notes: "v0.7 on the keyboard (raw HID check passed); v0.8 built, not yet flashed. Awaiting hands-on QC. Full reference: v1max/.",
+        changelog: [
+          "**Firmware:** Vial (QMK) on Tymon3310/vial-qmk, v0.8, SHA-256 c866b777…55eb17.",
+          "**Layers:** 0 Base, 1 Fn, 2 Numpad, 3 Nav, 4 Symbols, 5 Other, 6 NoMods, 7 Spare.",
+          "**Fn:** ↑←↓→ = PgUp/Home/PgDn/End, Enter = GUI+Shift+X; lights only on Esc, Caps, BT1-3, QWER, J/Z, B and arrows.",
+          "**Numpad:** Esc returns to Base; F1-F12 send F13-F24.",
+          "**Home-row mods:** CGAS (Ctrl/Win/Alt/Shift), Chordal Hold, Flow Tap 150 ms, tapping term 200 ms.",
+          "**Alt/GUI swap:** Fn+Win+Alt held 3 s; the active GUI key glows 5 s.",
+          "**Mac/Win switch:** Mac swaps Alt/GUI and sends Ctrl shortcuts (copy, paste, zoom, close…) as Cmd; layer lights always on.",
+          "**Symbols:** bracket tap-dances on J K L , . (tap open, Shift close, double-tap pair); O/P = -/=.",
+          "**Lighting:** per-key layer colours; default Solid Reactive Cross, teal, 60% brightness, 75% speed; Cycle effects, Digital Rain and Jellybean removed.",
+          "**Other layer:** Alt-code symbols and box drawing; Shift+F21-F24 for AutoHotkey rounded corners."
+        ]
+      },
       {
         id: "rev1",
         version: "Rev 1",

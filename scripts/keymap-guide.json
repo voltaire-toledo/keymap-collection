@@ -1,0 +1,802 @@
+{
+  "b1LayerDescriptions": {
+    "base": "The rear switch changes modifiers, shortcuts and the function row. Both systems share all eight layers.",
+    "func": "Hold Fn or tap it once to toggle Function. Hold Fn and Esc for three seconds to exchange the function row.",
+    "num": "Hold Caps or toggle with Fn + Caps. Esc returns to Base.",
+    "nav1": "Hold Space or backslash, or tap Fn three times.",
+    "sym1": "Hold G or H, or tap Fn twice.",
+    "nomods": "Fn + Esc toggles plain typing. Fn still works.",
+    "other": "Hold Z for arrows on A through F and paired delimiters on J, K, L, comma and period.",
+    "spare": "Reserved for custom bindings. All keys pass through."
+  },
+  "b1LayerIndicators": {
+    "num": {
+      "color": "#ff6400",
+      "name": "orange"
+    },
+    "nomods": {
+      "color": "#ff0000",
+      "name": "red"
+    },
+    "other": {
+      "color": "#00ffff",
+      "name": "cyan"
+    },
+    "func": {
+      "color": "#ffffff",
+      "name": "white"
+    },
+    "sym1": {
+      "color": "#00ff00",
+      "name": "green"
+    },
+    "nav1": {
+      "color": "#b400ff",
+      "name": "purple"
+    }
+  },
+  "rearSwitches": {
+    "b1pro": [
+      {
+        "title": "Mac/Win switch",
+        "profile": true,
+        "options": [
+          [
+            "Mac",
+            "Mac modifiers and shortcuts. All eight layers stay available.",
+            "macOS"
+          ],
+          [
+            "Win",
+            "Windows modifiers and shortcuts. All eight layers stay available.",
+            "Windows"
+          ]
+        ]
+      },
+      {
+        "title": "Connection switch",
+        "default": "Cable",
+        "options": [
+          [
+            "BT",
+            "Connect via Bluetooth."
+          ],
+          [
+            "Cable",
+            "Use USB. Unplug to power off."
+          ],
+          [
+            "2.4G",
+            "Use the 2.4 GHz USB receiver."
+          ]
+        ]
+      }
+    ]
+  },
+  "definitions": {
+    "topics": {
+      "Home row mods": {
+        "intro": "Some letter keys can also work like Shift or Ctrl. Tap the key to type its letter. Hold it while you tap another key to use its other job.",
+        "example": "Tap `J` to type j. Hold `J` and tap `A` to type a capital A."
+      },
+      "Mac/Win switch": {
+        "summary": "Changes modifiers and shortcuts",
+        "layers": "All eight layers stay available.",
+        "guide": "https://github.com/voltaire-toledo/keymap-collection/blob/main/docs/v1-max-mac-win.md#what-changes-between-mac-and-windows",
+        "intro": "Set the rear switch to match your computer. This changes some shortcut and modifier keys. The switch on this page only changes the picture.",
+        "macOS": "On Mac, the bottom row starts with `Ctrl`, `Option`, `Command`. Hold `S` or `L` for `Option` and `D` or `K` for `Command`.",
+        "Windows": "On Windows, the bottom row starts with `Ctrl`, `Win`, `Alt`. Hold `S` or `L` for `Win`, `D` for `Alt` or `K` for `AltGr`."
+      },
+      "Nav shortcuts": {
+        "intro": "Hold `Space` for navigation and editing shortcuts. The rear switch changes some shortcuts for Mac or Windows.",
+        "example": "Close an app with `Alt` + `F4` on Windows or `Command` + `Q` on Mac. Use `Ctrl` + `Tab` on either system to change tabs."
+      },
+      "Temporary swap": {
+        "intro": "You can swap the Windows and Alt keys without changing the rear switch.",
+        "example": "Hold `Fn` + `Win` + `Alt` for 3 seconds. Move the rear switch to undo the swap."
+      },
+      "Layers": {
+        "intro": "A layer gives the same keys different jobs, like a second keyboard on top of the first.",
+        "example": "Hold `Space` to use the arrow and navigation keys. Let go to return to normal typing."
+      },
+      "MEH": {
+        "intro": "MEH holds three shortcut keys together. Hold it and tap another key to use a shortcut.",
+        "Windows": "MEH holds `Ctrl` + `Shift` + `Alt`.",
+        "macOS": "MEH holds `Ctrl` + `Shift` + `Command`."
+      },
+      "Hyper": {
+        "intro": "Tap `Tab` to move to the next field. Hold it to use Hyper, which presses four shortcut keys together.",
+        "Windows": "Hyper holds `Ctrl` + `Shift` + `Alt` + `Win`. Use it with another key for a shortcut.",
+        "macOS": "Hyper holds `Ctrl` + `Shift` + `Option` + `Command`. Use it with another key for a shortcut."
+      }
+    },
+    "b1pro": [
+      "Home row mods",
+      "Layers",
+      "Hyper"
+    ],
+    "v1max": [
+      "Home row mods",
+      "Mac/Win switch",
+      "Nav shortcuts",
+      "Temporary swap",
+      "Layers",
+      "MEH",
+      "Hyper"
+    ]
+  },
+  "knobTurns": {
+    "KC_VOLD": "Adjust volume",
+    "UG_VALD": "Adjust RGB brightness",
+    "C(KC_LEFT)": "Previous / next word",
+    "S(KC_LEFT)": "Extend selection left / right",
+    "S(KC_TAB)": "Previous / next cell",
+    "C(S(KC_TAB))": "Previous / next tab",
+    "KC_MPRV": "Previous / next track",
+    "C(KC_MINS)": "Adjust zoom"
+  },
+  "knobPress": {
+    "KC_MUTE": "Mute",
+    "UG_TOGG": "Toggle RGB",
+    "KC_ENT": "Enter",
+    "C(S(KC_RGHT))": "Extend selection",
+    "C(KC_0)": "Reset zoom",
+    "C(KC_W)": "Close tab",
+    "KC_MPLY": "Play / pause"
+  },
+  "short": {
+    "Backspace": "Bksp",
+    "Launchpad": "Apps",
+    "Mission Control": "View",
+    "Spotlight Search": "Find",
+    "Search": "Find",
+    "Task View": "View",
+    "Explorer": "Files",
+    "Caps Word": "Caps W",
+    "Mouse Btn 1": "L click",
+    "Mouse Btn 2": "R click",
+    "Brightness −": "☀−",
+    "Brightness +": "☀+",
+    "Lock Screen": "Lock",
+    "Previous Track": "Prev",
+    "Play/Pause": "Play",
+    "Next Track": "Next",
+    "Volume −": "Vol−",
+    "Volume +": "Vol+",
+    "⇄Numpad": "Num",
+    "Bright−": "☀−",
+    "Bright+": "☀+",
+    "→Base": "Base"
+  },
+  "finishes": {
+    "Porcelain": [
+      "#faf6e9",
+      "#b9b4a8"
+    ],
+    "Graphite": [
+      "#41403e",
+      "#151515"
+    ],
+    "Marine": [
+      "#dceaf0",
+      "#27556b"
+    ],
+    "Sage": [
+      "#e7edda",
+      "#899a81"
+    ],
+    "Retro Red": [
+      "#e4e1d9",
+      "#d34543"
+    ],
+    "Retro Blue": [
+      "#cbcac8",
+      "#9ca5b1"
+    ]
+  },
+  "macOS": {
+    "demos": [
+      {
+        "trigger": "G",
+        "name": "Symbols",
+        "layer": "sym1",
+        "code": "KeyG"
+      },
+      {
+        "trigger": "H",
+        "name": "Symbols",
+        "layer": "sym1",
+        "code": "KeyH"
+      },
+      {
+        "trigger": "Fn",
+        "name": "Function",
+        "layer": "func",
+        "code": null
+      },
+      {
+        "trigger": "Caps",
+        "name": "Numpad",
+        "layer": "num",
+        "code": null
+      },
+      {
+        "trigger": "Space",
+        "name": "Navigation",
+        "layer": "nav1",
+        "code": "Space"
+      },
+      {
+        "trigger": "Z",
+        "name": "Other",
+        "code": "KeyZ",
+        "layer": "other"
+      }
+    ],
+    "combos": [
+      {
+        "title": "Bluetooth profiles",
+        "icon": "M6 7l12 10-6 5V2l6 5L6 17",
+        "label": "Fn + 1 / 2 / 3",
+        "description": "Tap a number to reconnect. Hold it for 4 seconds to pair.",
+        "layer": "func",
+        "keys": [
+          "Fn",
+          "1",
+          "2",
+          "3"
+        ],
+        "shift": false
+      },
+      {
+        "title": "Fn tap dance",
+        "label": "Fn",
+        "description": "Hold for Function. Tap once to toggle Function, twice for Symbols or three times for Navigation.",
+        "icon": "M4 6h16v12H4z M8 10h8 M8 14h4",
+        "keys": [
+          "Fn"
+        ],
+        "layer": "base",
+        "shift": false
+      },
+      {
+        "title": "Plain typing and function row",
+        "label": "Fn + Esc",
+        "description": "Tap Esc while holding Fn to toggle NoMods. Hold both for 3 seconds to swap media and function keys for this OS.",
+        "icon": "M4 8h16l-4-4M20 16H4l4 4",
+        "keys": [
+          "Fn",
+          "Esc"
+        ],
+        "layer": "func",
+        "shift": false
+      },
+      {
+        "title": "Numpad lock",
+        "label": "Fn + Caps",
+        "keys": [
+          "Fn",
+          "Caps"
+        ],
+        "layer": "func",
+        "description": "Toggle Numpad, or hold Caps for temporary access. Esc returns to Base.",
+        "icon": "M5 3h14v18H5z M9 7h6M9 12h1M14 12h1M9 16h1M14 16h1",
+        "shift": false
+      },
+      {
+        "title": "Paired delimiters",
+        "label": "Z + J",
+        "keys": [
+          "Z",
+          "J"
+        ],
+        "layer": "other",
+        "description": "Hold Z and tap J, K or L for (), {} or []. Comma and period insert <> and </>.",
+        "icon": "M8 4H4v16h4M16 4h4v16h-4M12 8v8",
+        "shift": false
+      },
+      {
+        "title": "Battery level",
+        "label": "Fn + B",
+        "description": "Check the remaining battery charge.",
+        "icon": "M3 7h16v10H3z M21 10v4 M7 10v4 M11 10v4",
+        "keys": [
+          "Fn",
+          "B"
+        ],
+        "layer": "func",
+        "shift": false
+      },
+      {
+        "title": "Num Lock",
+        "label": "Fn + 6",
+        "description": "Toggle Num Lock for the embedded keypad.",
+        "icon": "M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3",
+        "keys": [
+          "Fn",
+          "6"
+        ],
+        "layer": "func",
+        "shift": false
+      },
+      {
+        "title": "Firmware update",
+        "icon": "M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5",
+        "label": "Fn + −",
+        "description": "Hold for 3 s to enter bootloader mode.",
+        "layer": "func",
+        "keys": [
+          "Fn",
+          "-"
+        ],
+        "shift": false
+      },
+      {
+        "title": "Bracket tap dance",
+        "icon": "M8 4H4v16h4M16 4h4v16h-4M12 8v8",
+        "label": "G or H + J / K / L",
+        "description": "Tap J, K or L for a closing bracket. Double-tap for a pair with the cursor inside. Comma and period insert <> and </> on double-tap.",
+        "layer": "sym1",
+        "keys": [
+          "G",
+          "H",
+          "J",
+          "K",
+          "L"
+        ],
+        "shift": false
+      },
+      {
+        "title": "Move the cursor",
+        "icon": "M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3",
+        "label": "Space + I / J / K / L",
+        "description": "Move up, left, down or right.",
+        "layer": "nav1",
+        "keys": [
+          "Space",
+          "I",
+          "J",
+          "K",
+          "L"
+        ],
+        "shift": false
+      },
+      {
+        "title": "Factory reset",
+        "icon": "M4 10a8 8 0 1 1 1 7M4 4v6h6",
+        "label": "Fn + J + Z",
+        "description": "Hold 3 s for factory reset. Clears pairings and settings.",
+        "layer": "func",
+        "keys": [
+          "Fn",
+          "J",
+          "Z"
+        ],
+        "shift": false
+      }
+    ]
+  },
+  "Windows": {
+    "demos": [
+      {
+        "trigger": "G",
+        "name": "Symbols",
+        "layer": "sym1",
+        "code": "KeyG"
+      },
+      {
+        "trigger": "H",
+        "name": "Symbols",
+        "layer": "sym1",
+        "code": "KeyH"
+      },
+      {
+        "trigger": "Fn",
+        "name": "Function",
+        "layer": "func",
+        "code": null
+      },
+      {
+        "trigger": "Caps",
+        "name": "Numpad",
+        "layer": "num",
+        "code": null
+      },
+      {
+        "trigger": "Space",
+        "name": "Navigation",
+        "layer": "nav1",
+        "code": "Space"
+      },
+      {
+        "trigger": "Z",
+        "name": "Other",
+        "code": "KeyZ",
+        "layer": "other"
+      }
+    ],
+    "combos": [
+      {
+        "title": "Bluetooth profiles",
+        "icon": "M6 7l12 10-6 5V2l6 5L6 17",
+        "label": "Fn + 1 / 2 / 3",
+        "description": "Tap a number to reconnect. Hold it for 4 seconds to pair.",
+        "layer": "func",
+        "keys": [
+          "Fn",
+          "1",
+          "2",
+          "3"
+        ],
+        "shift": false
+      },
+      {
+        "title": "Fn tap dance",
+        "label": "Fn",
+        "description": "Hold for Function. Tap once to toggle Function, twice for Symbols or three times for Navigation.",
+        "icon": "M4 6h16v12H4z M8 10h8 M8 14h4",
+        "keys": [
+          "Fn"
+        ],
+        "layer": "base",
+        "shift": false
+      },
+      {
+        "title": "Plain typing and function row",
+        "label": "Fn + Esc",
+        "description": "Tap Esc while holding Fn to toggle NoMods. Hold both for 3 seconds to swap media and function keys for this OS.",
+        "icon": "M4 8h16l-4-4M20 16H4l4 4",
+        "keys": [
+          "Fn",
+          "Esc"
+        ],
+        "layer": "func",
+        "shift": false
+      },
+      {
+        "title": "Numpad lock",
+        "label": "Fn + Caps",
+        "keys": [
+          "Fn",
+          "Caps"
+        ],
+        "layer": "func",
+        "description": "Toggle Numpad, or hold Caps for temporary access. Esc returns to Base.",
+        "icon": "M5 3h14v18H5z M9 7h6M9 12h1M14 12h1M9 16h1M14 16h1",
+        "shift": false
+      },
+      {
+        "title": "Paired delimiters",
+        "label": "Z + J",
+        "keys": [
+          "Z",
+          "J"
+        ],
+        "layer": "other",
+        "description": "Hold Z and tap J, K or L for (), {} or []. Comma and period insert <> and </>.",
+        "icon": "M8 4H4v16h4M16 4h4v16h-4M12 8v8",
+        "shift": false
+      },
+      {
+        "title": "Battery level",
+        "label": "Fn + B",
+        "description": "Check the remaining battery charge.",
+        "icon": "M3 7h16v10H3z M21 10v4 M7 10v4 M11 10v4",
+        "keys": [
+          "Fn",
+          "B"
+        ],
+        "layer": "func",
+        "shift": false
+      },
+      {
+        "title": "Num Lock",
+        "label": "Fn + 6",
+        "description": "Toggle Num Lock for the embedded keypad.",
+        "icon": "M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3",
+        "keys": [
+          "Fn",
+          "6"
+        ],
+        "layer": "func",
+        "shift": false
+      },
+      {
+        "title": "Firmware update",
+        "icon": "M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5",
+        "label": "Fn + −",
+        "description": "Hold for 3 s to enter bootloader mode.",
+        "layer": "func",
+        "keys": [
+          "Fn",
+          "-"
+        ],
+        "shift": false
+      },
+      {
+        "title": "Bracket tap dance",
+        "icon": "M8 4H4v16h4M16 4h4v16h-4M12 8v8",
+        "label": "G or H + J / K / L",
+        "description": "Tap J, K or L for a closing bracket. Double-tap for a pair with the cursor inside. Comma and period insert <> and </> on double-tap.",
+        "layer": "sym1",
+        "keys": [
+          "G",
+          "H",
+          "J",
+          "K",
+          "L"
+        ],
+        "shift": false
+      },
+      {
+        "title": "Move the cursor",
+        "icon": "M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3",
+        "label": "Space + I / J / K / L",
+        "description": "Move up, left, down or right.",
+        "layer": "nav1",
+        "keys": [
+          "Space",
+          "I",
+          "J",
+          "K",
+          "L"
+        ],
+        "shift": false
+      },
+      {
+        "title": "Factory reset",
+        "icon": "M4 10a8 8 0 1 1 1 7M4 4v6h6",
+        "label": "Fn + J + Z",
+        "description": "Hold 3 s for factory reset. Clears pairings and settings.",
+        "layer": "func",
+        "keys": [
+          "Fn",
+          "J",
+          "Z"
+        ],
+        "shift": false
+      },
+      {
+        "title": "Windows key lock",
+        "icon": "M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3",
+        "label": "Fn + Win",
+        "description": "Hold 3 s to toggle Windows key lock.",
+        "layer": "func",
+        "keys": [
+          "Fn",
+          "Win"
+        ],
+        "shift": false
+      },
+      {
+        "title": "Restart graphics driver",
+        "label": "Fn + V",
+        "description": "Send Win + Ctrl + Shift + B if the display stops responding.",
+        "icon": "M3 4h18v13H3z M12 17v4 M8 21h8",
+        "keys": [
+          "Fn",
+          "V"
+        ],
+        "layer": "func",
+        "shift": false
+      }
+    ]
+  },
+  "vial8": {
+    "demos": [
+      {
+        "trigger": "G",
+        "name": "Symbols",
+        "layer": "SYM",
+        "code": "KeyG"
+      },
+      {
+        "trigger": "H",
+        "name": "Symbols",
+        "layer": "SYM",
+        "code": "KeyH"
+      },
+      {
+        "trigger": "Caps",
+        "name": "Function",
+        "layer": "FN",
+        "code": null
+      },
+      {
+        "trigger": "Z",
+        "name": "Other",
+        "layer": "OTHER",
+        "code": "KeyZ"
+      },
+      {
+        "trigger": "Fn",
+        "name": "Function",
+        "layer": "FN",
+        "code": null
+      },
+      {
+        "trigger": "Space",
+        "name": "Navigation",
+        "layer": "NAV",
+        "code": "Space"
+      }
+    ],
+    "combos": [
+      {
+        "title": "Firmware and keyboard information",
+        "icon": "M12 11v6M12 7v1M4 4h16v16H4z",
+        "label": "Fn or Caps + V",
+        "description": "Types keyboard identity, serial number, firmware and QMK versions, settings, connection, wireless battery and uptime into the focused text field. Review the serial number before sharing.",
+        "layer": "FN",
+        "keys": [
+          "Fn",
+          "Caps",
+          "V"
+        ],
+        "shift": false
+      },
+      {
+        "title": "Plain typing",
+        "icon": "M2 5h20v14H2z M6 9h.5M10 9h.5M14 9h.5M18 9h.5M6 12h.5M10 12h.5M14 12h.5M18 12h.5M8 15h8",
+        "label": "Fn + Esc",
+        "description": "Toggle NoMods to type without home row mods. Holding Fn temporarily pauses NoMods.",
+        "layer": "FN",
+        "keys": [
+          "Fn",
+          "Esc"
+        ],
+        "shift": false
+      },
+      {
+        "title": "Repeat a line",
+        "icon": "M3 6h18M3 14h18M3 18h18",
+        "label": "Z + P",
+        "description": "On Windows, hold Z and then hold P to draw a horizontal line. Press Shift before P for a double line.",
+        "layer": "OTHER",
+        "keys": [
+          "Z",
+          "P"
+        ],
+        "shift": false
+      },
+      {
+        "title": "Function and numpad lock",
+        "icon": "M5 2h14v20H5z M8 6h8M8 10h.2M12 10h.2M16 10h.2M8 14h.2M12 14h.2M16 14v4M8 18h4",
+        "label": "Fn + Caps",
+        "description": "Press Fn + Caps to lock the combined layer; press Caps again to unlock it.",
+        "layer": "FN",
+        "keys": [
+          "Fn",
+          "Caps"
+        ],
+        "shift": false
+      },
+      {
+        "title": "Wireless receiver",
+        "icon": "M8 12h8v9H8z M12 17v1 M9 9a4 4 0 0 1 6 0 M5 6a9 9 0 0 1 14 0",
+        "label": "Fn + 4",
+        "description": "In 2.4 GHz mode, hold for more than 2 s to pair the receiver.",
+        "layer": "FN",
+        "keys": [
+          "Fn",
+          "4"
+        ],
+        "shift": false
+      },
+      {
+        "title": "Swap modifiers",
+        "icon": "M3 7h18l-4-4M21 17H3l4 4",
+        "label": "Fn + Win + Alt",
+        "description": "Hold for 3 seconds to swap the `Alt` and `Win` keys until you move the rear switch.",
+        "layer": "FN",
+        "keys": [
+          "Fn",
+          "Win",
+          "Alt"
+        ],
+        "shift": false
+      },
+      {
+        "title": "Unlock Vial",
+        "icon": "M5 10h14v11H5zM8 10V7a4 4 0 0 1 8-1M12 14v3",
+        "label": "Esc + Enter",
+        "vialWeb": true,
+        "description": "To save macros, choose Security > Unlock in Vial. Hold both keys together for at least 5 seconds, until the bar fills.",
+        "layer": "BASE",
+        "keys": [
+          "Esc",
+          "Enter"
+        ],
+        "shift": false
+      },
+      {
+        "title": "Factory reset",
+        "icon": "M4 10a8 8 0 1 1 1 7M4 4v6h6",
+        "label": "Fn + J + Z",
+        "description": "Hold 3 s to reset settings to the installed firmware defaults. Clears saved edits and can reset pairings.",
+        "layer": "FN",
+        "keys": [
+          "Fn",
+          "J",
+          "Z"
+        ],
+        "shift": false
+      },
+      {
+        "title": "Double lines",
+        "icon": "M3 9h6V3M15 3v6h6M3 15h6v6M15 21v-6h6",
+        "label": "Z + Shift + K",
+        "description": "Draw ╬ instead of ┼. `Shift` changes 11 line keys.",
+        "layer": "OTHER",
+        "keys": [
+          "Z",
+          "Shift",
+          "K"
+        ],
+        "shift": true
+      },
+      {
+        "title": "Bracket tap dance",
+        "icon": "M8 4H4v16h4M16 4h4v16h-4M12 8v8",
+        "label": "G or H + J / K / L",
+        "description": "Opening brackets are on A S D F and closing brackets on J K L ;. Double-tap a bracket for a pair.",
+        "layer": "SYM",
+        "keys": [
+          "G",
+          "H",
+          "J",
+          "K",
+          "L"
+        ],
+        "shift": false
+      },
+      {
+        "title": "Move the cursor",
+        "icon": "M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3",
+        "label": "Space + I / J / K / L",
+        "description": "Move up, left, down or right.",
+        "layer": "NAV",
+        "keys": [
+          "Space",
+          "I",
+          "J",
+          "K",
+          "L"
+        ],
+        "shift": false
+      }
+    ],
+    "names": {
+      "FN": "Function",
+      "NAV": "Navigation",
+      "OTHER": "Other",
+      "NOMODS": "NoMods",
+      "SPARE": "Spare"
+    },
+    "displayOrder": [
+      "BASE",
+      "FN",
+      "NAV",
+      "SYM",
+      "OTHER",
+      "NOMODS",
+      "SPARE"
+    ]
+  },
+  "previewLights": {},
+  "heldKeys": {
+    "NAV": {
+      "SPC_NAV": "Space"
+    },
+    "SYM": {
+      "G_SYM": "G",
+      "H_SYM": "H"
+    },
+    "OTHER": {
+      "Z_OTH": "Z"
+    },
+    "FN": {
+      "FN_KEY": "Fn"
+    }
+  }
+}

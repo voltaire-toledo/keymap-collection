@@ -1,0 +1,89 @@
+# Build, package and release firmware when a board's version changes (GitHub Actions).
+# Mirror of .forgejo/workflows/firmware-release.yml; the build steps live in scripts/ci/.
+#   V1 Max: VIAL8_VERSION in firmware/qmk/v1_max_ansi_encoder/vial8/keymap.c -> tag v1max-v<ver>
+#   B1 Pro: keymaps/zmk/b1pro/VERSION                                         -> tag b1pro-v<ver>
+name: Firmware release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'firmware/qmk/v1_max_ansi_encoder/vial8/**'
+      - 'keymaps/zmk/b1pro/VERSION'
+      - 'keymaps/zmk/b1pro/B1PRO/QC-IN_PROGRESS/*.keymap'
+      - 'keymaps/zmk/b1pro/patches/**'
+      - 'docs/flash/**'
+      - 'scripts/ci/**'
+      - '.github/workflows/firmware-release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    outputs:
+      v1max_ver: ${{ steps.v.outputs.v1max_ver }}
+      v1max_tag: ${{ steps.v.outputs.v1max_tag }}
+      v1max_new: ${{ steps.v.outputs.v1max_new }}
+      b1pro_ver: ${{ steps.v.outputs.b1pro_ver }}
+      b1pro_tag: ${{ steps.v.outputs.b1pro_tag }}
+      b1pro_new: ${{ steps.v.outputs.b1pro_new }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for b in v1max b1pro; do
+            eval "$(bash scripts/ci/version.sh $b)"
+            if gh release view "$TAG" >/dev/null 2>&1; then new=false; else new=true; fi
+            echo "$b: v$VERSION tag $TAG new=$new"
+            { echo "${b}_ver=$VERSION"; echo "${b}_tag=$TAG"; echo "${b}_new=$new"; } >> "$GITHUB_OUTPUT"
+          done
+
+  v1max:
+    needs: check
+    if: needs.check.outputs.v1max_new == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: bash scripts/ci/build-v1max.sh "${{ needs.check.outputs.v1max_ver }}" build
+      - name: Package
+        run: |
+          tag=${{ needs.check.outputs.v1max_tag }}
+          bash scripts/ci/package.sh v1max "${{ needs.check.outputs.v1max_ver }}" \
+            "${{ github.server_url }}/${{ github.repository }}/blob/$tag/docs/flash/v1-max.md" build dist
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ needs.check.outputs.v1max_tag }}" --target "${{ github.sha }}" \
+            --title "V1 Max vial8 v${{ needs.check.outputs.v1max_ver }}" --notes-file dist/release-notes.md \
+            $(ls dist/* | grep -v release-notes.md)
+
+  b1pro:
+    needs: check
+    if: needs.check.outputs.b1pro_new == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build (ZMK container)
+        run: |
+          docker run --rm -v "$PWD:/repo" -w /repo zmkfirmware/zmk-build-arm:3.2 \
+            bash scripts/ci/build-b1pro.sh "${{ needs.check.outputs.b1pro_ver }}" build
+          sudo chown -R "$(id -u):$(id -g)" build
+      - name: Package
+        run: |
+          tag=${{ needs.check.outputs.b1pro_tag }}
+          bash scripts/ci/package.sh b1pro "${{ needs.check.outputs.b1pro_ver }}" \
+            "${{ github.server_url }}/${{ github.repository }}/blob/$tag/docs/flash/b1-pro.md" build dist
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ needs.check.outputs.b1pro_tag }}" --target "${{ github.sha }}" \
+            --title "B1 Pro ZMK v${{ needs.check.outputs.b1pro_ver }}" --notes-file dist/release-notes.md \
+            $(ls dist/* | grep -v release-notes.md)

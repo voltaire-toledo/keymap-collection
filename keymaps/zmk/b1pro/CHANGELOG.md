@@ -1,5 +1,13 @@
 # Firmware Build Changelog
 
+## v0.26.0-candidate (awaiting hardware tests) - 2026-12-16
+
+- Both switch positions share eight layers. The physical OS switch selects 41 macOS overrides, including the bottom row, media keys and editing shortcuts. The home row retains the v0.25.8 modifier order.
+- The OS and function-row selection at key-down remain in effect until key-up. Each OS keeps its own saved function-row preference.
+- Hold Caps for Numpad, tap it for Escape, or use Fn + Caps to toggle Numpad. Hold Z for Other (arrows and paired delimiters). Fn + Esc toggles NoMods. Holding both for three seconds exchanges the function row. Spare is transparent.
+- The battery LED pulses orange on Numpad, cyan on Other and red on NoMods. The existing white Function, green Symbols and purple Navigation indications remain.
+- Build with the [shared layer instructions](ZMK-BUILD-PROCESS-B1PRO.md). Keep v0.25.8 for rollback. The new keymap requires the matching vendor patch.
+
 ## v0.25.8-candidate (IN QC) - 2026-10-05
 
 **Baseline:** `v0.25-unified` (recalled)  

@@ -1,0 +1,427 @@
+/* B1 Pro v0.26.0. Shared layers in ascending ZMK priority. */
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/keys.h>
+#include <dt-bindings/zmk/bt.h>
+#include <dt-bindings/zmk/outputs.h>
+
+#include "b1_layers.h"
+
+#define MOUSE_UP          0x00CD
+#define MOUSE_DOWN        0x00CE
+#define MOUSE_LEFT        0x00CF
+#define MOUSE_RIGHT       0x00D0
+#define MOUSE_BUTTON_1    0x00D1
+#define MOUSE_BUTTON_2    0x00D2
+#define MOUSE_WHEEL_UP    0x00D9
+#define MOUSE_WHEEL_DOWN  0x00DA
+#define MOUSE_WHEEL_LEFT  0x00DB
+#define MOUSE_WHEEL_RIGHT 0x00DC
+#define MOUSE_SPEED_1     0x00DD
+#define MOUSE_SPEED_2     0x00DE
+#define MOUSE_SPEED_3     0x00DF
+
+/ {
+    ZMK_MACRO(recover, bindings = <&out OUT_RECOVER>;)
+    ZMK_MACRO(change, bindings = <&out OUT_FN>;)
+    ZMK_MACRO(fn_win, bindings = <&out OUT_FN_WIN>;)
+    ZMK_MACRO(en_bootloader, bindings = <&bootloader>;)
+    ZMK_MACRO(mcro_parens, bindings = <&kp LPAR &kp RPAR &kp LEFT>;)
+    ZMK_MACRO(mcro_braces, bindings = <&kp LBRC &kp RBRC &kp LEFT>;)
+    ZMK_MACRO(mcro_brackets, bindings = <&kp LBKT &kp RBKT &kp LEFT>;)
+    ZMK_MACRO(mcro_angle_brackets, bindings = <&kp LT &kp GT &kp LEFT>;)
+    ZMK_MACRO(mcro_angle_brackets_slash, bindings = <&kp LT &kp FSLH &kp GT &kp LEFT>;)
+
+    long_press_recover: long_press_recover {
+        compatible = "zmk,behavior-hold-tap";
+        label = "LP_RECOVER";
+        #binding-cells = <2>;
+        flavor = "tap-preferred";
+        tapping-term-ms = <3000>;
+        bindings = <&recover>, <&none>;
+    };
+
+    long_press_fn_win: long_press_fn_win {
+        compatible = "zmk,behavior-hold-tap";
+        label = "LP_FN_WIN";
+        #binding-cells = <2>;
+        flavor = "tap-preferred";
+        tapping-term-ms = <3000>;
+        bindings = <&fn_win>, <&none>;
+    };
+
+    fn_esc_change: fn_esc_change {
+        compatible = "zmk,behavior-hold-tap";
+        label = "FN_ESC_CHANGE";
+        #binding-cells = <2>;
+        flavor = "tap-preferred";
+        tapping-term-ms = <3000>;
+        bindings = <&change>, <&tog>;
+    };
+
+    long_press_bootloader: long_press_bootloader {
+        compatible = "zmk,behavior-hold-tap";
+        label = "LP_BOOTLOADER";
+        #binding-cells = <2>;
+        flavor = "tap-preferred";
+        tapping-term-ms = <3000>;  
+        bindings = <&en_bootloader>, <&none>;
+    };
+
+    esc_caps: escape_caps_lock {
+        compatible = "zmk,behavior-hold-tap";
+        label = "ESC_CAPS_LOCK";
+        #binding-cells = <2>;
+        flavor = "tap-preferred";
+        tapping-term-ms = <600>;
+
+        bindings = <&kp>, <&kp>;
+    };
+
+    ht_fn: ht_fn {
+        compatible = "zmk,behavior-hold-tap";
+        label = "HT_FN";
+        #binding-cells = <2>;
+        flavor = "tap-preferred";
+        tapping-term-ms = <200>;
+        bindings = <&mo>, <&tog>;
+    };
+
+    td_fn: td_fn {
+        compatible = "zmk,behavior-tap-dance";
+        label = "TD_FN";
+        #binding-cells = <1>;
+        tapping-term-ms = <250>;
+        bindings = <&ht_fn LYR_FUNC LYR_FUNC>, <&tog LYR_SYM1>, <&tog LYR_NAV1>;
+    };
+
+    ZMK_MACRO(bt_pair0, bindings = <&bt BT_PAIR 0>;)
+    ZMK_MACRO(bt_pair1, bindings = <&bt BT_PAIR 1>;)
+    ZMK_MACRO(bt_pair2, bindings = <&bt BT_PAIR 2>;)
+    ZMK_MACRO(bt_recon_0, bindings = <&bt BT_SEL 0>;)
+    ZMK_MACRO(bt_recon_1, bindings = <&bt BT_SEL 1>;)
+    ZMK_MACRO(bt_recon_2, bindings = <&bt BT_SEL 2>;)
+
+    ht_bt_0: ht_bt_0 {
+        compatible = "zmk,behavior-hold-tap";
+        label = "HT_BT_0";
+        #binding-cells = <2>;
+        flavor = "tap-preferred";
+        tapping-term-ms = <4000>;
+        bindings = <&bt_pair0>, <&bt_recon_0>;
+    };
+
+    ht_bt_1: ht_bt_1 {
+        compatible = "zmk,behavior-hold-tap";
+        label = "HT_BT_1";
+        #binding-cells = <2>;
+        flavor = "tap-preferred";
+        tapping-term-ms = <4000>;
+        bindings = <&bt_pair1>, <&bt_recon_1>;
+    };
+
+    ht_bt_2: ht_bt_2 {
+        compatible = "zmk,behavior-hold-tap";
+        label = "HT_BT_2";
+        #binding-cells = <2>;
+        flavor = "tap-preferred";
+        tapping-term-ms = <4000>;
+        bindings = <&bt_pair2>, <&bt_recon_2>;
+    };
+
+    td_sym_parens: td_sym_parens {
+        compatible = "zmk,behavior-tap-dance";
+        label = "TD_SYM_PARENS";
+        #binding-cells = <1>;
+        tapping-term-ms = <350>;
+        bindings = <&kp RPAR>, <&mcro_parens>;
+    };
+
+    td_sym_braces: td_sym_braces {
+        compatible = "zmk,behavior-tap-dance";
+        label = "TD_SYM_BRACES";
+        #binding-cells = <1>;
+        tapping-term-ms = <350>;
+        bindings = <&kp RBRC>, <&mcro_braces>;
+    };
+
+    td_sym_brackets: td_sym_brackets {
+        compatible = "zmk,behavior-tap-dance";
+        label = "TD_SYM_BRACKETS";
+        #binding-cells = <1>;
+        tapping-term-ms = <350>;
+        bindings = <&kp RBKT>, <&mcro_brackets>;
+    };
+
+    td_sym_angle_brackets_comma: td_sym_angle_brackets_comma {
+        compatible = "zmk,behavior-tap-dance";
+        label = "TD_SYM_ANGLE_BRACKETS_COMMA";
+        #binding-cells = <1>;
+        tapping-term-ms = <350>;
+        bindings = <&kp LT>, <&mcro_angle_brackets>;
+    };
+
+    td_sym_angle_brackets_period: td_sym_angle_brackets_period {
+        compatible = "zmk,behavior-tap-dance";
+        label = "TD_SYM_ANGLE_BRACKETS_PERIOD";
+        #binding-cells = <1>;
+        tapping-term-ms = <350>;
+        bindings = <&kp GT>, <&mcro_angle_brackets_slash>;
+    };
+
+    td_nav_c: td_nav_c {
+        compatible = "zmk,behavior-tap-dance";
+        label = "TD_NAV_C";
+        #binding-cells = <1>;
+        tapping-term-ms = <200>;
+        bindings = <&uc LG(C)>, <&uc LG(LS(C))>, <&uc LC(LS(C))>;
+    };
+
+    td_nav_v: td_nav_v {
+        compatible = "zmk,behavior-tap-dance";
+        label = "TD_NAV_V";
+        #binding-cells = <1>;
+        tapping-term-ms = <200>;
+        bindings = <&uc LG(V)>, <&uc LC(V)>, <&uc LC(LS(V))>;
+    };
+
+    lhm: left_homerow_mods {
+        compatible = "zmk,behavior-hold-tap";
+        label = "LEFT_HOMEROW_MODS";
+        #binding-cells = <2>;
+        flavor = "tap-preferred";
+        tapping-term-ms = <275>;
+        quick-tap-ms = <250>;
+        require-prior-idle-ms = <225>;
+        retro-tap;
+        hold-trigger-on-release;
+        hold-trigger-key-positions = <
+            7 8 9 10 11 12 13
+            21 22 23 24 25 26 27
+            35 36 37 38 39 40 41
+            48 49 50 51 52 53 54
+            61 62 63 64 65 66
+            71 72 73 74 75 76
+        >;
+        bindings = <&kp>, <&kp>;
+    };
+
+    rhm: right_homerow_mods {
+        compatible = "zmk,behavior-hold-tap";
+        label = "RIGHT_HOMEROW_MODS";
+        #binding-cells = <2>;
+        flavor = "tap-preferred";
+        tapping-term-ms = <275>;
+        quick-tap-ms = <250>;
+        require-prior-idle-ms = <225>;
+        retro-tap;
+        hold-trigger-on-release;
+        hold-trigger-key-positions = <
+            0 1 2 3 4 5 6
+            14 15 16 17 18 19 20
+            28 29 30 31 32 33 34
+            42 43 44 45 46 47
+            55 56 57 58 59 60
+            67 68 69 70
+        >;
+        bindings = <&kp>, <&kp>;
+    };
+
+    uc: user_custom {
+        compatible = "zmk,behavior-key-press";
+        label = "USER_CUSTOM";
+        #binding-cells = <1>;
+    };
+
+    combos {
+        compatible = "zmk,combos";
+        combo_jz_reset {
+            timeout-ms = <1000>;
+            layers = <LYR_FUNC>;
+            key-positions = <49 56>;
+            bindings = <&long_press_recover 0 0>;
+        };
+    };
+
+    keymap {
+        compatible = "zmk,keymap";
+        layer_base {
+            bindings = <
+                &esc_caps CLCK ESC  &kp F1  &kp F2  &kp F3  &kp F4  &kp F5  &kp F6  &kp F7  &kp F8  &kp F9  &kp F10  &kp F11  &kp F12  &kp DEL
+                &kp GRAVE  &kp N1  &kp N2  &kp N3  &kp N4  &kp N5  &kp N6  &kp N7  &kp N8  &kp N9  &kp N0  &kp MINUS  &kp EQUAL  &kp BSPC
+                &mt LC(LS(LG(LALT))) TAB  &kp Q  &kp W  &kp E  &kp R  &kp T  &kp Y  &kp U  &kp I  &kp O  &kp P  &kp LBKT  &kp RBKT  &lt LYR_NAV1 BSLH
+                &lt LYR_NUM ESC  &lhm LCTRL A  &lhm LGUI S  &lhm LALT D  &lhm LSHFT F  &lt LYR_SYM1 G  &lt LYR_SYM1 H  &rhm RSHFT J  &rhm RALT K  &rhm RGUI L  &rhm RCTRL SEMI  &kp SQT  &kp RET
+                &kp LSHFT  &lt LYR_OTHER Z  &kp X  &kp C  &kp V  &kp B  &kp N  &kp M  &kp COMMA  &kp DOT  &kp FSLH  &kp RSHFT
+                &kp LCTRL  &uc LCMD  &uc LALT  &lt LYR_NAV1 SPACE  &uc RALT  &td_fn 0  &kp LEFT  &kp UP  &kp DOWN  &kp RIGHT
+                &none  &out OUT_BLE  &out OUT_24G  &out OUT_CHG  &out OUT_CHGD
+            >;
+        };
+        layer_nomods {
+            bindings = <
+                &kp ESC  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+                &kp TAB  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &kp BSLH
+                &kp CLCK  &kp A  &kp S  &kp D  &kp F  &kp G  &kp H  &kp J  &kp K  &kp L  &kp SEMI  &trans  &trans
+                &trans  &kp Z  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &trans  &trans  &kp SPACE  &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &trans  &trans  &trans  &trans
+            >;
+        };
+        layer_other {
+            bindings = <
+                &to LYR_BASE  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &kp LEFT  &kp DOWN  &kp UP  &kp RIGHT  &trans  &trans  &mcro_parens  &mcro_braces  &mcro_brackets  &trans  &trans  &trans
+                &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &mcro_angle_brackets  &mcro_angle_brackets_slash  &trans  &trans
+                &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &trans  &trans  &trans  &trans
+            >;
+        };
+        layer_nav1 {
+            bindings = <
+                &to LYR_BASE  &kp F13  &kp F14  &kp F15  &kp F16  &kp F17  &kp F18  &kp F19  &kp F20  &kp F21  &kp F22  &kp F23  &kp F24  &trans
+                &trans  &trans  &trans  &kp HASH  &trans  &uc MOUSE_WHEEL_DOWN  &trans  &trans  &kp SPACE  &trans  &uc MOUSE_BUTTON_1  &uc MOUSE_UP  &uc MOUSE_BUTTON_2  &trans
+                &trans  &uc LA(F4)  &uc LC(W)  &uc MOUSE_WHEEL_LEFT  &uc MOUSE_WHEEL_UP  &uc MOUSE_WHEEL_RIGHT  &uc LC(Y)  &kp DEL  &kp UP  &kp BSPC  &uc MOUSE_LEFT  &uc MOUSE_DOWN  &uc MOUSE_RIGHT  &trans
+                &trans  &kp LCTRL  &kp LGUI  &kp LALT  &kp LSHFT  &kp SPACE  &kp HOME  &kp LEFT  &kp DOWN  &kp RIGHT  &kp END  &trans  &trans
+                &trans  &uc LC(Z)  &uc LC(X)  &uc LC(C)  &uc LC(V)  &uc LC(B)  &kp PG_UP  &kp PG_DN  &uc LC(LS(TAB))  &uc LC(TAB)  &trans  &trans
+                &uc MOUSE_SPEED_1  &uc MOUSE_SPEED_2  &uc MOUSE_SPEED_3  &trans  &trans  &trans  &kp LEFT  &kp UP  &kp DOWN  &kp RIGHT
+                &trans  &trans  &trans  &trans  &trans
+            >;
+        };
+        layer_sym1 {
+            bindings = <
+                &to LYR_BASE  &kp F1  &kp F2  &kp F3  &kp F4  &kp F5  &kp F6  &kp F7  &kp F8  &kp F9  &kp F10  &kp F11  &kp F12  &kp DEL
+                &trans  &kp F13  &kp F14  &kp F15  &kp F16  &kp F17  &kp F18  &kp F19  &kp F20  &kp F21  &kp F22  &kp F23  &kp F24  &trans
+                &kp GRAVE  &kp EXCL  &kp AT  &kp HASH  &kp DLLR  &kp PRCNT  &kp CARET  &kp AMPS  &kp ASTERISK  &kp MINUS  &kp EQUAL  &trans  &trans  &kp PIPE
+                &kp TILDE  &lhm LCTRL LT  &lhm LGUI LBKT  &lhm LALT LBRC  &lhm LSHFT LPAR  &none  &none  &td_sym_parens 0  &td_sym_braces 0  &td_sym_brackets 0  &kp COLON  &kp DQT  &kp EQUAL
+                &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &td_sym_angle_brackets_comma 0  &td_sym_angle_brackets_period 0  &kp QMARK  &uc LG(DOT)
+                &trans  &trans  &trans  &trans  &trans  &trans  &kp LEFT  &kp UP  &kp DOWN  &kp RIGHT
+                &trans  &trans  &trans  &trans  &trans
+            >;
+        };
+        layer_num {
+            bindings = <
+                &to LYR_BASE  &kp F13  &kp F14  &kp F15  &kp F16  &kp F17  &kp F18  &kp F19  &kp F20  &kp F21  &kp F22  &kp F23  &kp F24  &trans
+                &trans  &trans  &trans  &trans  &trans  &trans  &trans  &kp KP_NUM  &kp KP_DIVIDE  &kp KP_MULTIPLY  &kp KP_MINUS  &trans  &trans  &trans
+                &trans  &trans  &trans  &trans  &trans  &trans  &trans  &kp KP_N7  &kp KP_N8  &kp KP_N9  &kp KP_PLUS  &trans  &trans  &trans
+                &trans  &kp LCTRL  &kp LGUI  &kp LALT  &kp LSHFT  &trans  &kp TAB  &kp KP_N4  &kp KP_N5  &kp KP_N6  &kp COMMA  &kp EQUAL  &kp KP_ENTER
+                &trans  &trans  &trans  &trans  &trans  &trans  &trans  &kp KP_N1  &kp KP_N2  &kp KP_N3  &kp KP_DOT  &trans
+                &trans  &trans  &trans  &kp KP_N0  &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &trans  &trans  &trans  &trans
+            >;
+        };
+        layer_func {
+            bindings = <
+                &fn_esc_change 0 LYR_NOMODS  &kp C_BRIGHTNESS_DEC  &kp C_BRIGHTNESS_INC  &uc LG(TAB)  &uc LG(E)  &kp C_AC_SEARCH  &uc LG(L)  &kp C_PREVIOUS  &kp C_PLAY_PAUSE  &kp C_NEXT  &kp C_MUTE  &kp C_VOLUME_DOWN  &kp C_VOLUME_UP  &kp DEL
+                &trans  &ht_bt_0 0 0  &ht_bt_1 0 0  &ht_bt_2 0 0  &trans  &trans  &kp KP_NUM  &kp KP_MULTIPLY  &kp KP_DIVIDE  &kp KP_PLUS  &kp KP_MINUS  &long_press_bootloader 0 0  &kp C_AC_SEARCH  &trans
+                &trans  &trans  &trans  &trans  &trans  &trans  &kp DEL  &kp KP_N7  &kp KP_N8  &kp KP_N9  &kp BSPC  &trans  &trans  &uc LG(LS(S))
+                &tog LYR_NUM  &kp LCTRL  &kp LGUI  &kp LALT  &kp LSHFT  &trans  &kp TAB  &kp KP_N4  &kp KP_N5  &kp KP_N6  &kp RET  &trans  &trans
+                &trans  &trans  &trans  &trans  &uc LG(LC(LS(B)))  &out OUT_BAT  &kp COMMA  &kp KP_N1  &kp KP_N2  &kp KP_N3  &kp KP_DOT  &uc LG(DOT)
+                &trans  &long_press_fn_win 0 0  &trans  &kp KP_N0  &trans  &trans  &kp HOME  &kp PG_UP  &kp PG_DN  &kp END
+                &trans  &trans  &trans  &trans  &trans
+            >;
+        };
+        layer_spare {
+            bindings = <
+                &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+                &trans  &trans  &trans  &trans  &trans
+            >;
+        };
+    };
+
+    /* Only the bindings that differ on macOS. These are not layers. */
+    mac_overrides: mac_overrides {
+        compatible = "keychron,mac-overrides";
+        positions = <
+            LYR_BASE 1
+            LYR_BASE 2
+            LYR_BASE 3
+            LYR_BASE 4
+            LYR_BASE 5
+            LYR_BASE 6
+            LYR_BASE 7
+            LYR_BASE 8
+            LYR_BASE 9
+            LYR_BASE 10
+            LYR_BASE 11
+            LYR_BASE 12
+            LYR_BASE 68
+            LYR_BASE 69
+            LYR_BASE 71
+            LYR_NAV1 29
+            LYR_NAV1 30
+            LYR_NAV1 34
+            LYR_NAV1 56
+            LYR_NAV1 57
+            LYR_NAV1 58
+            LYR_NAV1 59
+            LYR_NAV1 60
+            LYR_SYM1 66
+            LYR_FUNC 1
+            LYR_FUNC 2
+            LYR_FUNC 3
+            LYR_FUNC 4
+            LYR_FUNC 5
+            LYR_FUNC 6
+            LYR_FUNC 7
+            LYR_FUNC 8
+            LYR_FUNC 9
+            LYR_FUNC 10
+            LYR_FUNC 11
+            LYR_FUNC 12
+            LYR_FUNC 41
+            LYR_FUNC 59
+            LYR_FUNC 66
+            LYR_FUNC 68
+            LYR_FUNC 71
+        >;
+        bindings = <
+            &kp C_BRIGHTNESS_DEC
+            &kp C_BRIGHTNESS_INC
+            &kp C_AC_DESKTOP_SHOW_ALL_WINDOWS
+            &kp C_AC_MAC_LAUNCH
+            &kp C_AC_SEARCH
+            &kp C_AL_LOCK
+            &kp C_PREVIOUS
+            &kp C_PLAY_PAUSE
+            &kp C_NEXT
+            &kp C_MUTE
+            &kp C_VOLUME_DOWN
+            &kp C_VOLUME_UP
+            &uc LALT
+            &uc LCMD
+            &uc RCMD
+            &uc LG(Q)
+            &uc LG(W)
+            &uc LG(Y)
+            &uc LG(Z)
+            &uc LG(X)
+            &td_nav_c 0
+            &td_nav_v 0
+            &uc LG(B)
+            &uc LC(LG(SPACE))
+            &kp F1
+            &kp F2
+            &kp F3
+            &kp F4
+            &kp F5
+            &kp F6
+            &kp F7
+            &kp F8
+            &kp F9
+            &kp F10
+            &kp F11
+            &kp F12
+            &uc LG(LS(N4))
+            &trans
+            &uc LC(LG(SPACE))
+            &trans
+            &kp RCTRL
+        >;
+    };
+};

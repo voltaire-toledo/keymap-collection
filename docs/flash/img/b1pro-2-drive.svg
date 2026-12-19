@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 240" font-family="Segoe UI,Arial,sans-serif" fill="#212529">
+<title>Copy the UF2 file from Downloads to NRF52BOOT</title>
+<rect width="780" height="240" rx="20" fill="#f1f3f5"/>
+<g text-anchor="middle" font-weight="600" font-size="23">
+<rect x="30" y="26" width="290" height="186" rx="14" fill="white"/><rect x="460" y="26" width="290" height="186" rx="14" fill="white"/>
+<text x="175" y="68">Downloads</text><text x="605" y="68">NRF52BOOT</text>
+<path d="M137 91h53l23 23v73h-76Z" fill="#e9edf2" stroke="#526478" stroke-width="3"/><path d="M190 91v24h23" fill="none" stroke="#526478" stroke-width="3"/>
+<text x="175" y="160">.uf2</text>
+<path d="M278 134h220m-22-21 22 21-22 21" fill="none" stroke="#c33207" stroke-linecap="round" stroke-linejoin="round" stroke-width="7"/>
+<text x="390" y="112" fill="#b52e03">Copy</text>
+<path d="M540 148l19-53h92l19 53" fill="#dce3ec" stroke="#526478" stroke-width="3"/>
+<rect x="540" y="145" width="130" height="35" rx="8" fill="#526478"/><circle cx="649" cy="162" r="6" fill="#8cf4bf"/></g>
+</svg>
