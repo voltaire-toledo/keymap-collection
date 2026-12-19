@@ -25,7 +25,7 @@ jobs:
       - name: Checkout Required Submodules
         run: |
           cd qmk_firmware
-          git submodule update --init --depth 1 lib/chibios lib/chibios-contrib lib/lufa
+          git submodule update --init --recursive --depth 1
 
       - name: Apply Custom QMK Overlay
         run: |
