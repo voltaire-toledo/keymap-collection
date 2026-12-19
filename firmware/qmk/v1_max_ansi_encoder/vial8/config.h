@@ -1,0 +1,30 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+
+#pragma once
+
+#define VIAL_KEYBOARD_UID {0x55, 0x4C, 0xD3, 0x9D, 0xEE, 0x0B, 0xC4, 0x07}
+
+#define VIAL_UNLOCK_COMBO_ROWS { 0, 3 }
+#define VIAL_UNLOCK_COMBO_COLS { 0, 13 }
+
+#define DYNAMIC_KEYMAP_LAYER_COUNT 7
+
+/* Extra reactive RGB effects (not enabled in Keychron's board config). */
+#ifndef RGB_MATRIX_KEYPRESSES
+#    define RGB_MATRIX_KEYPRESSES
+#endif
+#define ENABLE_RGB_MATRIX_SOLID_REACTIVE
+#define ENABLE_RGB_MATRIX_SOLID_REACTIVE_WIDE
+#define ENABLE_RGB_MATRIX_SOLID_REACTIVE_CROSS
+#define ENABLE_RGB_MATRIX_SOLID_REACTIVE_MULTICROSS
+#define ENABLE_RGB_MATRIX_SOLID_REACTIVE_NEXUS
+#define ENABLE_RGB_MATRIX_MULTISPLASH
+#define ENABLE_RGB_MATRIX_SOLID_MULTISPLASH
+
+/* v0.6 default lighting (fresh EEPROM; keymap.c applies it once on upgrade too).
+ * Teal = QMK HSV_TEAL hue 128. 60% of 255 = 153. 75% of 255 = 191. */
+#define RGB_MATRIX_DEFAULT_MODE RGB_MATRIX_SOLID_REACTIVE_CROSS
+#define RGB_MATRIX_DEFAULT_HUE 128
+#define RGB_MATRIX_DEFAULT_SAT 255
+#define RGB_MATRIX_DEFAULT_VAL 153
+#define RGB_MATRIX_DEFAULT_SPD 191

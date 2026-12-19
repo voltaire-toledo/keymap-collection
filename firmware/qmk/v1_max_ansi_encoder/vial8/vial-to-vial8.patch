@@ -1,0 +1,384 @@
+--- /home/jigs/src/vial-qmk/keyboards/keychron/v1_max/ansi_encoder/keymaps/vial/config.h	2026-12-12 01:09:54.651280844 -0500
++++ /home/jigs/src/vial-qmk/keyboards/keychron/v1_max/ansi_encoder/keymaps/vial8/config.h	2026-12-12 23:08:40.535086563 -0500
+@@ -6,3 +6,18 @@
+ 
+ #define VIAL_UNLOCK_COMBO_ROWS { 0, 3 }
+ #define VIAL_UNLOCK_COMBO_COLS { 0, 13 }
++
++#define DYNAMIC_KEYMAP_LAYER_COUNT 8
++
++/* Extra reactive RGB effects (not enabled in Keychron's board config). */
++#ifndef RGB_MATRIX_KEYPRESSES
++#    define RGB_MATRIX_KEYPRESSES
++#endif
++#define ENABLE_RGB_MATRIX_SOLID_REACTIVE
++#define ENABLE_RGB_MATRIX_SOLID_REACTIVE_WIDE
++#define ENABLE_RGB_MATRIX_SOLID_REACTIVE_CROSS
++#define ENABLE_RGB_MATRIX_SOLID_REACTIVE_MULTICROSS
++#define ENABLE_RGB_MATRIX_SOLID_REACTIVE_NEXUS
++#define ENABLE_RGB_MATRIX_MULTISPLASH
++#define ENABLE_RGB_MATRIX_SOLID_MULTISPLASH
++
+--- /home/jigs/src/vial-qmk/keyboards/keychron/v1_max/ansi_encoder/keymaps/vial/keymap.c	2026-12-12 01:09:54.657524205 -0500
++++ /home/jigs/src/vial-qmk/keyboards/keychron/v1_max/ansi_encoder/keymaps/vial8/keymap.c	2026-12-12 23:08:40.532678242 -0500
+@@ -14,60 +14,316 @@
+  * along with this program. If not, see <http://www.gnu.org/licenses/>.
+  */
+ 
++/* vial8 v3: see LAYOUT-v3.md for the diagrams. */
++
+ #include QMK_KEYBOARD_H
+ #include "keychron_common.h"
++#include "qmk_settings.h"
++
++/* Fn sits at index 3 because Keychron's factory reset (Fn+J+Z) recognises MO(1)/MO(3) as Fn.
++ * Gaming sits below Fn so Fn+Esc can always leave it. */
++enum layers { BASE, GAME, SYM, FN, NUM, NAV, BOX, SPARE };
+ 
+-enum layers {
+-    MAC_BASE,
+-    MAC_FN,
+-    WIN_BASE,
+-    WIN_FN,
++/* ---------- custom keycodes (QK_USER range, clear of Keychron's QK_KB range) ---------- */
++enum custom_keycodes {
++    /* layer 4: Alt-code characters (order must match altcodes[] below) */
++    AC_FIRST = QK_USER,
++    AC_ENDASH = AC_FIRST, AC_EMDASH, AC_ELLIP, AC_BULLET, AC_PILCRW, AC_SECT,
++    AC_SHADE1, AC_SHADE2, AC_SHADE3, AC_FULL, AC_LOWBLK, AC_UPBLK,
++    AC_COPYR, AC_REG, AC_DEG, AC_PLMN, AC_TIMES, AC_LBLK,
++    AC_ARR_L, AC_ARR_D, AC_ARR_U, AC_ARR_R, AC_DIV, AC_RBLK,
++    AC_BX_TL, AC_BX_TT, AC_BX_TR, AC_BX_H,
++    AC_BX_LT, AC_BX_X, AC_BX_RT, AC_BX_V,
++    AC_BX_BL, AC_BX_BT, AC_BX_BR,
++    AC_LAST = AC_BX_BR,
++    /* layer 1: tap-dances (1 / 2 / 3 taps) and text macros */
++    TD_PAREN, TD_BRACK, TD_BRACE, TD_ANGLE, TD_COPY, TD_PASTE,
++    M_CLTAG, M_ARROW,
+ };
+ 
+-#define FN_MAC MO(MAC_FN)
+-#define FN_WIN MO(WIN_FN)
++/* Alt + numpad code; a second code is the Shift (double-line) version. */
++static const char *const altcodes[][2] = {
++    {"0150", 0}, {"0151", 0}, {"0133", 0}, {"0149", 0}, {"0182", 0}, {"0167", 0},
++    {"176", 0},  {"177", 0},  {"178", 0},  {"219", 0},  {"220", 0},  {"223", 0},
++    {"0169", 0}, {"0174", 0}, {"0176", 0}, {"0177", 0}, {"0215", 0}, {"221", 0},
++    {"27", 0},   {"25", 0},   {"24", 0},   {"26", 0},   {"0247", 0}, {"222", 0},
++    {"218", "201"}, {"194", "203"}, {"191", "187"}, {"196", "205"},
++    {"195", "204"}, {"197", "206"}, {"180", "185"}, {"179", "186"},
++    {"192", "200"}, {"193", "202"}, {"217", "188"},
++};
++_Static_assert(sizeof(altcodes) / sizeof(altcodes[0]) == AC_LAST - AC_FIRST + 1, "altcodes table out of sync");
++
++#define TAB_HYP HYPR_T(KC_TAB)
++#define CAPS_NM LT(NUM, KC_ESC)
++#define SPC_NAV LT(NAV, KC_SPC)
++#define Z_BOX   LT(BOX, KC_Z)
++#define G_SYM   LT(SYM, KC_G)
++#define H_SYM   LT(SYM, KC_H)
++#define HM_A    LCTL_T(KC_A)
++#define HM_S    LGUI_T(KC_S)
++#define HM_D    LALT_T(KC_D)
++#define HM_F    LSFT_T(KC_F)
++#define HM_J    RSFT_T(KC_J)
++#define HM_K    RALT_T(KC_K)
++#define HM_L    RGUI_T(KC_L)
++#define HM_SCLN RCTL_T(KC_SCLN)
++#define FN_KEY  MO(FN)
+ 
+ // clang-format off
+ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
+-    [MAC_BASE] = LAYOUT_ansi_82(
+-        KC_ESC,   KC_BRID,  KC_BRIU,  KC_MCTRL, KC_LNPAD, UG_VALD,  UG_VALU,  KC_MPRV,  KC_MPLY,  KC_MNXT,  KC_MUTE,  KC_VOLD,  KC_VOLU,  KC_DEL,             KC_MUTE,
+-        KC_GRV,   KC_1,     KC_2,     KC_3,     KC_4,     KC_5,     KC_6,     KC_7,     KC_8,     KC_9,     KC_0,     KC_MINS,  KC_EQL,   KC_BSPC,            KC_PGUP,
+-        KC_TAB,   KC_Q,     KC_W,     KC_E,     KC_R,     KC_T,     KC_Y,     KC_U,     KC_I,     KC_O,     KC_P,     KC_LBRC,  KC_RBRC,  KC_BSLS,            KC_PGDN,
+-        KC_CAPS,  KC_A,     KC_S,     KC_D,     KC_F,     KC_G,     KC_H,     KC_J,     KC_K,     KC_L,     KC_SCLN,  KC_QUOT,            KC_ENT,             KC_HOME,
+-        KC_LSFT,            KC_Z,     KC_X,     KC_C,     KC_V,     KC_B,     KC_N,     KC_M,     KC_COMM,  KC_DOT,   KC_SLSH,            KC_RSFT,  KC_UP,
+-        KC_LCTL,  KC_LOPTN, KC_LCMMD,                               KC_SPC,                                 KC_RCMMD, FN_MAC,   KC_RCTL,  KC_LEFT,  KC_DOWN,  KC_RGHT),
++    [BASE] = LAYOUT_ansi_82(
++        KC_ESC,   KC_F1,    KC_F2,    KC_F3,    KC_F4,    KC_F5,    KC_F6,    KC_F7,    KC_F8,    KC_F9,    KC_F10,   KC_F11,   KC_F12,   KC_DEL,             KC_MUTE,
++        KC_GRV,   KC_1,     KC_2,     KC_3,     KC_4,     KC_5,     KC_6,     KC_7,     KC_8,     KC_9,     KC_0,     KC_MINS,  KC_EQL,   KC_BSPC,            KC_PSCR,
++        TAB_HYP,  KC_Q,     KC_W,     KC_E,     KC_R,     KC_T,     KC_Y,     KC_U,     KC_I,     KC_O,     KC_P,     KC_LBRC,  KC_RBRC,  KC_BSLS,            KC_INS,
++        CAPS_NM,  HM_A,     HM_S,     HM_D,     HM_F,     G_SYM,    H_SYM,    HM_J,     HM_K,     HM_L,     HM_SCLN,  KC_QUOT,            KC_ENT,             KC_F17,
++        KC_LSFT,            Z_BOX,    KC_X,     KC_C,     KC_V,     KC_B,     KC_N,     KC_M,     KC_COMM,  KC_DOT,   KC_SLSH,            KC_RSFT,  KC_UP,
++        KC_LCTL,  KC_LGUI,  KC_LALT,                                SPC_NAV,                                KC_MEH,   FN_KEY,   KC_RCTL,  KC_LEFT,  KC_DOWN,  KC_RGHT),
+ 
+-    [MAC_FN] = LAYOUT_ansi_82(
+-        _______,  KC_F1,    KC_F2,    KC_F3,    KC_F4,    KC_F5,    KC_F6,    KC_F7,    KC_F8,    KC_F9,    KC_F10,   KC_F11,   KC_F12,   _______,            UG_TOGG,
+-        _______,  BT_HST1,  BT_HST2,  BT_HST3,  P2P4G,    _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,            _______,
+-        UG_TOGG,  UG_NEXT,  UG_VALU,  UG_HUEU,  UG_SATU,  UG_SPDU,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,            _______,
+-        _______,  UG_PREV,  UG_VALD,  UG_HUED,  UG_SATD,  UG_SPDD,  _______,  _______,  _______,  _______,  _______,  _______,            _______,            KC_END,
+-        _______,            _______,  _______,  _______,  _______,  BAT_LVL,  _______,  _______,  _______,  _______,  _______,            _______,  _______,
++    [SYM] = LAYOUT_ansi_82(
++        _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,            _______,
++        _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,            _______,
++        KC_GRV,   KC_EXLM,  KC_AT,    KC_HASH,  KC_DLR,   KC_PERC,  KC_CIRC,  KC_AMPR,  KC_ASTR,  KC_UNDS,  KC_PLUS,  KC_LCBR,  KC_RCBR,  KC_PIPE,            _______,
++        KC_TILD,  KC_LCTL,  KC_LGUI,  KC_LALT,  KC_LSFT,  _______,  _______,  TD_PAREN, TD_BRACK, TD_BRACE, KC_MINS,  KC_EQL,             _______,            _______,
++        _______,            _______,  _______,  TD_COPY,  TD_PASTE, _______,  _______,  TD_ANGLE, M_CLTAG,  M_ARROW,  KC_BSLS,            _______,  _______,
++        _______,  _______,  _______,                                CW_TOGG,                                _______,  _______,  _______,  _______,  _______,  _______),
++
++    [NUM] = LAYOUT_ansi_82(
++        _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,            _______,
++        _______,  _______,  _______,  _______,  _______,  _______,  _______,  KC_NUM,   KC_PSLS,  KC_PAST,  KC_PMNS,  _______,  _______,  KC_BSPC,            _______,
++        _______,  _______,  _______,  _______,  _______,  _______,  _______,  KC_P7,    KC_P8,    KC_P9,    KC_PPLS,  _______,  _______,  _______,            _______,
++        _______,  KC_LCTL,  KC_LGUI,  KC_LALT,  KC_LSFT,  _______,  KC_TAB,   KC_P4,    KC_P5,    KC_P6,    KC_COMM,  KC_EQL,             KC_PENT,            _______,
++        _______,            _______,  _______,  _______,  _______,  _______,  _______,  KC_P1,    KC_P2,    KC_P3,    KC_PDOT,            _______,  _______,
++        _______,  _______,  _______,                                KC_P0,                                  _______,  _______,  _______,  _______,  _______,  _______),
++
++    [NAV] = LAYOUT_ansi_82(
++        _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,            _______,
++        _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,            _______,
++        _______,  A(KC_F4), C(KC_W),  _______,  _______,  _______,  _______,  KC_DEL,   KC_UP,    KC_BSPC,  _______,  _______,  _______,  _______,            _______,
++        _______,  KC_LCTL,  KC_LGUI,  KC_LALT,  KC_LSFT,  KC_SPC,   KC_HOME,  KC_LEFT,  KC_DOWN,  KC_RGHT,  KC_END,   _______,            _______,            _______,
++        _______,            C(KC_Z),  C(KC_X),  C(KC_C),  C(KC_V),  C(KC_Y),  KC_PGUP,  KC_PGDN,  RCS(KC_TAB), C(KC_TAB), _______,        _______,  _______,
+         _______,  _______,  _______,                                _______,                                _______,  _______,  _______,  _______,  _______,  _______),
+ 
+-    [WIN_BASE] = LAYOUT_ansi_82(
++    [BOX] = LAYOUT_ansi_82(
++        _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,            _______,
++        _______,  AC_ENDASH,AC_EMDASH,AC_ELLIP, AC_BULLET,AC_PILCRW,AC_SECT,  AC_SHADE1,AC_SHADE2,AC_SHADE3,AC_FULL,  AC_LOWBLK,AC_UPBLK, _______,            _______,
++        _______,  AC_COPYR, AC_REG,   AC_DEG,   AC_PLMN,  AC_TIMES, AC_LBLK,  AC_BX_TL, AC_BX_TT, AC_BX_TR, AC_BX_H,  S(KC_F21),S(KC_F22),_______,            _______,
++        _______,  AC_ARR_L, AC_ARR_D, AC_ARR_U, AC_ARR_R, AC_DIV,   AC_RBLK,  AC_BX_LT, AC_BX_X,  AC_BX_RT, AC_BX_V,  S(KC_F23),          S(KC_F24),          _______,
++        _______,            _______,  _______,  _______,  _______,  _______,  _______,  AC_BX_BL, AC_BX_BT, AC_BX_BR, _______,            _______,  _______,
++        _______,  _______,  _______,                                _______,                                _______,  _______,  _______,  _______,  _______,  _______),
++
++    [GAME] = LAYOUT_ansi_82(
+         KC_ESC,   KC_F1,    KC_F2,    KC_F3,    KC_F4,    KC_F5,    KC_F6,    KC_F7,    KC_F8,    KC_F9,    KC_F10,   KC_F11,   KC_F12,   KC_DEL,             KC_MUTE,
+-        KC_GRV,   KC_1,     KC_2,     KC_3,     KC_4,     KC_5,     KC_6,     KC_7,     KC_8,     KC_9,     KC_0,     KC_MINS,  KC_EQL,   KC_BSPC,            KC_PGUP,
+-        KC_TAB,   KC_Q,     KC_W,     KC_E,     KC_R,     KC_T,     KC_Y,     KC_U,     KC_I,     KC_O,     KC_P,     KC_LBRC,  KC_RBRC,  KC_BSLS,            KC_PGDN,
+-        KC_CAPS,  KC_A,     KC_S,     KC_D,     KC_F,     KC_G,     KC_H,     KC_J,     KC_K,     KC_L,     KC_SCLN,  KC_QUOT,            KC_ENT,             KC_HOME,
++        KC_GRV,   KC_1,     KC_2,     KC_3,     KC_4,     KC_5,     KC_6,     KC_7,     KC_8,     KC_9,     KC_0,     KC_MINS,  KC_EQL,   KC_BSPC,            KC_PSCR,
++        KC_TAB,   KC_Q,     KC_W,     KC_E,     KC_R,     KC_T,     KC_Y,     KC_U,     KC_I,     KC_O,     KC_P,     KC_LBRC,  KC_RBRC,  KC_BSLS,            KC_INS,
++        KC_CAPS,  KC_A,     KC_S,     KC_D,     KC_F,     KC_G,     KC_H,     KC_J,     KC_K,     KC_L,     KC_SCLN,  KC_QUOT,            KC_ENT,             KC_F17,
+         KC_LSFT,            KC_Z,     KC_X,     KC_C,     KC_V,     KC_B,     KC_N,     KC_M,     KC_COMM,  KC_DOT,   KC_SLSH,            KC_RSFT,  KC_UP,
+-        KC_LCTL,  KC_LGUI,  KC_LALT,                                KC_SPC,                                 KC_RALT,  FN_WIN,   KC_RCTL,  KC_LEFT,  KC_DOWN,  KC_RGHT),
++        KC_LCTL,  KC_LGUI,  KC_LALT,                                KC_SPC,                                 KC_RALT,  FN_KEY,   KC_RCTL,  KC_LEFT,  KC_DOWN,  KC_RGHT),
++
++    [SPARE] = LAYOUT_ansi_82(
++        _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,            _______,
++        _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,            _______,
++        _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,            _______,
++        _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,            _______,            _______,
++        _______,            _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,            _______,  _______,
++        _______,  _______,  _______,                                _______,                                _______,  _______,  _______,  _______,  _______,  _______),
+ 
+-    [WIN_FN] = LAYOUT_ansi_82(
+-        _______,  KC_BRID,  KC_BRIU,  KC_TASK,  KC_FILE,  UG_VALD,  UG_VALU,  KC_MPRV,  KC_MPLY,  KC_MNXT,  KC_MUTE,  KC_VOLD,  KC_VOLU,  _______,            UG_TOGG,
++    /* KC_J / KC_Z are explicit so Keychron's Fn+J+Z factory reset still sees them. */
++    [FN] = LAYOUT_ansi_82(
++        TG(GAME), KC_BRID,  KC_BRIU,  G(KC_TAB),G(KC_E),  UG_VALD,  UG_VALU,  KC_MPRV,  KC_MPLY,  KC_MNXT,  KC_MUTE,  KC_VOLD,  KC_VOLU,  _______,            UG_TOGG,
+         _______,  BT_HST1,  BT_HST2,  BT_HST3,  P2P4G,    _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,            _______,
+-        UG_TOGG,  UG_NEXT,  UG_VALU,  UG_HUEU,  UG_SATU,  UG_SPDU,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,            _______,
+-        _______,  UG_PREV,  UG_VALD,  UG_HUED,  UG_SATD,  UG_SPDD,  _______,  _______,  _______,  _______,  _______,  _______,            _______,            KC_END,
+-        _______,            _______,  _______,  _______,  _______,  BAT_LVL,  _______,  _______,  _______,  _______,  _______,            _______,  _______,
+-        _______,  _______,  _______,                                _______,                                _______,  _______,  _______,  _______,  _______,  _______)
++        UG_TOGG,  UG_NEXT,  UG_HUEU,  UG_SATU,  UG_SPDU,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,            _______,
++        TG(NUM),  _______,  _______,  _______,  _______,  _______,  _______,  KC_J,     _______,  _______,  _______,  _______,            _______,            _______,
++        _______,            KC_Z,     _______,  _______,  _______,  BAT_LVL,  _______,  _______,  _______,  _______,  _______,            _______,  _______,
++        _______,  KC_NO,    KC_NO,                                  _______,                                _______,  _______,  _______,  _______,  _______,  _______),
+ };
+-
+ // clang-format on
++
+ #if defined(ENCODER_MAP_ENABLE)
+ const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][2] = {
+-    [MAC_BASE] = {ENCODER_CCW_CW(KC_VOLD, KC_VOLU)},
+-    [MAC_FN]   = {ENCODER_CCW_CW(UG_VALD, UG_VALU)},
+-    [WIN_BASE] = {ENCODER_CCW_CW(KC_VOLD, KC_VOLU)},
+-    [WIN_FN]   = {ENCODER_CCW_CW(UG_VALD, UG_VALU)},
++    [BASE]  = {ENCODER_CCW_CW(KC_VOLD, KC_VOLU)},
++    [SYM]   = {ENCODER_CCW_CW(C(KC_MINS), C(KC_EQL))},
++    [NUM]   = {ENCODER_CCW_CW(C(KC_LEFT), C(KC_RGHT))},
++    [NAV]   = {ENCODER_CCW_CW(S(KC_LEFT), S(KC_RGHT))},
++    [BOX]   = {ENCODER_CCW_CW(_______, _______)},
++    [GAME]  = {ENCODER_CCW_CW(KC_VOLD, KC_VOLU)},
++    [SPARE] = {ENCODER_CCW_CW(_______, _______)},
++    [FN]    = {ENCODER_CCW_CW(UG_VALD, UG_VALU)},
+ };
+-#endif // ENCODER_MAP_ENABLE
++#endif
++
++/* ---------- Chordal Hold handedness (rows 0 and 5 exempt) ---------- */
++char chordal_hold_handedness(keypos_t key) {
++    if (key.row == 0 || key.row == 5) return '*';
++    if (key.row == 4) return key.col <= 6 ? 'L' : 'R'; /* row 4 has no column 1 */
++    return key.col <= 5 ? 'L' : 'R';
++}
++
++/* ---------- Alt codes ---------- */
++static void send_altcode(const char *digits) {
++    uint8_t mods = get_mods();
++    clear_mods();
++    clear_oneshot_mods();
++    send_keyboard_report();
++    if (!host_keyboard_led_state().num_lock) {
++        tap_code(KC_NUM);
++        wait_ms(20);
++    }
++    register_code(KC_LALT);
++    for (const char *p = digits; *p; p++) {
++        tap_code_delay(*p == '0' ? KC_P0 : KC_P1 + (*p - '1'), 10);
++    }
++    unregister_code(KC_LALT);
++    set_mods(mods);
++    send_keyboard_report();
++}
++
++/* ---------- tap-dance (1 / 2 / 3 taps), resolved after DANCE_TERM ---------- */
++#define DANCE_TERM 200
++static uint16_t dance_kc;
++static uint8_t  dance_n;
++static uint16_t dance_timer;
++
++static void pair(uint16_t open, uint16_t close, uint8_t n) {
++    if (n == 1) tap_code16(open);
++    else if (n == 2) tap_code16(close);
++    else { tap_code16(open); tap_code16(close); tap_code(KC_LEFT); }
++}
++
++static void dance_flush(void) {
++    if (!dance_kc) return;
++    uint16_t kc = dance_kc;
++    uint8_t  n  = dance_n;
++    dance_kc = 0;
++    dance_n  = 0;
++    switch (kc) {
++        case TD_PAREN: pair(KC_LPRN, KC_RPRN, n); break;
++        case TD_BRACK: pair(KC_LBRC, KC_RBRC, n); break;
++        case TD_BRACE: pair(KC_LCBR, KC_RCBR, n); break;
++        case TD_ANGLE: pair(KC_LT, KC_GT, n); break;
++        case TD_COPY:  tap_code16(n == 1 ? C(KC_C) : C(S(KC_C))); break;
++        case TD_PASTE: tap_code16(n == 1 ? C(KC_V) : n == 2 ? C(S(KC_V)) : G(KC_V)); break;
++    }
++}
++
++/* ---------- Alt/GUI swap: hold Fn + GUI + Alt (row 5, cols 1 and 2) for 3 s ---------- */
++#define SWAP_HOLD_MS  3000
++#define SWAP_GLOW_MS  5000
++static bool     swap_k1, swap_k2, swap_armed, swap_fired;
++static uint16_t swap_timer;
++static bool     swap_glow;
++static uint16_t swap_glow_timer;
++
++bool process_record_user(uint16_t keycode, keyrecord_t *record) {
++    keypos_t k = record->event.key;
++    if (k.row == 5 && (k.col == 1 || k.col == 2)) {
++        if (k.col == 1) swap_k1 = record->event.pressed;
++        else swap_k2 = record->event.pressed;
++        if (swap_k1 && swap_k2 && IS_LAYER_ON(FN)) {
++            swap_armed = true;
++            swap_timer = timer_read();
++        } else {
++            swap_armed = false;
++            if (!swap_k1 && !swap_k2) swap_fired = false;
++        }
++    }
++
++    if (!record->event.pressed) return true;
++
++    if (keycode >= TD_PAREN && keycode <= TD_PASTE) {
++        if (dance_kc == keycode && timer_elapsed(dance_timer) < DANCE_TERM) {
++            dance_n++;
++        } else {
++            dance_flush();
++            dance_kc = keycode;
++            dance_n  = 1;
++        }
++        dance_timer = timer_read();
++        if (dance_n >= 3) dance_flush();
++        return false;
++    }
++    dance_flush(); /* any other key resolves a pending dance first */
++
++    if (keycode >= AC_FIRST && keycode <= AC_LAST) {
++        const char *const *e = altcodes[keycode - AC_FIRST];
++        bool shifted = (get_mods() | get_oneshot_mods()) & MOD_MASK_SHIFT;
++        send_altcode(shifted && e[1] ? e[1] : e[0]);
++        return false;
++    }
++    switch (keycode) {
++        case M_CLTAG: SEND_STRING("</"); return false;
++        case M_ARROW: SEND_STRING("=>"); return false;
++    }
++    return true;
++}
++
++void housekeeping_task_user(void) {
++    /* Base layer is always 0: undo Keychron's Mac/Win default-layer swap (0 vs 2). */
++    if (default_layer_state != 1UL) default_layer_set(1UL);
++
++    if (dance_kc && timer_elapsed(dance_timer) >= DANCE_TERM) dance_flush();
++
++    if (swap_armed && !swap_fired && IS_LAYER_ON(FN) && timer_elapsed(swap_timer) >= SWAP_HOLD_MS) {
++        keymap_config.swap_lalt_lgui = !keymap_config.swap_lalt_lgui;
++        eeconfig_update_keymap(&keymap_config);
++        swap_fired      = true;
++        swap_armed      = false;
++        swap_glow       = true;
++        swap_glow_timer = timer_read();
++    }
++    if (swap_glow && timer_elapsed(swap_glow_timer) >= SWAP_GLOW_MS) swap_glow = false;
++}
++
++/* ---------- Vial defaults (applied once after an EEPROM reset) ---------- */
++#define V3_DEFAULTS_MAGIC 0x56330001UL /* "V3" + version */
++void keyboard_post_init_user(void) {
++    if (eeconfig_read_user() != V3_DEFAULTS_MAGIC) {
++        uint16_t term = 200, flow = 150;
++        uint8_t  on   = 1;
++        qmk_settings_set(7, &term, sizeof(term));   /* tapping term */
++        qmk_settings_set(25, &term, sizeof(term));  /* quick tap term */
++        qmk_settings_set(27, &flow, sizeof(flow));  /* flow tap term */
++        qmk_settings_set(22, &on, sizeof(on));      /* permissive hold */
++        qmk_settings_set(26, &on, sizeof(on));      /* chordal hold */
++        eeconfig_update_user(V3_DEFAULTS_MAGIC);
++    }
++}
++
++/* ---------- lighting ---------- */
++#ifdef RGB_MATRIX_ENABLE
++static const uint8_t layer_rgb[8][3] = {
++    [BASE] = {0, 0, 0},       [GAME] = {255, 0, 0},   [SYM] = {255, 0, 255}, [FN] = {255, 255, 255},
++    [NUM]  = {0, 255, 0},     [NAV]  = {0, 255, 255}, [BOX] = {255, 255, 0}, [SPARE] = {255, 128, 0},
++};
++
++static void set_led_scaled(uint8_t led, const uint8_t c[3], uint8_t led_min, uint8_t led_max) {
++    if (led == NO_LED || led < led_min || led >= led_max) return;
++    uint8_t v = rgb_matrix_get_val();
++    if (v < 96) v = 96; /* stay visible at low brightness */
++    rgb_matrix_set_color(led, (uint16_t)c[0] * v / 255, (uint16_t)c[1] * v / 255, (uint16_t)c[2] * v / 255);
++}
++
++bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
++    /* Mac/Win switch repurposed: Win (pin A3 high) = layer indicator on, Mac = off. */
++    if (gpio_read_pin(A3)) {
++        uint8_t layer = get_highest_layer(layer_state);
++        if (layer == GAME) {
++            set_led_scaled(g_led_config.matrix_co[0][0], layer_rgb[GAME], led_min, led_max);
++        } else if (layer != BASE) {
++            for (uint8_t r = 0; r < MATRIX_ROWS; r++) {
++                for (uint8_t c = 0; c < MATRIX_COLS; c++) {
++                    uint16_t kc = keymap_key_to_keycode(layer, (keypos_t){.row = r, .col = c});
++                    if (kc <= KC_TRNS) continue;
++                    if (layer == FN && (kc == KC_J || kc == KC_Z)) continue;
++                    set_led_scaled(g_led_config.matrix_co[r][c], layer_rgb[layer], led_min, led_max);
++                }
++            }
++        }
++    }
++    /* After an Alt/GUI swap, light whichever key now sends GUI, for 5 s. */
++    if (swap_glow) {
++        static const uint8_t amber[3] = {255, 160, 0};
++        set_led_scaled(g_led_config.matrix_co[5][keymap_config.swap_lalt_lgui ? 2 : 1], amber, led_min, led_max);
++    }
++    return true;
++}
++#endif
+--- /home/jigs/src/vial-qmk/keyboards/keychron/v1_max/ansi_encoder/keymaps/vial/rules.mk	2026-12-12 01:09:54.663250629 -0500
++++ /home/jigs/src/vial-qmk/keyboards/keychron/v1_max/ansi_encoder/keymaps/vial8/rules.mk	2026-12-12 23:08:40.538844676 -0500
+@@ -2,3 +2,4 @@
+ VIAL_ENABLE = yes
+ ENCODER_MAP_ENABLE = yes
+ VIALRGB_ENABLE = yes
++CAPS_WORD_ENABLE = yes

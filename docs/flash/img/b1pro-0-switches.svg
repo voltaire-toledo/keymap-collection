@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 215" font-family="Segoe UI,Arial,sans-serif" fill="#212529">
+<title>B1 Pro rear switches set to Cable and Win</title>
+<rect width="780" height="215" rx="20" fill="#f1f3f5"/>
+<g text-anchor="middle" font-weight="600" font-size="22">
+<text x="180" y="40">Connection</text><text x="429" y="40">System</text><text x="652" y="40">USB-C</text>
+<rect x="22" y="64" width="736" height="86" rx="15" fill="#d2d6da"/>
+<rect x="48" y="82" width="264" height="50" rx="10" fill="#25282a"/>
+<rect x="348" y="82" width="162" height="50" rx="10" fill="#25282a"/>
+<rect x="140" y="86" width="80" height="42" rx="6" fill="#c33207"/>
+<rect x="430" y="86" width="76" height="42" rx="6" fill="#c33207"/>
+<path stroke="#ffb096" stroke-width="3" d="M162 97v20m9-20v20m9-20v20m9-20v20m9-20v20M450 97v20m9-20v20m9-20v20m9-20v20m9-20v20"/>
+<rect x="602" y="89" width="100" height="36" rx="18" fill="#25282a"/><path stroke="#aaa" stroke-width="6" d="M622 107h60"/>
+<text x="92" y="187">BT</text><text x="180" y="187" fill="#b52e03">Cable</text><text x="268" y="187">2.4G</text>
+<text x="389" y="187">Mac</text><text x="468" y="187" fill="#b52e03">Win</text><text x="652" y="187">Data cable</text></g>
+</svg>

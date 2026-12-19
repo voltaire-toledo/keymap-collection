@@ -957,3 +957,13 @@ h1 {
 .modal-btn-close:hover {
   background: var(--key-cover-inert);
 }
+
+/* ---------- Boards without artwork (e.g. Keychron V1 Max): draw a plate ---------- */
+.board-wrap.no-art {
+  aspect-ratio: var(--board-aspect, 406/172);
+}
+.board-wrap.no-art #overlay {
+  background: linear-gradient(180deg, #3a3b3e, #2a2b2d);
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}

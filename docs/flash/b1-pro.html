@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Update the Keychron B1 Pro firmware</title>
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+  <nav><a href="../index.html#b1pro">&larr; Back to keymaps</a></nav>
+  <main>
+<h1 id="update-the-keychron-b1-pro-firmware">Update the Keychron B1 Pro firmware</h1>
+<p>This guide covers the <strong>B1 Pro with a US ANSI layout</strong> and the custom ZMK firmware on the keymaps site. Allow about five minutes. You need a USB-C cable that carries data, a free USB port and a file manager. The update works on Windows, macOS and Linux.</p>
+<h2 id="1-get-the-right-file">1. Get the right file</h2>
+<p>Check the model on the underside of your keyboard. The US ANSI layout has a wide, single-row Enter key. If you have a B1 Pro in another layout, a B6 Pro or a V1 Max, stop and get the file for that model.</p>
+<ol type="1">
+<li>Open <a href="../index.html#b1pro">the B1 Pro keymap</a> and choose <strong>Download firmware</strong>. Save the file somewhere easy to find, such as Downloads.</li>
+<li>The current stable file is <a href="../play/downloads/v0.24-sync-layers.uf2">v0.24-sync-layers.uf2</a>. If you downloaded a release archive, extract it first. Only the <strong>.uf2</strong> file goes onto the keyboard.</li>
+<li>Save any custom settings you want to recreate. Keep a copy of your previous working firmware if you have one.</li>
+</ol>
+<p><strong>Optional integrity check.</strong> In the folder containing the download, run the command for your computer. For a different release, use its filename and published checksum.</p>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows PowerShell</td>
+<td><code>Get-FileHash .\v0.24-sync-layers.uf2 -Algorithm SHA256</code></td>
+</tr>
+<tr>
+<td>macOS</td>
+<td><code>shasum -a 256 v0.24-sync-layers.uf2</code></td>
+</tr>
+<tr>
+<td>Linux</td>
+<td><code>sha256sum v0.24-sync-layers.uf2</code></td>
+</tr>
+</tbody>
+</table>
+<p>The SHA-256 for the site's v0.24 file is <code>9641b7660f258ac49cd420ffa64490ee35462bad0406427dbde42b2baefe476a</code>. If any digit differs, stop and download a fresh copy.</p>
+<h2 id="2-set-both-rear-switches">2. Set both rear switches</h2>
+<p><img src="img/b1pro-0-switches.svg" alt="Rear view of the B1 Pro. The connection switch is centered on Cable and the system switch is set to Win." /></p>
+<ol type="1">
+<li>Move the three-position switch to <strong>Cable</strong>, the middle position. The Off marking means the keyboard turns off in this position when unplugged.</li>
+<li>Move the two-position switch to <strong>Win</strong>, even if you use a Mac. You can switch it back after the update.</li>
+<li>Connect the keyboard directly to your computer with the USB-C data cable. Close Keychron Launcher if it is open. Confirm that you can type over USB.</li>
+</ol>
+<h2 id="3-open-the-keyboards-update-drive">3. Open the keyboard's update drive</h2>
+<p><img src="img/b1pro-1-bootloader.svg" alt="B1 Pro keyboard with Fn and the minus key between 0 and equals highlighted. Hold both for three seconds." /></p>
+<ol type="1">
+<li>Hold <strong>Fn</strong> next to the arrow keys.</li>
+<li>While holding Fn, press and hold the <strong>minus</strong> key between <strong>0</strong> and <strong>=</strong> on the number row.</li>
+<li>Hold both for <strong>three seconds</strong>, then release. The charging indicator may flash blue. The keyboard temporarily stops typing.</li>
+</ol>
+<p>Look for a removable drive called <strong>NRF52BOOT</strong>. This is the keyboard in update mode. On Windows, look under <strong>This PC</strong> in File Explorer. On macOS, look under <strong>Locations</strong> in Finder. On Linux, open the drive in your file manager.</p>
+<h2 id="4-copy-the-firmware">4. Copy the firmware</h2>
+<p><img src="img/b1pro-2-drive.svg" alt="Copy the single UF2 file from Downloads into the top level of NRF52BOOT. Leave the USB cable connected." /></p>
+<ol type="1">
+<li>Open <strong>NRF52BOOT</strong>. Leave any existing files alone.</li>
+<li>Copy the downloaded <strong>.uf2</strong> file directly into that drive. Keep the keyboard connected while the file transfers.</li>
+<li>Wait for the drive to disappear and the keyboard to restart. Give it a few seconds before typing. A removal notification can appear as the keyboard restarts. If the copy reported an error or the keyboard stays unresponsive, use the checks below.</li>
+</ol>
+<h2 id="5-verify-the-update">5. Verify the update</h2>
+<ol type="1">
+<li>Leave the cable connected. Set the system switch back to <strong>Mac</strong> or <strong>Win</strong> to match your computer.</li>
+<li>In a blank text document, type a short sentence. Tap <strong>Space</strong> to insert a space. On v0.24, hold <strong>Space</strong> and tap <strong>J</strong> or <strong>L</strong> to move the cursor left or right.</li>
+<li>Check the <a href="../index.html#b1pro">interactive keymap</a> for your OS. Try a shortcut you use regularly.</li>
+<li>For wireless use, move the connection switch back to <strong>BT</strong> or <strong>2.4G</strong> and test again. For 2.4G, leave the receiver plugged into the computer.</li>
+</ol>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<table>
+<thead>
+<tr>
+<th>What happened</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The keyboard charges but will not type over USB</td>
+<td>Try another known data cable and a direct USB port. Check the Cable position.</td>
+</tr>
+<tr>
+<td>NRF52BOOT never appears</td>
+<td>Check Win and Cable. Reconnect, then hold Fn and the number-row minus together for three seconds. Check your file manager even if no window opens.</td>
+</tr>
+<tr>
+<td>The computer asks to format the drive</td>
+<td>Cancel. Recheck the drive name and cable. Never format the keyboard.</td>
+</tr>
+<tr>
+<td>The copy failed</td>
+<td>Wait for transfer activity to stop. Reconnect, enter update mode again and retry with a verified file.</td>
+</tr>
+<tr>
+<td>The keys behave differently</td>
+<td>Check the rear OS switch and the downloaded version. A preview can show changes from a newer build.</td>
+</tr>
+<tr>
+<td>Bluetooth will not reconnect</td>
+<td>Check the selected Bluetooth profile and try reconnecting. If needed, forget the keyboard on that computer and pair again.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>To return to stock</strong>, use <a href="https://www.keychron.com/blogs/archived/how-to-use-the-launcher-web-app-or-manually-flash-firmware-for-your-b-pro-series-keyboard">Keychron's B Pro firmware page</a>. Choose the B1 Pro firmware matching your exact layout and repeat steps 2 through 5 with that UF2 file. If your installed firmware cannot enter update mode, contact Keychron support before trying other recovery procedures.</p>
+
+  </main>
+</body>
+</html>
