@@ -22,10 +22,10 @@ jobs:
           path: qmk_firmware
           submodules: false
 
-      - name: Checkout Required ChibiOS Submodules
+      - name: Checkout Required Submodules
         run: |
           cd qmk_firmware
-          git submodule update --init lib/chibios lib/chibios-contrib
+          git submodule update --init --depth 1 lib/chibios lib/chibios-contrib lib/lufa
 
       - name: Apply Custom QMK Overlay
         run: |
