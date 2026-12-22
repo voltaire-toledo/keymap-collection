@@ -1,0 +1,195 @@
+= Keymap Collection
+:!showtitle:
+:experimental:
+ifdef::env-github[]
+:important-caption: :exclamation:
+endif::[]
+
+++++
+<div align="center">
+<img src="assets/readme/logo.svg" alt="" width="140">
+<h1>Keymap Collection</h1>
+<h3><a href="https://keymaps.voltol.com">Explore the layers at keymaps.voltol.com</a></h3>
+<p>Custom firmware and keymaps for the Keychron <a href="https://www.keychron.com/products/keychron-v1-max-qmk-via-wireless-custom-mechanical-keyboard" target="_blank" rel="noopener">V1 Max</a> and <a href="https://www.keychron.com/products/keychron-b1-pro-ultra-slim-wireless-keyboard" target="_blank" rel="noopener">B1 Pro</a>, built so you can work without looking at the keys.</p>
+</div>
+++++
+
+[cols="2*^.^",frame=none,grid=none]
+|===
+a|image::assets/readme/layers.webp["V1 Max layers, top to bottom: Base, Function, Navigation, Symbols and Other. Vial ready, QMK + Vial firmware",link=https://keymaps.voltol.com]
+a|image::assets/readme/layers-b1pro.webp["B1 Pro layers, top to bottom: Base, Function, Numpad, Navigation, Symbols and Other. ZMK powered",link=https://keymaps.voltol.com]
+
+|*Keychron V1 Max*, v0.11 site preview
+|*Keychron B1 Pro*, v0.26 site preview; v0.27 layer details are below
+|===
+
+[.text-center]
+Screenshots from the live site. Keyboard artwork © Keychron, used with permission.
+
+== Why I made this
+
+I'm vision impaired, so a keyboard I can navigate intuitively means a lot to me. For now, that's the V1 Max, a permanent fixture at my desk, and the B1 Pro, which travels with me and my dev laptop. I built these layouts so everything I need is findable by touch and within easy reach.
+
+I found the factory layers and VIA toolkit too limited for the V1 Max and its under-utilized microcontroller, so this project has preconfigured firmware you can customize further with Vial.
+
+I was surprised by the B1 Pro's stable Bluetooth connection with my MacBook Pro. Unlike the V1 Max's QMK-based firmware, the B1 Pro runs ZMK, so no VIA/Vial. However, it was much easier to modify, and despite complaints about it not being NKRO, it comfortably handles 4-5 concurrent keypresses, which is enough for most cases.
+
+It was a fun project, and the https://keymaps.voltol.com[site] walks through how each layer works. Someday, if time and budget allow, I'd love to try the newer models.
+
+== What you get
+
+* *Less reaching.* Hold a home-row key and the keys under your fingers become something else: arrows and editing on kbd:[Space], brackets and symbols on kbd:[G] or kbd:[H]. Home-row modifiers put kbd:[Ctrl], kbd:[Alt], kbd:[Shift] and kbd:[GUI] under your fingers.
+* *One key, two jobs.* kbd:[Tab] doubles as Hyper.
+* *Layers you can learn by touch.* Each layer is reached the same way every time, and the https://keymaps.voltol.com[site] shows exactly what every key does.
+* *Plain typing when you need it.* A NoMods layer turns the shortcuts off.
+* *Know what you're running.* Hold kbd:[Fn] and press kbd:[V] in any text field and the keyboard types its firmware version.
+
+== Find your keyboard
+
+[cols="1h,2,2"]
+|===
+| |Keychron V1 Max |Keychron B1 Pro
+
+|Firmware |QMK + Vial |ZMK
+|Layout |ANSI (with knob) |ANSI
+|Download |https://github.com/voltaire-toledo/keymap-collection/releases[Releases], tags `v1max-v...` |https://github.com/voltaire-toledo/keymap-collection/releases[Releases], tags `b1pro-v...`
+|How to flash |link:docs/flash/v1-max.md[V1 Max guide] |link:docs/flash/b1-pro.md[B1 Pro guide]
+|Remap without code |https://get.vial.today/[Vial] |Edit the keymap file (see below)
+|===
+
+== Before you flash
+
+* *Match your board.* The firmware is for the ANSI layouts above. Don't flash it onto another model or layout.
+* *Check the file.* Each release includes `SHA256SUMS`. The flash guides show how to verify it.
+* *Back up first.* On the V1 Max, save your Vial layout (File > Save current layout) before updating; a new version can reset it.
+* *You can go back.* Both guides end with how to return to Keychron's stock firmware. The V1 Max guide also shows how to take a backup of your own stock firmware.
+* *Confirm the result.* Hold kbd:[Fn] and press kbd:[V] in a text file to see the version you're running.
+
+WARNING: Flashing firmware is at your own risk. Read the guide for your board through once before you start.
+
+== Layers
+
+Both boards have home-row modifiers, a kbd:[Tab]/Hyper dual-role key, navigation and editing shortcuts, keypad bindings, wireless controls, a Mac/Win switch and a plain-typing NoMods layer. Layer numbers, activation and firmware implementations differ.
+
+[cols="2h,^1,4,^1,4"]
+|===
+.2+^.^|Layer 2+^|V1 Max v0.11 2+^|B1 Pro v0.27
+h|# h|Activation h|# h|Activation
+
+|Base 4+^|Layer 0, always on, on both boards
+
+|Function and numpad |*1* |Hold kbd:[Fn] or kbd:[Caps]; kbd:[Fn] + kbd:[Caps] locks, kbd:[Caps] unlocks |*1* |Hold kbd:[Fn] or kbd:[Caps]; tap kbd:[Fn] to toggle; includes keypad bindings
+|Navigation |*2* |Hold kbd:[Space] |*2* |Hold kbd:[Space] or pass:[<kbd>\</kbd>]; also via kbd:[Fn] tap dance
+|Symbols |*3* |Hold kbd:[G] or kbd:[H] |*3* |Hold kbd:[G] or kbd:[H]; also via kbd:[Fn] tap dance
+|Other |*4* (both boards) 3+|Hold kbd:[Z] or kbd:[/]
+|NoMods |*5* (both boards) 3+|kbd:[Fn] + kbd:[Esc]
+|Spare |6 (both boards) 3+|To be determined
+|===
+
+The V1 Max column describes the v0.11 site preview; its source is at v0.13. The B1 Pro column describes the current v0.27 candidate; the pictured v0.26 preview has a separate Numpad layer and different layer numbers. The release notes list every change.
+
+.V1 Max behavior
+[%collapsible]
+====
+* Hold kbd:[Fn] or kbd:[Caps] and press kbd:[V] to type keyboard identity, serial number, firmware and QMK versions, live Vial settings, switch and connection state, wireless battery percentage, and uptime into the focused text field. Lines use kbd:[Shift] + kbd:[Enter]. The output includes a unique serial number; review it before sharing.
+* Hold kbd:[Fn] + kbd:[-] for three seconds to enter the bootloader. Hold kbd:[Fn] + kbd:[J] + kbd:[Z] for three seconds to reset settings; hold kbd:[Fn] + kbd:[GUI] + kbd:[Alt] for three seconds to swap kbd:[GUI]/kbd:[Alt] until the rear switch moves.
+* The knob controls volume on Base, selection on Navigation, zoom on Symbols and RGB brightness on Function; its press action depends on the layer. The Navigation layer also includes mouse controls.
+* Symbols includes bracket pairs and Caps Word. Other supplies Alt-code symbols and box drawing, with kbd:[Shift] for double lines; rounded corners require the documented AutoHotkey mapping. kbd:[F13] through kbd:[F24] are on Other's function row.
+* RGB indications vary by layer and key. Vial can edit the dynamic keymap and supported settings.
+====
+
+.B1 Pro behavior
+[%collapsible]
+====
+* The Function layer has keypad keys as well as media and keyboard controls.
+* Navigation includes mouse movement, buttons, wheel and speed controls. Other includes Alt-code symbols and box drawing; Symbols includes bracket tap dances.
+* The status LED indicates layers, battery, Num Lock and Win lock. Hold kbd:[Fn] + kbd:[Esc] for three seconds to swap the function row between media and kbd:[F1] through kbd:[F12]; hold kbd:[Fn] + kbd:[Win] for three seconds to toggle Win lock. Hold kbd:[Fn] + kbd:[-] for three seconds for the UF2 bootloader; hold a Bluetooth key four seconds to pair.
+* In v0.27, hold kbd:[Fn] and press kbd:[V] to type the firmware version and the rear Mac/Win switch position.
+* ZMK Studio isn't supported: the firmware is built on Keychron's older ZMK fork. Edit the keymap file instead.
+====
+
+== Make it yours
+
+*V1 Max, no code.* Open the keyboard in https://get.vial.today/[Vial] and remap any key or layer live. Save a `.vil` backup first.
+
+*Change the firmware, no installs.* You only need a GitHub account.
+
+. https://github.com/voltaire-toledo/keymap-collection/fork[Fork] this repository.
+. Edit `firmware/qmk/v1_max_ansi_encoder/vial8/keymap.c` for the V1 Max. The B1 Pro v0.27 candidate is generated; its referenced generator, `scripts/gen-keymap.py`, is not currently in this repository.
+. Raise the version (`VIAL8_VERSION` in `keymap.c`, or `keymaps/zmk/b1pro/VERSION`) and commit to `main` in your fork. If your fork's Actions tab is off, enable it.
+. The *Firmware release* workflow builds the firmware and publishes it, with checksums, under your fork's Releases. Download it and follow the flash guide.
+
+*Build on your own computer.* See link:firmware/qmk/v1_max_ansi_encoder/vial8/BUILD-AND-FLASH.md[`BUILD-AND-FLASH.md`] for the V1 Max and link:keymaps/zmk/b1pro/ZMK-BUILD-PROCESS-B1PRO.md[`ZMK-BUILD-PROCESS-B1PRO.md`] for the B1 Pro.
+
+== Help with other keyboards
+
+I'd like to bring these layouts to more programmable keyboards, and I can't test them all.
+
+* *Have a keyboard to suggest?* https://github.com/voltaire-toledo/keymap-collection/issues[Open an issue] with the model, its firmware (QMK, Vial, VIA or ZMK) and whether you can test a build on it.
+* *Ported a layout?* Send a pull request with the keymap, a short flash guide and what you tested. Say so if something isn't hardware-checked.
+* *Found a wrong binding or a confusing sentence?* An issue is just as welcome.
+
+== For maintainers
+
+.Run the site locally
+[%collapsible]
+====
+[source,sh]
+----
+python -m http.server 3000 --directory docs
+----
+
+Open http://localhost:3000/. The site needs HTTP for its JavaScript and keymap data; `design/preview.html` is an offline snapshot. See link:docs/play/README.md[site maintenance] for regeneration.
+
+To rebuild the layer images above from the live site (needs Chrome, Playwright and Pillow):
+
+[source,sh]
+----
+python scripts/build-readme-art.py
+----
+====
+
+.Repository layout
+[%collapsible]
+====
+[cols="3,4"]
+|===
+|Path |What
+
+|`firmware/qmk/v1_max_ansi_encoder/vial8/` |Keychron V1 Max Vial firmware (current). Start with `BUILD-AND-FLASH.md`.
+|`firmware/qmk/v1_max_ansi_encoder/qmk-overlay/` |Stock-QMK overlay used by `build-qmk.yml` / `scripts/build-firmware.ps1`.
+|`firmware/qmk/v1_max_ansi_encoder/archive/` |Older QMK lab docs and images.
+|`keymaps/zmk/b1pro/` |Keychron B1 Pro ZMK keymap and build process.
+|`keymaps/via/v1-max/` |Latest VIA layout backup.
+|`keymaps/kanata/` |Kanata software remaps (macOS, Ubuntu).
+|`docs/` |GitHub Pages site; `docs/notes/` holds planning notes.
+|`scripts/` |Build, site-generation and HID-check scripts.
+|===
+====
+
+.Firmware releases
+[%collapsible]
+====
+Bumping a board's version publishes a release (firmware, `SHA256SUMS`, a `.zip`, and a link to the illustrated flash guide):
+
+[cols="2,4,2,2"]
+|===
+|Board |Version lives in |Tag |Flash guide
+
+|V1 Max (QMK + Vial)
+|`VIAL8_VERSION` in `firmware/qmk/v1_max_ansi_encoder/vial8/keymap.c`
+|`v1max-v<ver>`
+|link:docs/flash/v1-max.md[`docs/flash/v1-max.md`]
+
+|B1 Pro (ZMK)
+|`keymaps/zmk/b1pro/VERSION` (builds `B1PRO/QC-IN_PROGRESS/v<ver>-candidate.keymap`)
+|`b1pro-v<ver>`
+|link:docs/flash/b1-pro.md[`docs/flash/b1-pro.md`]
+|===
+
+Workflows: `.forgejo/workflows/firmware-release.yml` (Forgejo) and `.github/workflows/firmware-release.yml` (GitHub), both calling `scripts/ci/`. A version that already has a release is skipped.
+====
+
+'''
+
+_MIT licensed. Keychron and its product names belong to Keychron._

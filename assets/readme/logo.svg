@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 232" width="240" height="232" role="img" aria-label="Keymap Collection logo: a keycap on stacked layers">
+  <g stroke-linejoin="round" stroke-width="14">
+    <!-- bottom layer -->
+    <path d="M22 160 120 209 218 160 120 111Z" fill="#46576b" stroke="#46576b"/>
+    <!-- middle layer -->
+    <path d="M22 128 120 177 218 128 120 79Z" fill="#748a9e" stroke="#748a9e"/>
+    <!-- keycap: two skirt faces and the top -->
+    <path d="M46 74 22 96 120 145 120 111Z" fill="#073b45" stroke="#073b45"/>
+    <path d="M194 74 218 96 120 145 120 111Z" fill="#0a4a56" stroke="#0a4a56"/>
+    <path d="M46 74 120 111 194 74 120 37Z" fill="#0f6170" stroke="#0f6170"/>
+  </g>
+  <!-- legend: a V lying flat on the keycap -->
+  <path d="M88 67 120 92 152 67" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
