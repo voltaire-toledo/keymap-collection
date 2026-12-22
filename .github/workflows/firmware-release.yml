@@ -31,7 +31,7 @@ jobs:
       b1pro_tag: ${{ steps.v.outputs.b1pro_tag }}
       b1pro_new: ${{ steps.v.outputs.b1pro_new }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: v
         env:
           GH_TOKEN: ${{ github.token }}
@@ -48,7 +48,7 @@ jobs:
     if: needs.check.outputs.v1max_new == 'true'
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build
         run: bash scripts/ci/build-v1max.sh "${{ needs.check.outputs.v1max_ver }}" build
       - name: Package
@@ -69,7 +69,7 @@ jobs:
     if: needs.check.outputs.b1pro_new == 'true'
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build (ZMK container)
         run: |
           docker run --rm -v "$PWD:/repo" -w /repo zmkfirmware/zmk-build-arm:3.2 \
