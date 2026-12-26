@@ -17,7 +17,7 @@ Target OS: mostly Windows (layer 5 uses Alt codes). The Mac/Win switch swaps Alt
 | `■ HELD` | The key you are holding to reach this layer |
 | `⇧ ╔` over `┌` | Shift gives the top character, plain tap gives the middle one |
 | `✦` | Hyper (Ctrl+Shift+Alt+GUI) |
-| `MEH` | Ctrl+Shift+Alt |
+| `KC_RALT` | Right Alt (AltGr); replaces MEH in v0.1_b1 |
 
 ## Layer order (and why it looks this way)
 
@@ -69,7 +69,7 @@ Why the numbers are what they are:
 │                     │  MO(5)  │         │         │         │         │         │         │         │         │         │                 │  │   ↑    │
 ├───────────┬─────────┴─┬───────┴───┬─────┴─────────┴─────────┴─────────┴─────────┴─────────┴───────┬─┴───────┬─┴───────┬─┴───────┬─────────╯  │        │
 │           │           │           │                           TAP: SPACE                          │         │         │         │   ╭────────┼────────┼────────╮
-│   L_CTRL  │   L_GUI   │   L_ALT   │                                                               │   MEH   │    Fn   │  R_CTRL │   │        │        │        │
+│   L_CTRL  │   L_GUI   │   L_ALT   │                                                               │  R_ALT  │    Fn   │  R_CTRL │   │        │        │        │
 │           │           │           │                        HOLD: MO(3) NAV                        │   ⌃⇧⌥   │  MO(1)  │         │   │   ←    │   ↓    │   →    │
 ╰───────────┴───────────┴───────────┴───────────────────────────────────────────────────────────────┴─────────┴─────────┴─────────╯   │        │        │        │
                                                                                                                                       ╰────────┴────────┴────────╯
@@ -124,13 +124,16 @@ Why the numbers are what they are:
 - **Arrows:** ↑ PgUp, ← Home, ↓ PgDn, → End.
 - **Tab** falls through to Base (RGB on/off is on the knob press).
 - **Knob:** turn for RGB brightness, press to toggle RGB.
+- **Right column below the knob (v0.1_b1):** Fn+PrtSc sends Pause and Fn+Ins sends Scroll Lock. On Base, those keys send Print Screen and Insert.
 - **Lights:** white on Esc, Caps, B and the arrows; blue on 1–3; purple on Q W E R; red on J and Z. Nothing else lights.
-- **AG + AG:** hold Fn + GUI + Alt for **3 seconds** to swap Alt and GUI. The key that now sends GUI then lights for 5 seconds, and **Del blinks twice** (the LEDs face south, so the mod keys' glow is hard to see under opaque caps). Both keys send nothing on this layer.
+- **Caps light (v0.1_b7):** the Caps key is green while Caps Lock or Caps Word (Symbols + Space) is on; Esc is also white for Caps Lock. This includes when the backlight is off.
+- **Alt/GUI swap:** the Fn + GUI + Alt 3-second swap was removed in v0.1_b1. Use the rear Win/Mac switch.
 - **BT1–3, 2.4G, Bat:** Keychron's own wireless keys, in the same positions as stock. 2.4G only does something in wireless mode with a Keychron 2.4 GHz receiver plugged in.
   - Tap to switch to that connection.
   - Hold to pair.
   - Bat shows the battery level.
-- **Keychron factory reset is unchanged:** hold Fn+J+Z.
+- **F-row swap (v0.1_b5):** hold Fn+Esc for 3 seconds to put media keys first, and again to go back. F1–F12 blink three times (green = media first, blue = F-keys first) and Esc stays green while media keys are first. A tap of Fn+Esc still toggles NoMods. Applies to Mac and Win modes.
+- **Keychron factory reset is unchanged:** hold Fn+J+Z. **Warning:** Fn+J+Z is a factory reset, not a way into bootloader mode. Holding it for 3 seconds erases your Vial key changes and macros, resets lighting and wireless pairing, and turns permissive hold and chordal hold off until you unplug and replug the keyboard. To flash firmware, hold Esc while plugging in the cable.
 
 ## Layer 2: Numpad (hold Caps; Fn+Caps locks it; Esc returns to Base)
 
@@ -220,13 +223,13 @@ Why the numbers are what they are:
 │      `       │    !    │    @    │    #    │    $    │    %    │    ^    │    &    │    *    │    -    │    =    │    {    │    }    │      |      │ │         │
 │              │         │         │         │         │         │         │         │         │         │         │         │         │             │ │         │
 ├──────────────┴──┬──────┴──┬──────┴──┬──────┴──┬──────┴──┬──────┴──┬──────┴──┬──────┴──┬──────┴──┬──────┴──┬──────┴──┬──────┴──┬──────┴─────────────┤ ├─────────┤
-│                 │         │         │         │         │         │         │  TAP (  │  TAP {  │  TAP [  │         │         │                    │ │         │
-│        ~        │   CTRL  │   GUI   │   ALT   │  SHIFT  │  ■ HELD │  ■ HELD │   ⇧ )   │   ⇧ }   │   ⇧ ]   │    -    │    =    │                    │ │         │
-│                 │         │         │         │         │         │         │  2× ()  │  2× {}  │  2× []  │         │         │                    │ ╰─────────╯
+│                 │  TAP <  │  TAP [  │  TAP {  │  TAP (  │         │         │         │         │         │         │         │                    │ │         │
+│        ~        │   CTRL  │   GUI   │   ALT   │  SHIFT  │  ■ HELD │  ■ HELD │  TAP )  │  TAP }  │  TAP ]  │  TAP >  │    '    │                    │ │         │
+│                 │  2× <>  │  2× []  │  2× {}  │  2× ()  │         │         │  2× ()  │  2× {}  │  2× []  │  2× <>  │         │                    │ ╰─────────╯
 ├─────────────────┴───┬─────┴───┬─────┴───┬─────┴───┬─────┴───┬─────┴───┬─────┴───┬─────┴───┬─────┴───┬─────┴───┬─────┴───┬─────┴───────────┬────────╯
-│                     │         │         │  1× ^C  │1×^V 3×⊞V│         │         │         │  TAP <  │  TAP </ │         │                 │  ╭────────╮
-│                     │         │         │   COPY  │  PASTE  │         │         │    =>   │   ⇧ >   │   ⇧ >   │    \    │                 │  │        │
-│                     │         │         │  2× ^⇧C │  2× ^⇧V │         │         │         │  2× <>  │  2× </> │         │                 │  │        │
+│                     │         │         │         │         │         │         │         │  TAP <  │  TAP </ │         │                 │  ╭────────╮
+│                     │         │         │         │         │         │         │    M    │   ⇧ >   │   ⇧ >   │    \    │                 │  │        │
+│                     │         │         │         │         │         │         │         │         │  2× </> │         │                 │  │        │
 ├───────────┬─────────┴─┬───────┴───┬─────┴─────────┴─────────┴─────────┴─────────┴─────────┴───────┬─┴───────┬─┴───────┬─┴───────┬─────────╯  │        │
 │           │           │           │                                                               │         │         │         │   ╭────────┼────────┼────────╮
 │           │           │           │                           CAPS WORD                           │         │         │         │   │        │        │        │
@@ -236,17 +239,14 @@ Why the numbers are what they are:
 ```
 
 - `■` is the key you are holding (G or H).
-- **O / P** are `-` / `=` (Shift gives `_` / `+`). The same keys are also on `;` and `'`, so you can try both positions.
-- **Brackets** on J `( )`, K `{ }`, L `[ ]`, `,` `< >` and `.` `</ >`:
-  - tap gives the opening bracket (`</` on `.`)
-  - Shift+tap gives the closing bracket (`>` on `.`)
-  - double-tap gives the pair with the cursor between them (`</>` puts the cursor before `>`)
-- **M:** `=>` macro for arrow functions.
-- **Copy tap-dance:** 1 tap = Ctrl+C, 2 taps = Ctrl+Shift+C (terminal copy).
-- **Paste tap-dance:** 1 tap = Ctrl+V, 2 taps = Ctrl+Shift+V (terminal paste), 3 taps = Win+V (clipboard history).
+- **O / P** are `-` / `=` (Shift gives `_` / `+`).
+- **A, S, D, F** and **J, K, L, ;** work the same way: tap types the opening bracket, Shift+tap the closing one, double-tap (275 ms) the pair with the cursor inside, and hold is the home-row modifier. A/; are `< >`, S/L are `[ ]`, D/K are `{ }`, F/J are `( )`.
+- **Comma** taps for `<` and Shift+tap gives `>`. Use **;** to double-tap for the angle-bracket pair.
+- **Period** taps for `</`, Shift+tap gives `>`, and double-tap gives `</>` with the cursor before `>`.
+- **Quote and M** use their Base bindings.
 - **Space:** Caps Word, which capitalises the current word for `CONSTANT_NAMES`.
 
-## Layer 5: Other: box drawing and Alt-code characters (hold Z)
+## Layer 5: Other: box drawing and Alt-code characters (hold Z or /)
 
 ```text
 ╭─────────╮ ╭─────────┬─────────┬─────────┬─────────╮ ╭─────────┬─────────┬─────────┬─────────╮ ╭─────────┬─────────┬─────────┬─────────╮  ╭─────────╮  ╭───────╮
@@ -259,15 +259,15 @@ Why the numbers are what they are:
 │         │         │         │         │         │         │         │         │         │         │         │         │         │                  │ │         │
 ├─────────┴────┬────┴────┬────┴────┬────┴────┬────┴────┬────┴────┬────┴────┬────┴────┬────┴────┬────┴────┬────┴────┬────┴────┬────┴────┬─────────────┤ ├─────────┤
 │              │         │         │         │         │         │         │   ⇧ ╔   │   ⇧ ╦   │   ⇧ ╗   │   ⇧ ═   │ ⇧F21→AHK│ ⇧F22→AHK│             │ │         │
-│              │    ©    │    ®    │    °    │    ±    │    ×    │    ▌    │    ┌    │    ┬    │    ┐    │    ─    │    ╭    │    ╮    │             │ │         │
+│              │    “    │    ”    │    €    │    ®    │    ™    │    ▌    │    ┌    │    ┬    │    ┐    │    ─    │    ╭    │    ╮    │             │ │         │
 │              │         │         │         │         │         │         │         │         │         │         │         │         │             │ │         │
 ├──────────────┴──┬──────┴──┬──────┴──┬──────┴──┬──────┴──┬──────┴──┬──────┴──┬──────┴──┬──────┴──┬──────┴──┬──────┴──┬──────┴──┬──────┴─────────────┤ ├─────────┤
 │                 │         │         │         │         │         │         │   ⇧ ╠   │   ⇧ ╬   │   ⇧ ╣   │   ⇧ ║   │ ⇧F23→AHK│      ⇧F24→AHK      │ │         │
-│                 │    ←    │    ↓    │    ↑    │    →    │    ÷    │    ▐    │    ├    │    ┼    │    ┤    │    │    │    ╰    │         ╯          │ │         │
+│        ’        │    ←    │    ↓    │    ↑    │    →    │    £    │    ▐    │    ├    │    ┼    │    ┤    │    │    │    ╰    │         ╯          │ │         │
 │                 │         │         │         │         │         │         │         │         │         │         │         │                    │ ╰─────────╯
 ├─────────────────┴───┬─────┴───┬─────┴───┬─────┴───┬─────┴───┬─────┴───┬─────┴───┬─────┴───┬─────┴───┬─────┴───┬─────┴───┬─────┴───────────┬────────╯
 │                     │         │         │         │         │         │         │   ⇧ ╚   │   ⇧ ╩   │   ⇧ ╝   │         │                 │  ╭────────╮
-│                     │  ■ HELD │         │         │         │         │         │    └    │    ┴    │    ┘    │         │                 │  │        │
+│                     │  ■ HELD │    °    │    ©    │    ±    │    ÷    │    ×    │    └    │    ┴    │    ┘    │  ■ HELD │                 │  │        │
 │                     │         │         │         │         │         │         │         │         │         │         │                 │  │        │
 ├───────────┬─────────┴─┬───────┴───┬─────┴─────────┴─────────┴─────────┴─────────┴─────────┴───────┬─┴───────┬─┴───────┬─┴───────┬─────────╯  │        │
 │           │           │           │                                                               │         │         │         │   ╭────────┼────────┼────────╮
@@ -279,9 +279,9 @@ Why the numbers are what they are:
 
 - The **box grid** on U I O / J K L / M , . is spatial: each key's position matches the corner or joint it draws.
 - **Shift with any box key** gives the double-line version: `╔ ╦ ╗ ╠ ╬ ╣ ╚ ╩ ╝ ═ ║`.
-- These are sent as **Alt + numpad codes**, so they work on Windows without installing anything.
-- The firmware turns Num Lock on first if it is off.
-- Alt codes do not work on macOS or Linux.
+- **Q, W, E** type “ ” €. **R, T** type ® ™. **Caps** types ’ and **G** types £.
+- **X, C, V, B, N** type °, ©, ±, ÷, ×.
+- **Windows** uses Alt codes; the firmware turns on Num Lock if needed. **Mac** mode uses the U.S. input source's Option shortcuts. × has no Mac shortcut, so it types nothing there.
 - **Shift:** hold Left Shift and Z together with the left pinky (they are next to each other), or use Right Shift.
 - **Rounded corners `╭ ╮ ╰ ╯`** on `[ ] ' Enter` are not in the Alt-code set. Instead, the keys send **Shift+F21 to Shift+F24**, and AutoHotkey v2 turns them into the corners:
 

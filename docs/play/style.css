@@ -687,7 +687,7 @@ h1 .word {
   );
   opacity: 0.78;
 }
-#board .cap[data-tone] svg:has(use[href="#glyph-press"]) {
+#board .cap[data-tone] > span svg:has(use[href="#glyph-press"]) {
   height: 3.25cqw;
   width: 3.1cqw;
 }
@@ -1648,6 +1648,27 @@ footer a {
 .direction.Left { transform: rotate(180deg); }
 .direction.Up { transform: rotate(-90deg); }
 .direction.Down { transform: rotate(90deg); }
+#board .cap.double-tap > span {
+  justify-content: flex-start;
+  align-items: flex-start;
+  padding: 0.25cqw 0.55cqw;
+  line-height: 1;
+}
+#board .double-tap-badge:not([hidden]) {
+  position: absolute;
+  bottom: 0.95cqw;
+  right: 0.85cqw;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.1cqw;
+  font-size: max(4px, 0.82cqw);
+  line-height: 1;
+  pointer-events: none;
+}
+#board .cap .double-tap-badge svg {
+  width: max(5px, 1.12cqw);
+  height: max(5px, 1.12cqw);
+}
 #board.slim .cap:is(:nth-last-child(3), :nth-last-child(2)) svg.direction {
   width: 1.9cqw;
   height: 1.9cqw;
@@ -1781,7 +1802,20 @@ footer a {
 }
 #detail strong { margin: 0; text-align: right; font-size: clamp(20px, 1.7vw, 25px); }
 #detail strong kbd { display: inline-block; min-width: 3rem; text-align: center; white-space: nowrap; font-size: 1em; }
+#detail kbd svg.direction { width: 1em; height: 1em; vertical-align: -0.1em; }
 .inspector-content p { margin: 0 0 8px; }
+.inspector-content .double-tap-badge {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.1em;
+  font-size: 0.75em;
+  line-height: 1;
+  vertical-align: middle;
+}
+.inspector-content .double-tap-badge svg {
+  width: 1.15em;
+  height: 1.15em;
+}
 .inspector-content, #definition p { font-weight: 400; }
 .inspector-content p:last-child { margin-bottom: 0; }
 #definitions {
@@ -1795,4 +1829,34 @@ footer a {
 @media (max-width: 600px) {
   #detail { grid-template-columns: 6.5rem minmax(0, 1fr); gap: 10px; }
   #definitions { grid-template-columns: 1fr; }
+}
+
+/* Glyph labels: Num Layer (keypress + padlock), microphone, mouse buttons, mouse move and scroll. */
+#board .cap svg.glyph-press:not(:only-child) {
+  height: 2.1cqw;
+  width: 2cqw;
+}
+#board .cap svg.glyph-padlock:not(:only-child) {
+  height: 2.1cqw;
+  width: 1.75cqw;
+}
+#board .cap svg.glyph-mic,
+#board .cap svg[class*="glyph-mouse-"],
+#board .cap svg[class*="glyph-scroll-"] {
+  width: 2.9cqw;
+  height: 2.9cqw;
+}
+/* Prev Tab / Next Tab: two larger lines. */
+.cap span.two-line {
+  font-size: 1.28cqw;
+  line-height: 1.12;
+}
+/* Shortcut combos such as ⌘⇧X use one font so every glyph shares a height. */
+#board .cap span.keycombo {
+  flex-direction: row;
+  gap: 0.15cqw;
+}
+#board .cap span.keycombo svg {
+  width: 1.55cqw;
+  height: 1.55cqw;
 }

@@ -1976,7 +1976,7 @@ export const V1MAX_LAYERS = {
      "t": "Caps Word",
      "h": "",
      "sh": "",
-     "n": "Caps until a non-word key · QMK CW_TOGG"
+     "n": "Tap to turn on Caps Word and type a word in uppercase, like USB. Caps Word turns off when you press Space, Enter, Tab, comma, or period. · QMK CW_TOGG"
     },
     {
      "trans": true

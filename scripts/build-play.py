@@ -7,6 +7,7 @@ import re
 import runpy
 import subprocess
 from pathlib import Path
+from unicodedata import name as unicode_name
 
 ROOT = Path(__file__).resolve().parents[1]
 PLAY = ROOT / "docs/play"
@@ -15,23 +16,121 @@ Q["LAYERS"][:] = ["BASE", "FN", "NAV", "SYM", "OTHER", "NOMODS", "SPARE"]
 Q["ALIASES"].update(CAPS_NM="LT(FN, KC_ESC)", SL_OTH="LT(OTHER, KC_SLSH)")
 Q["META"]["BASE"] = ("Base", "Home-row mods; hold Fn or Caps for Function and Numpad, Space for Navigation, Z or slash for Other, or G/H for Symbols.", "#9aa4b2")
 Q["META"]["FN"] = ("Function", "Hold Fn or Caps for keyboard controls and the numpad. Fn+Caps locks the layer; Caps unlocks it.", "#ffffff")
+Q["BASIC"]["NUBS"] = "\\"
+MOUSE_KEYS = "`P`, `[`, `]` and `-` keys"
+MOUSE = {
+    "MS_BTN1": ("Mouse 1", "Tap to invoke `MS_BTN1`, the left mouse button click. Hold to drag."),
+    "MS_BTN2": ("Mouse 2", "Tap to invoke `MS_BTN2`, the right mouse button click."),
+    "MS_UP": ("Mouse up", "Hold to move the mouse cursor up (`MS_UP`)."),
+    "MS_DOWN": ("Mouse down", "Hold to move the mouse cursor down (`MS_DOWN`)."),
+    "MS_LEFT": ("Mouse left", "Hold to move the mouse cursor left (`MS_LEFT`)."),
+    "MS_RGHT": ("Mouse right", "Hold to move the mouse cursor right (`MS_RGHT`)."),
+    "MS_WHLU": ("Wheel up", "Tap or hold to scroll up (`MS_WHLU`)."),
+    "MS_WHLD": ("Wheel down", "Tap or hold to scroll down (`MS_WHLD`)."),
+    "MS_WHLL": ("Wheel left", "Tap or hold to scroll left (`MS_WHLL`)."),
+    "MS_WHLR": ("Wheel right", "Tap or hold to scroll right (`MS_WHLR`)."),
+    **{f"MS_ACL{i}": (f"Mouse speed {i + 1}", f"Mouse cursor velocity (`MS_ACL{i}`, speed {i + 1}) for the mouse controls assigned to the {MOUSE_KEYS}.") for i in range(3)},
+}
+MOUSE_GLYPHS = {"MS_BTN1": "mouse-1", "MS_BTN2": "mouse-2", "MS_UP": "mouse-up", "MS_DOWN": "mouse-down",
+                "MS_LEFT": "mouse-left", "MS_RGHT": "mouse-right", "MS_WHLU": "scroll-up",
+                "MS_WHLD": "scroll-down", "MS_WHLL": "scroll-left", "MS_WHLR": "scroll-right"}
+MODS_KC = {"KC_LCTL": "Left Control", "KC_RCTL": "Right Control", "KC_LSFT": "Left Shift", "KC_RSFT": "Right Shift",
+           "KC_LALT": "Left Alt", "KC_RALT": "Right Alt/AltGr", "KC_LGUI": "Left GUI (Windows/Command)",
+           "KC_RGUI": "Right GUI (Windows/Command)"}
+MOD_PREFIX = {"LCTL": "KC_LCTL", "RCTL": "KC_RCTL", "LSFT": "KC_LSFT", "RSFT": "KC_RSFT",
+              "LALT": "KC_LALT", "RALT": "KC_RALT", "LGUI": "KC_LGUI", "RGUI": "KC_RGUI"}
+SYMBOL_DANCES = {
+    "S_A": ("<", "Tap to type `<`. Hold Shift and tap to type `>`. Hold for Control.", "<>"),
+    "S_S": ("[", "Tap to type `[`. Hold Shift and tap to type `]`. Hold for GUI.", "[]"),
+    "S_D": ("{", "Tap to type `{`. Hold Shift and tap to type `}`. Hold for Alt.", "{}"),
+    "S_F": ("(", "Tap to type `(`. Hold Shift and tap to type `)`. Hold for Shift.", "()"),
+    "TDC_PAREN": (")", "Tap to type `)`.", "()"),
+    "TDC_BRACE": ("}", "Tap to type `}`.", "{}"),
+    "TDC_BRACK": ("]", "Tap to type `]`.", "[]"),
+    "TDC_ANGLE": (">", "Tap to type `>`.", "<>"),
+    "S_J": ("(", "Tap to type `(`. Hold Shift and tap to type `)`. Hold for Shift.", "()"),
+    "S_K": ("{", "Tap to type `{`. Hold Shift and tap to type `}`. Hold for Alt.", "{}"),
+    "S_L": ("[", "Tap to type `[`. Hold Shift and tap to type `]`. Hold for GUI.", "[]"),
+    "S_SCLN": ("<", "Tap to type `<`. Hold Shift and tap to type `>`. Hold for Control.", "<>"),
+    "TD_TAG": ("</", "Tap to type `</`. Hold Shift and tap to type `>`.", "</>"),
+}
+
+
+def symbol_dance_details(code):
+    tap, note, pair = SYMBOL_DANCES[code]
+    keys_to_type = "".join(f"`{char}`" for char in pair)
+    cell = dict(t=tap, n=note,
+                doubleTap=f"Double-tap to type {keys_to_type} then `←` so the cursor is ready "
+                          "for you to type what should be in between those encapsulating characters.")
+    if code == "TD_TAG":
+        cell["sh"] = ">"
+    return cell
+
+
+OTHER_CHARACTER_USES = {
+    glyph: use
+    for glyphs, use in (
+        ("–", "Show a range in prose, such as v0.12–v0.14 or 9:00–17:00."),
+        ("—", "Set off an aside or a change in thought, as in “The build passed — hardware testing is next.”"),
+        ("…", "Show omitted words in a quotation or a trailing thought."),
+        ("•", "Start an item in a plain-text list."),
+        ("¶", "Mark or refer to a paragraph in editorial notes."),
+        ("§", "Cite a numbered section, such as § 4.2 of a policy, contract, or specification."),
+        ("░", "Represent a low fill level in a text progress bar or chart."),
+        ("▒", "Represent a medium fill level in a text progress bar or chart."),
+        ("▓", "Represent a high fill level in a text progress bar or chart."),
+        ("█", "Draw a full cell in a text bar chart or pixel diagram."),
+        ("▄", "Fill the bottom half of a cell in a text diagram."),
+        ("▀", "Fill the top half of a cell in a text diagram."),
+        ("▌", "Fill the left half of a cell in a text diagram."),
+        ("▐", "Fill the right half of a cell in a text diagram."),
+        ("©", "Mark copyright in a footer or attribution line, for example © 2026 Voltol."),
+        ("®", "Identify a registered trademark when the mark’s owner uses that notation."),
+        ("°", "Write temperatures or angles, such as 21 °C or 90°."),
+        ("±", "Express a tolerance or either sign, such as 5 V ± 0.2 V."),
+        ("×", "Write multiplication or dimensions, such as 3 × 4 or 1920 × 1080."),
+        ("÷", "Write division in prose or a worksheet, such as 12 ÷ 3."),
+        ("“", "Open a quotation in prose."),
+        ("”", "Close a quotation in prose."),
+        ("’", "Write a typographic apostrophe, as in it’s."),
+        ("€", "Write a price in euros, such as €20."),
+        ("£", "Write a price in pounds sterling, such as £20."),
+        ("™", "Mark an unregistered trademark."),
+        ("≤", "Express an inclusive upper bound, such as retries ≤ 3."),
+        ("≥", "Express an inclusive lower bound, such as Python ≥ 3.10."),
+        ("≠", "Say two values differ, such as expected ≠ actual."),
+        ("⊞", "Represent the Windows key in keyboard shortcuts, such as ⊞ + E."),
+        ("⌘", "Represent the macOS Command key in keyboard shortcuts, such as ⌘ + C."),
+        ("✦", "Highlight something new."),
+        ("←", "Point left or show a previous step or backward flow in a text diagram."),
+        ("↓", "Point down or show flow to the next row in a text diagram."),
+        ("↑", "Point up or show upward flow in a text diagram."),
+        ("→", "Point right or show the next step or a transformation in a text diagram."),
+        ("┌╔╭", "Start the top-left corner of a box in a plain-text diagram."),
+        ("┐╗╮", "Finish the top-right corner of a box in a plain-text diagram."),
+        ("└╚╰", "Start the bottom-left corner of a box in a plain-text diagram."),
+        ("┘╝╯", "Finish the bottom-right corner of a box in a plain-text diagram."),
+        ("─═", "Draw a horizontal border or connector in a plain-text diagram."),
+        ("│║", "Draw a vertical border or connector in a plain-text diagram."),
+        ("┬╦", "Branch downward from a horizontal border."),
+        ("┴╩", "Join an upward branch to a horizontal border."),
+        ("├╠", "Branch right from a vertical border."),
+        ("┤╣", "Branch left from a vertical border."),
+        ("┼╬", "Join horizontal and vertical lines at a four-way intersection."),
+    )
+    for glyph in glyphs
+}
 Q["FIXED"].update({
+    "C(S(KC_TAB))": ("Prev Tab", "Ctrl+Shift+Tab"), "C(KC_TAB)": ("Next Tab", "Ctrl+Tab"),
     "M_VER": ("F/W Info", "Types keyboard identity, firmware and QMK versions, Vial settings, connection, battery when wireless, and uptime into the focused text field. The serial number is included."),
-    "FN_LOCK": ("Fn lock", "Lock the combined Function and Numpad layer; press Caps again to unlock."),
-    "BOOT_H": ("Bootloader", "Hold Fn + minus for 3 seconds to enter the bootloader."),
+    "FN_LOCK": ("Fn lock", "Press Fn + Caps to lock this layer on; press Caps again to unlock it."),
+    "BOOT_H": ("F/W Flash", "Hold Fn + minus for 3 seconds to enter the bootloader for flashing firmware."),
     "ESC_CAP": ("Esc", "Tap Escape; hold for 600 ms to toggle Caps Lock."),
-    "S_A": ("<", "Tap for <, hold Control; double-tap for <>."),
-    "S_S": ("[", "Tap for [, hold GUI; double-tap for []."),
-    "S_D": ("{", "Tap for {, hold Alt; double-tap for {}."),
-    "S_F": ("(", "Tap for (, hold Shift; double-tap for ()."),
-    **{key: (label, "Double-tap to type the pair with the cursor inside.") for key, label in {
-        "TDC_PAREN": ")", "TDC_BRACE": "}", "TDC_BRACK": "]", "TDC_ANGLE": ">"}.items()},
-    **{key: (label, "Mouse control on the Navigation layer.") for key, label in {
-        "MS_WHLD": "Wheel down", "MS_WHLL": "Wheel left", "MS_WHLU": "Wheel up", "MS_WHLR": "Wheel right",
-        "MS_BTN1": "Mouse 1", "MS_BTN2": "Mouse 2", "MS_UP": "Mouse up", "MS_DOWN": "Mouse down",
-        "MS_LEFT": "Mouse left", "MS_RGHT": "Mouse right", "MS_ACL0": "Mouse speed 1", "MS_ACL1": "Mouse speed 2", "MS_ACL2": "Mouse speed 3"}.items()},
+    **{key: (label, note) for key, (label, note) in MOUSE.items()},
 })
 GUIDE = json.loads((ROOT / "scripts/keymap-guide.json").read_text(encoding="utf8"))
+MAC_OTHER = ("Hold Z or slash for symbols and F13–F24. In Mac mode the box-drawing, block and arrow keys "
+             "and × type nothing; the other characters need the U.S. input source.")
 ZMK = ROOT / "keymaps/zmk/b1pro/B1PRO/releases/v0.24/v0.24-sync-layers.keymap"
 
 
@@ -93,7 +192,7 @@ def positions(grid):
                 )
 
 
-B1_VERSION = "v0.26.0"
+B1_VERSION = "v" + (ZMK.parents[3] / "VERSION").read_text(encoding="utf8").strip()
 CANDIDATE = ZMK.parents[2] / "QC-IN_PROGRESS" / f"{B1_VERSION}-candidate.keymap"
 
 
@@ -106,19 +205,18 @@ def zmk_bindings(path, prefix):
             for name, block in blocks}
 
 
-B1_NAMES = dict(base="Base", nomods="NoMods", other="Other", nav1="Navigation",
-                sym1="Symbols", num="Numpad", func="Function", spare="Spare")
+B1_NAMES = dict(base="Base", fn="Function", nav="Navigation", sym="Symbols",
+                other="Other", nomods="NoMods", spare="Spare")
+B1_LEGACY_IDS = {"fn": "func", "nav": "nav1", "sym": "sym1"}
 
 
 def shared_bindings(mac):
     text = CANDIDATE.read_text(encoding="utf8")
-    blocks = re.findall(r"layer_(\w+)\s*\{\s*bindings\s*=\s*<(.*?)>;", text, re.S)
+    blocks = re.findall(r'layer_(\w+)\s*\{\s*label\s*=\s*"[^"]+";\s*bindings\s*=\s*<(.*?)>;', text, re.S)
     def split(block):
         return ["&" + " ".join(b.split()) for b in block.split("&")[1:]]
     layers = {name: split(block) for name, block in blocks}
     for i, (name, bindings) in enumerate(layers.items()):
-        # This preview is pinned to v0.26.0; the working header may describe a
-        # newer candidate with a different layer order.
         if len(bindings) != 82 or i >= len(B1_NAMES) or name != list(B1_NAMES)[i]:
             raise ValueError(f"Check B1 layer {name} priority and size")
     if layers.keys() != B1_NAMES.keys():
@@ -131,7 +229,7 @@ def shared_bindings(mac):
     return layers
 
 
-def zmk_layers(ref, platform):
+def zmk_layers(ref, platform, alt_codes):
     mac = platform == "macOS"
     prefix = "m" if mac else "w"
     original = zmk_bindings(ZMK, prefix)
@@ -141,25 +239,41 @@ def zmk_layers(ref, platform):
             "DEL KP_NUM MINUS EQUAL PIPE COLON DQT SPACE QMARK LEFT UP DOWN RIGHT".split(),
             ["Del", "Num Lock", "-", "=", "|", ":", '"', "Space", "?", "\u2190", "\u2191", "\u2193", "\u2192"], strict=True)},
         **{f"&ht_bt_{i} 0 0": dict(t=f"BT {i+1}", n="Tap to reconnect. Hold for 4 seconds to pair.") for i in range(3)},
-        "&out OUT_BAT": dict(t="Battery", glyph="battery", n="Show the battery level."),
+        "&out OUT_BAT": dict(t="Battery", glyph="battery", n="Hold to show the battery level."),
         "&uc LG(LC(LS(B)))": dict(t="Display", n="Send Win + Ctrl + Shift + B to restart the graphics driver."),
-        "&lhm LCTRL LT": dict(t="<", h="Ctrl"),
-        "&lhm LGUI LBKT": dict(t="[", h="Cmd" if mac else "Win"),
-        "&lhm LALT LBRC": dict(t="{", h="Option" if mac else "Alt"),
-        "&lhm LSHFT LPAR": dict(t="(", h="Shift"),
-        **{f"&td_sym_{code} 0": dict(t=t, n=f"Double-tap to insert {pair} with the cursor before the closing character.")
-           for code, t, pair in zip(
-               ["parens", "braces", "brackets", "angle_brackets_comma", "angle_brackets_period"],
-               ")}]<>", ["()", "{}", "[]", "<>", "</>"], strict=True)},
+        "&sym_comma": dict(t="<", sh=">", n="Tap to type `<`. Hold Shift and tap to type `>`."),
+        **{src: symbol_dance_details(code) for src, code in {
+            "&sym_hold_angle_brackets LCTRL 0": "S_A",
+            "&sym_hold_brackets LGUI 0": "S_S",
+            "&sym_hold_braces LALT 0": "S_D",
+            "&sym_hold_parens LSHFT 0": "S_F",
+            "&sym_rhold_parens RSHFT 0": "S_J",
+            "&sym_rhold_braces RALT 0": "S_K",
+            "&sym_rhold_brackets RGUI 0": "S_L",
+            "&sym_rhold_angle_brackets RCTRL 0": "S_SCLN",
+            "&sym_period": "TD_TAG",
+        }.items()},
     }
     legends.update({
-        "&lt LYR_NUM ESC": dict(t="Esc", h="\u2192 Numpad", n="Tap for Escape. Hold for Numpad."),
-        "&lt LYR_OTHER Z": dict(t="Z", h="\u2192 Other", n="Hold for arrows and paired delimiters."),
-        "&tog LYR_NUM": dict(t="Num Layer", glyph="padlock", n="Toggle Numpad."),
+        "&lt LYR_FN ESC": dict(t="Esc", h="→ Function", n="Tap for Escape. Hold for Function and Numpad."),
+        "&lt LYR_NAV BSLH": dict(t="\\", h="→ Navigation", n="Tap for backslash. Hold for Navigation."),
+        "&lt LYR_NAV SPACE": dict(t="Space", h="→ Navigation", n="Tap for space. Hold for Navigation."),
+        "&lt LYR_OTHER Z": dict(t="Z", h="→ Other", n="Tap for Z. Hold for Other."),
+        "&lt LYR_OTHER FSLH": dict(t="/", h="→ Other", n="Tap for slash. Hold for Other."),
+        "&lt LYR_SYM G": dict(t="G", h="→ Symbols"),
+        "&lt LYR_SYM H": dict(t="H", h="→ Symbols"),
+        "&kp INS": dict(t="Ins", n="Send Insert."),
+        "&uc LG(LS(X))": dict(t="Cmd+Shift+X" if mac else "Win+Shift+X"),
+        "&uc LG(LS(Z))": dict(t="Redo", n="Send Command + Shift + Z."),
+        "&uc LC(Y)": dict(t="Redo", n="Send Ctrl + Y."),
+        "&vt_info": dict(t="F/W Info", n="Type the keyboard, firmware, connection, battery and uptime details."),
+        "&ver_mac": dict(t="F/W Info", n="Type the firmware version and the rear switch position."),
+        "&ver_win": dict(t="F/W Info", n="Type the firmware version and the rear switch position."),
+        "&caps_word": dict(t="Caps Word", n="Capitalize a single word. Space, Enter, or punctuation such as a comma ends it."),
         "&long_press_fn_win 0 0": dict(t="Win Lock", n="Hold for 3 seconds to toggle Windows key lock."),
         "&to LYR_BASE": dict(t="Base", n="Return to Base."),
         **{"&kp "+k: dict(t=v) for k,v in {
-            "ESC":"Esc", "TAB":"Tab", "BSLH":"\\", "CLCK":"Caps Lock", "SEMI":";",
+            "ESC":"Esc", "TAB":"Tab", "BSLH":"\\", "FSLH":"/", "LBRC":"{", "RBRC":"}", "CLCK":"Caps Lock", "SEMI":";",
             "KP_DIVIDE":"/", "KP_MULTIPLY":"*", "KP_MINUS":"-", "KP_PLUS":"+",
             "KP_ENTER":"Enter", "KP_DOT":".", "COMMA":",", "LCTRL":"Ctrl",
             "LGUI":"Cmd" if mac else "Win", "LALT":"Option" if mac else "Alt",
@@ -170,10 +284,37 @@ def zmk_layers(ref, platform):
            for k,v in zip(["parens","braces","brackets","angle_brackets","angle_brackets_slash"],
                           ["()","{}","[]","<>","</>"], strict=True)},
     })
+    for code, (single, shifted) in alt_codes.items():
+        glyph, *variants = Q["ALT"][code]
+        legends[f"&ac_{single}"] = dict(
+            t=glyph, characters=[other_character(glyph, single)]
+        )
+        if shifted:
+            variant, = variants
+            legends["&bx_" + code.removeprefix("AC_BX_").lower()] = dict(
+                t=glyph, variant=variant,
+                characters=[other_character(glyph, single), other_character(variant, shifted)],
+            )
+    for key, glyph in {
+        "MINUS": "–", "LS(MINUS)": "—", "SEMI": "…", "N8": "•", "N7": "¶", "N6": "§",
+        "G": "©", "R": "®", "LS(N8)": "°", "LS(EQUAL)": "±", "FSLH": "÷",
+        "LBKT": "“", "LS(LBKT)": "”", "LS(RBKT)": "’", "LS(N2)": "€", "N2": "™", "N3": "£",
+    }.items():
+        legends[f"&uc LA({key})"] = dict(
+            t=glyph, n="Types this character with the U.S. macOS input source.",
+            characters=[other_character(glyph, "")],
+        )
+    for i, glyph in enumerate("╭╮╰╯", 21):
+        legends[f"&kp LS(F{i})"] = dict(
+            t=f"⇧F{i}" if mac else glyph,
+            n=f"Sends Shift+F{i}." if mac else f"Sends Shift+F{i} for the Windows AutoHotkey rounded-corner mapping.",
+            characters=[] if mac else [other_character(glyph, "")],
+        )
     shared = shared_bindings(mac)
     for name, title in B1_NAMES.items():
         bindings = shared[name]
-        layer = ref[platform].get(prefix + "_" + name, {"rows": [[{}]*77]})
+        legacy_id = B1_LEGACY_IDS.get(name, name)
+        layer = ref[platform].get(prefix + "_" + legacy_id, {"rows": [[{}]*77]})
         labels = [
             k or {}
             for row in layer["rows"]
@@ -188,27 +329,49 @@ def zmk_layers(ref, platform):
                 cell = dict(t="Fn", h="\u2192 Function", n="Hold for Function. Tap once to toggle Function, twice for Symbols or three times for Navigation.")
             elif src == "&fn_esc_change 0 LYR_NOMODS":
                 cell = dict(t="NoMods", n="Tap to toggle plain typing. Hold for 3 seconds to swap media and function keys.")
-            elif (name not in original or src.startswith("&td_sym_") or
-                  src != re.sub("LYR_[MW]_", "LYR_", original[name][i]).replace("_mac 0", " 0")):
+            elif match := re.fullmatch(r"&unicode_(?:mac|win)_([0-9a-f]{4})", src):
+                glyph, _, note = Q["describe"](f"UC(0x{match[1]})")
+                cell = dict(t=glyph, n=note + unicode_host_note(mac),
+                            characters=[other_character(glyph, "")])
+            elif (legacy_id not in original or src.startswith("&td_sym_") or
+                  src != re.sub("LYR_[MW]_", "LYR_", original[legacy_id][i]).replace("_mac 0", " 0")):
                 cell = legends[src]
             # The classic inspector's powers describe older behavior definitions.
             cell = dict(cell)
             cell.pop("powers", None)
+            if name == "sym" and src == "&none" and shared["base"][i] in ("&lt LYR_SYM G", "&lt LYR_SYM H"):
+                cell["heldKey"] = shared["base"][i][-1]
             if src == "&esc_caps CLCK ESC":
                 cell["n"] = "Tap for Escape. Hold for 600 ms for Caps Lock. To enter the bootloader, hold Fn + minus for 3 seconds."
             if cell.get("icon") and re.fullmatch(r"F\d+", cell.get("sh") or ""):
                 cell = dict(cell)
                 cell["functionLegend"] = cell.pop("sh")
                 if src == "&kp " + cell["functionLegend"]:
-                    cell.update(t=cell["functionLegend"], n="Hold Fn for " + cell["t"])
-            if not mac and i in range(1, 13) and name in ("base", "func"):
+                    cell.update(t=cell["functionLegend"], n="Hold Fn for " + ("F17" if i == 5 else cell["t"]))
+            if not mac and i in range(1, 13) and name in ("base", "fn"):
                 # Windows has F-keys on Base and media on Function; the old
                 # combined icon/legend implies both actions on the same key.
                 cell.pop("icon", None)
                 cell.pop("functionLegend", None)
+            if m := re.fullmatch(r"&kp ([LR])(CTRL|SHFT|ALT|GUI)", src):
+                names = {"CTRL": "Control", "SHFT": "Shift", "ALT": "Alt", "GUI": "GUI (Windows/Command)"}
+                side = "Left" if m[1] == "L" else "Right"
+                cell["n"] = f"Hold to use the {side} {names[m[2]]} (`{m[1]}{m[2]}`) modifier."
             keys.append(dict(cell, src=src))
+        desc = GUIDE["b1LayerDescriptions"][name]
+        if name == "other":
+            if mac:
+                desc = MAC_OTHER
+                for cell in keys:
+                    if cell["src"] == "&none":
+                        cell["n"] = "Types nothing in Mac mode."
+            else:
+                desc += " Windows Num Lock must be on (Fn + 7) for the Alt-code characters."
+                for cell in keys:
+                    if cell["src"].startswith(("&ac_", "&bx_")):
+                        cell["n"] = f"Tap to type `{cell['t']}` with a Windows Alt code. Num Lock must be on (Fn + 7)."
         yield dict(id=name, name=title, keys=keys, auxiliary=bindings[77:],
-                   desc=GUIDE["b1LayerDescriptions"][name], indicator=GUIDE["b1LayerIndicators"].get(name))
+                   desc=desc, indicator=GUIDE["b1LayerIndicators"].get(name))
 
 
 def lighting(text):
@@ -225,60 +388,140 @@ def lighting(text):
     return colors, overrides
 
 
+mac_chars = set(re.findall(r"MC\((AC_\w+)\) =", Q["KEYMAP"].read_text(encoding="utf8")))
+
+
+def unicode_host_note(mac):
+    return (
+        " Select the Unicode Hex Input source in macOS."
+        if mac else " Use WinCompose with Right Alt as the Compose key."
+    )
+
+
 def platform_notes(layers, mac):
-    # Mirror plat_kc and the physical Alt/GUI swap in vial8/keymap.c.
-    mods = {"Win": "Option", "Alt": "Cmd", "AltGr": "Cmd"}
+    # Mirror plat_kc and the physical Alt/GUI swap in vial8/keymap.c. The swap matches plain
+    # GUI/Alt keycodes only, so home-row mod-taps (LGUI_T and so on) keep GUI and Alt on Mac.
+    swapped = {"KC_LGUI": "Option", "KC_LALT": "Cmd", "KC_RGUI": "Option", "KC_RALT": "Cmd"}
+    mod_taps = {"HM_S": "Cmd", "HM_L": "Cmd", "HM_D": "Option", "HM_K": "Option",
+                "S_S": "Cmd", "S_L": "Cmd", "S_D": "Option", "S_K": "Option"}
+    names = {"Cmd": "Command", "Option": "Option"}
     shortcuts = {
         "A(KC_F4)": "Cmd+Q",
         "C(KC_W)": "Cmd+W",
         "C(KC_Y)": "Cmd+Shift+Z",
+        "G(KC_TAB)": "Cmd+Tab",
+        "G(KC_E)": "Cmd+E",
         **{"C(KC_" + k + ")": "Cmd+" + k for k in "ZXCV"},
     }
     for layer in layers:
         if mac and layer["id"] == "BASE":
             layer["desc"] = (
-                "Hold S or L for Option, D or K for Command. Caps opens Function and the numpad."
+                "Hold S or L for Command, D or K for Option. Caps opens Function and the numpad."
             )
         if mac and layer["id"] == "OTHER":
-            layer["desc"] = (
-                "Hold Z or slash for box-drawing characters and symbols. Shift selects double lines."
-            )
-        if mac and layer["id"] in ("SYM", "NAV"):
-            labels = (
-                ("Cmd+−", "Cmd+=") if layer["id"] == "SYM" else ("Option+←", "Option+→")
-            )
-            for d, label in zip(("ccw", "cw"), labels):
+            layer["desc"] = MAC_OTHER
+        if mac and layer["id"] in ("FN", "NAV"):
+            layer["desc"] = layer["desc"].rstrip() + " The plain S and D modifiers here are Option and Command, the reverse of the Base home row."
+        if mac and layer["id"] == "SYM":
+            for d, label in zip(("ccw", "cw"), ("Cmd+−", "Cmd+=")):
                 layer["encoder"][d]["label"] = label
         for key in layer["keys"]:
             src = key["src"]
+            if src.startswith("UC("):
+                key["n"] += unicode_host_note(mac)
+            if src == "TG(NOMODS)":
+                key["n"] = (key.get("n", "") + " Hold for 3 seconds to swap media and function keys, for both switch positions. Esc stays green while media keys come first.").strip()
+            if src == "M_ANGLE":
+                key["sh"] = ">"
+            if layer["id"].upper() == "FN" and src in ("KC_P4", "KC_Z"):
+                key["n"] = (key.get("n", "") + " Warning: holding Fn+J+Z for 3 seconds is a factory reset, not bootloader mode. It erases Vial key changes and macros and resets lighting and pairing. To flash firmware, hold Esc while plugging in.").strip()
+            if mac and src.startswith("AC_"):
+                if src not in mac_chars:
+                    for field in ("sh", "h", "glyph", "icon", "variant", "variantNote", "characters", "capLegend"):
+                        key.pop(field, None)
+                    key.update(t="", n="Types nothing in Mac mode.")
+                else:
+                    key["n"] = f"Tap to type `{key['t']}`. Uses an Option shortcut, so select the U.S. input source."
+            if mac and src.startswith("S(KC_F2"):
+                number = src[len("S(KC_"):-1]
+                key.pop("characters", None)
+                key.update(t="⇧" + number, n=f"Sends Shift+{number}. The rounded corner is a Windows AutoHotkey mapping.")
+            if mac and src in swapped:
+                key["t"] = swapped[src]
+                key["n"] = f"Hold for {names[swapped[src]]}. Mac mode swaps Alt and GUI on this key."
+            if mac and src in mod_taps:
+                mod = names[mod_taps[src]]
+                if src.startswith("HM_"):
+                    key["h"] = mod_taps[src]
+                    key["n"] = f"Tap to type `{key['t']}`. Hold for {mod}. Mac mode leaves home-row mods unswapped."
+                else:
+                    key["n"] = re.sub(r"Hold for (GUI|Alt)\.", f"Hold for {mod}.", key["n"])
             if mac:
-                for field in ("t", "h"):
-                    if key.get(field) in mods:
-                        key[field] = mods[key[field]]
-                        key["n"] = "Mac switch · " + key[field]
                 if src in shortcuts:
-                    key.update(t=shortcuts[src], n="Mac shortcut")
-                if src in ("TD_COPY", "TD_PASTE"):
-                    key["n"] = key["n"].replace("Ctrl", "Cmd").replace("Win", "Cmd")
+                    key.update(t=shortcuts[src], n=f"Sends {shortcuts[src]}.")
                 if "variant" in key:
                     key["variantNote"] = layer["desc"]
             if key.get("h") == "Hyper":
                 key["n"] = (
-                    "Tap Tab normally. Hold for Ctrl + Shift + "
+                    "Tap to invoke the `KC_TAB` keycode. Hold for Hyper (`HYPR_T(KC_TAB)`): Ctrl + Shift + "
                     + ("Option + Command" if mac else "Alt + Windows")
                     + "."
                 )
-            if key.get("t") == "MEH":
-                key["n"] = (
-                    "Hold for Ctrl + Shift + "
-                    + ("Command" if mac else "Alt")
-                    + " together."
-                )
+
+
+def kc_describe(src, cell, layer_names):
+    """Describe a binding by its QMK keycode, as in the QMK keycode reference."""
+    src = Q["ALIASES"].get(src, src)
+    if src in MODS_KC:
+        cell["n"] = f"Hold to use the {MODS_KC[src]} (`{src}`) modifier."
+        return
+    if src in ("KC_PAUS", "KC_SCRL"):
+        cell["n"] = f"Tap to send {cell['t']} (`{src}`)."
+        return
+    if re.fullmatch(r"KC_\w+", src) and not cell.get("n"):
+        cell["n"] = f"Tap to invoke the `{src}` keycode."
+        return
+    if m := re.fullmatch(r"(\w+)_T\((KC_\w+)\)", src):
+        if m[1] in MOD_PREFIX:
+            mod = MOD_PREFIX[m[1]]
+            cell["n"] = f"Tap to invoke the `{m[2]}` keycode. Hold for the {MODS_KC[mod]} (`{mod}`) modifier."
+        return
+    if m := re.fullmatch(r"LT\((\w+), *(KC_\w+)\)", src):
+        cell["n"] = f"Tap to invoke the `{m[2]}` keycode. Hold to activate the {layer_names[m[1]]} layer."
+        return
+    if re.fullmatch(r"[CSAG]\(.*\)", src) and cell.get("n") and src not in cell["n"]:
+        cell["n"] = f"{cell['n'].rstrip('.')} (`{src}`)."
+
+
+def qmk_alt_codes(text):
+    keycodes = text.split("AC_FIRST = QK_USER,", 1)[1].split("AC_LAST =", 1)[0]
+    names = re.findall(r"\b(AC_\w+)(?:\s*=\s*AC_FIRST)?\s*,", keycodes)
+    table = text.split("static const char *const altcodes[][2] = {", 1)[1].split("};", 1)[0]
+    codes = re.findall(r'\{"(\d+)",\s*(?:"(\d+)"|0)\}', table)
+    return dict(zip(names, codes, strict=True))
+
+
+def other_character(glyph, alt_code):
+    point = ord(glyph)
+    codes = [f"Unicode U+{point:04X}"]
+    codes.append(f"ASCII 0x{point:02X}" if glyph.isascii() else "No ASCII value")
+    try:
+        ansi = glyph.encode("cp1252")[0]
+    except UnicodeEncodeError:
+        codes.append("No Windows-1252 value")
+    else:
+        codes.append(f"ANSI (Windows-1252) 0x{ansi:02X} ({ansi})")
+    if alt_code:
+        codes.append(f"Windows Alt+numpad {alt_code}")
+    return dict(glyph=glyph, name=unicode_name(glyph).title(), use=OTHER_CHARACTER_USES[glyph], codes=codes)
 
 
 def qmk_layers(ref, text):
     layers, enc = Q["parse_layers"](text), Q["parse_encoders"](text)
     colors, overrides = lighting(text)
+    off_table = text.split("key_off[][3] = {", 1)[1].split("};", 1)[0]
+    dark_keys = {(n, int(r), int(c)) for n, r, c in re.findall(r"\{(\w+), (\d+), (\d+)\}", off_table)}
+    alt_codes = qmk_alt_codes(text)
     geo = ref["geometry"]
     order = sorted(range(len(geo)), key=lambda i: (geo[i]["m"][0], geo[i]["x"]))
     for name in Q["LAYERS"]:
@@ -287,12 +530,18 @@ def qmk_layers(ref, text):
         desc = desc.replace("Box", "Other")
         if name == "FN":
             desc = "Hold Fn or Caps for the combined Function and Numpad layer. Fn+Caps locks it; Caps unlocks it. Turn the knob for RGB brightness and press it to toggle lighting."
+        if name == "NOMODS":
+            desc = ("Fn + Esc toggles plain typing: no home-row mods, and Space, G, H, Z, slash and Caps stop opening layers. "
+                    "Fn still opens Function. Tab is plain Tab, Caps is Caps Lock and Esc is only Esc. Only Esc lights red.")
+        if name == "SPARE":
+            desc = "Empty. No key opens it until you assign one in Vial."
         if name == "OTHER":
             desc = "Hold Z or slash for box-drawing characters and symbols. Shift selects double lines."
         preview = GUIDE["previewLights"].get(name)
         if preview:
             light_by_code = {code: color for color, codes in preview.items() for code in codes}
         keys = []
+        layer_names = {n: GUIDE["vial8"]["names"].get(n, Q["META"][n][0]) for n in Q["LAYERS"]}
         if len(layers[name]) != len(order):
             raise ValueError(name)
         for i in order:
@@ -306,7 +555,7 @@ def qmk_layers(ref, text):
             if src == "G(S(KC_X))":
                 cell["n"] = "Send Win + Shift + X on Windows or Command + Shift + X on Mac."
             if src == "KC_NUM":
-                cell.update(t="Num Lock")
+                cell.update(t="Num Lock", n="Toggle Num Lock. This key lights yellow when Num Lock is on and red when it is off.")
             elif src == "TG(NUM)":
                 cell.update(
                     t="Num Layer",
@@ -315,6 +564,10 @@ def qmk_layers(ref, text):
                 )
             elif src == "FN_LOCK":
                 cell.update(glyph="padlock")
+            elif src == "KC_NO":
+                cell.update(n="Does nothing while Fn is held.")
+            elif src.startswith("BT_HST"):
+                cell.update(n="Tap to connect to this Bluetooth host; hold to pair. Set the rear switch to BT.")
             elif src == "BAT_LVL":
                 cell.update(glyph="battery", n="Show remaining battery charge.")
             elif src == "P2P4G":
@@ -326,7 +579,17 @@ def qmk_layers(ref, text):
                     t="NoMods", n="Toggle plain typing without home-row modifiers."
                 )
             elif src == "Z_OTH":
-                cell.update(h="▸Other", n="Hold Z for drawing characters and symbols.")
+                cell.update(h="▸Other")
+            elif src == "CAPS_NM":
+                cell.update(n="Tap for Escape. Hold for Function and Numpad. Press Fn + Caps to lock the layer; press Caps again to unlock it.")
+            elif src == "KC_F17" and name in ("BASE", "NOMODS"):
+                cell.update(glyph="mic", n="Alias for F17 [`KC_F17`], a rarely used key that is safe to assign as the shortcut for many dictation apps.")
+            elif src in MOUSE_GLYPHS:
+                cell.update(glyph=MOUSE_GLYPHS[src])
+            elif src in ("AC_COPYR", "AC_REG", "AC_DEG", "AC_PLMN", "AC_TIMES", "AC_DIV",
+                         "AC_LDQ", "AC_RDQ", "AC_EURO", "AC_TM", "AC_RSQ", "AC_GBP"):
+                cell["n"] = (f"Tap to type `{t}`. Windows uses an Alt code; macOS uses the U.S. input source."
+                             if t != "×" else "Tap to type `×`. Windows only.")
             if src.startswith("AC_BX_"):
                 cell.update(
                     variant=Q["ALT"][src][1],
@@ -340,6 +603,13 @@ def qmk_layers(ref, text):
                 )
             elif not h and t in Q["SHIFTED"]:
                 cell["sh"] = Q["SHIFTED"][t]
+            if src in SYMBOL_DANCES:
+                cell.update(symbol_dance_details(src))
+            if name == "OTHER" and t in OTHER_CHARACTER_USES:
+                tap_code, shift_code = alt_codes.get(src, ("", ""))
+                cell["characters"] = [other_character(t, tap_code)]
+                if variant := cell.get("variant"):
+                    cell["characters"].append(other_character(variant, shift_code))
             r, c = geo[i]["m"]
             base_code = layers["BASE"][i]
             if held := GUIDE["heldKeys"].get(name, {}).get(base_code):
@@ -352,10 +622,13 @@ def qmk_layers(ref, text):
             elif name not in ("NOMODS", "BASE") and (r, c) != (0, 15):
                 if src not in ("_______", "XXXXXXX", "KC_NO", "KC_TRNS") and not (
                     name == "FN" and (r, c) != (0, 0)
-                ):
+                ) and (name, r, c) not in dark_keys:
                     cell["led"] = colors[name]
                 if (name, r, c) in overrides:
                     cell["led"] = overrides[name, r, c]
+            if not cell.get("trans") and "glyph" not in cell and src not in MOUSE and src not in (
+                    "KC_NUM", "P2P4G", "KC_NO", "TG(NOMODS)", "Z_OTH", "CAPS_NM", "FN_LOCK", "TG(NUM)"):
+                kc_describe(src, cell, layer_names)
             keys.append(cell)
         encoder = {}
         for direction, src, base in zip(("ccw", "cw"), enc[name], enc["BASE"]):
@@ -384,24 +657,38 @@ def release_history(meta):
             row["changelog"] = ["Recalled due to timing issues. Use v0.24."]
         items.append(row)
     if meta["id"] == "b1pro":
-        items.insert(0, dict(version="v0.25.8", badge="Previous candidate",
+        items.insert(0, dict(version="v0.25.8", badge="Old numbering",
             notes="Earlier test build with separate platform layers.", changelog=["Fn tap dances and layer indicators."]))
+        items.insert(0, dict(version="v0.26–v0.27", badge="Old numbering",
+            notes="Earlier test builds. v0.27 was the last build before numbering restarted.", changelog=[]))
         items.insert(0, dict(version=B1_VERSION, badge="Candidate",
-            notes="Hardware checks pending. The download remains v0.24.",
-            changelog=["Eight shared layers. The rear switch selects modifiers and shortcuts without changing layers.",
-                       "Hold Caps for Numpad or Z for Other. Fn + Esc toggles NoMods.",
-                       "Function-row preferences are saved separately for Mac and Windows."]))
+            notes="Hardware checks pending. Numbering restarted at v0.1, so this is newer than the v0.24 download.",
+            changelog=["Function and Numpad share one layer, accessible with Fn or Caps.",
+                       "Fn + Del sends Insert and Fn + X sends Win or Command + Shift + X.",
+                       "Fn + V types keyboard and firmware details, including the serial number. It replaces the Windows graphics-driver shortcut.",
+                       "A S D F and J K L ; type < [ { ( and ( { [ < (Shift closes, double-tap types the pair, hold is the modifier). Double-tap window 275 ms.",
+                       "Other layer characters sit on the same keys as the V1 Max. Windows needs Num Lock on; box drawing, blocks, arrows and × type nothing on Mac.",
+                       "Function-row preferences are saved separately for Mac and Windows.",
+                       "No Vial: changing keys means building new firmware."]))
     if meta["id"] == "v1max":
+        for row in items:
+            if row["version"] == "v0.8":
+                row.update(badge="Old numbering", notes="Earlier test build with eight layers. Its changes are not all current.")
         items.insert(0, dict(
             version="v" + re.search(r'#define VIAL8_VERSION "([^"]+)"', Q["KEYMAP"].read_text(encoding="utf8"))[1], badge="Working source",
-            notes="Preview of the working source; hardware checks are pending. The download remains v0.7.",
-            changelog=["Function and Numpad share one layer, accessible with Fn or Caps.",
-                       "Fn/Caps+V types firmware and keyboard information.",
-                       "Navigation includes mouse controls; Other includes F13–F24."],
+            notes="Hardware checks pending. Numbering restarted at v0.1, so this is newer than the v0.7 download.",
+            changelog=["Seven layers. Function and Numpad share one, accessible with Fn or Caps; Fn + Caps locks it.",
+                       "Hold Fn + Esc for 3 seconds to swap media and function keys. The choice survives new builds; a factory reset clears it.",
+                       "Fn or Caps + V types firmware and keyboard information, including the serial number.",
+                       "A S D F and J K L ; type brackets (Shift closes, double-tap types the pair). Double-tap window 275 ms.",
+                       "Fn + Del sends Insert, the key right of Space is AltGr, and Fn + PrtSc / Ins send Pause / Scroll Lock.",
+                       "Other layer types common characters; in Mac mode box drawing, blocks, arrows and × type nothing.",
+                       "The Fn + Win + Alt swap is gone; use the rear switch.",
+                       "A newly installed build reloads the default keymap, replacing Vial edits. Save a .vil copy first."],
         ))
         items.insert(1, dict(
             version="v0.7", badge="Hardware checked",
-            notes="This is the version available from the download button.",
+            notes="This is the version available from the download button. It has eight layers and differs from this preview.",
             changelog=["The Mac position swaps Alt and Win and adapts firmware shortcuts for Command.",
                        "Layer indicators stay available in either position."],
         ))
@@ -413,6 +700,11 @@ def build():
     # The site previews the current working firmware, separate from pinned downloads.
     text = Q["KEYMAP"].read_text(encoding="utf8")
     version = re.search(r'#define VIAL8_VERSION "([^"]+)"', text)[1]
+    v1_guide = GUIDE["vial8"]
+    b1_button_order = [
+        v1_guide["names"].get(layer, Q["META"][layer][0])
+        for layer in v1_guide["displayOrder"]
+    ]
     boards = []
     for id, firmware, size, profiles in [
         ("b1pro", "ZMK · " + B1_VERSION, [388, 173], ["macOS", "Windows"]),
@@ -469,7 +761,7 @@ def build():
         )
         for profile in profiles:
             layers = list(
-                qmk_layers(ref, text) if id == "v1max" else zmk_layers(ref, profile)
+                qmk_layers(ref, text) if id == "v1max" else zmk_layers(ref, profile, qmk_alt_codes(text))
             )
             for layer in layers:
                 for i, (pos, key) in enumerate(
@@ -485,11 +777,15 @@ def build():
                 guide = dict(guide)
                 guide["displayOrder"] = [Q["LAYERS"].index(name) for name in guide["displayOrder"]]
                 for group in ("demos", "combos"):
-                    guide[group] = [dict(item, layer=Q["LAYERS"].index(item["layer"])) for item in guide[group]]
+                    guide[group] = [dict(item, layer=Q["LAYERS"].index(item["layer"])) for item in guide[group]
+                                    if not (mac and item.get("windowsOnly"))]
                 board["lighting"] = True
                 platform_notes(layers, mac)
             else:
                 guide = dict(guide)
+                guide["displayOrder"] = sorted(
+                    range(len(layers)), key=lambda index: b1_button_order.index(layers[index]["name"])
+                )
                 for group in ("demos", "combos"):
                     guide[group] = [dict(item, layer=list(B1_NAMES).index(item["layer"])) for item in guide[group]]
                 for layer in layers:
@@ -505,12 +801,13 @@ def build():
             # Preserve existing shared links to layers on both keyboards.
             prefix = ("v1_mac" if mac else "v1") if id == "v1max" else ("m" if mac else "w")
             for item in layers:
-                item["anchor"] = prefix + "_" + item["id"].lower()
+                anchor_id = item["id"].lower()
+                item["anchor"] = prefix + "_" + B1_LEGACY_IDS.get(anchor_id, anchor_id)
             board["profiles"].append(
                 dict(
                     name=profile,
                     layers=layers,
-                    navigationLayer=Q["LAYERS"].index("NAV") if id == "v1max" else 3,
+                    navigationLayer=Q["LAYERS"].index("NAV") if id == "v1max" else list(B1_NAMES).index("nav"),
                     **guide,
                 )
             )

@@ -41,8 +41,11 @@
 </tbody>
 </table>
 <h2 id="3-back-up-your-vial-layout">3. Back up your Vial layout</h2>
-<p>The first boot of a new version can reset the stored keymap. In Vial, use <strong>File → Save current layout</strong> to keep a <code>.vil</code> copy. Don't load an older <code>.vil</code> into a newer version if the release notes say the layers moved.</p>
+<p>The first boot of a new version can reset the stored keymap. In Vial, use <strong>File → Save current layout</strong> to keep a <code>.vil</code> copy. Don't load an older <code>.vil</code> into a newer version if the release notes say the layers moved. Test builds numbered v0.1 and later reload the default keymap when first installed, and have seven layers instead of v0.7's eight.</p>
 <h2 id="4-put-the-keyboard-into-bootloader-mode">4. Put the keyboard into bootloader mode</h2>
+<blockquote>
+<p><strong>Warning:</strong> Fn+J+Z is a factory reset, not a way into bootloader mode. Holding it for 3 seconds erases your Vial key changes and macros, resets lighting and wireless pairing, and turns permissive hold and chordal hold off until you unplug and replug the keyboard. To flash firmware, hold Esc while plugging in the cable.</p>
+</blockquote>
 <p><img src="img/v1max-1-switch.svg" alt="Back of the keyboard: mode switch on Cable and USB-C port highlighted" /></p>
 <ol type="1">
 <li>Set the rear connection switch to <strong>Cable</strong>. Close Vial and Keychron Launcher.</li>
@@ -53,6 +56,7 @@
 <p>The keyboard may stay dark. Verify that the computer sees the bootloader before continuing.</p>
 <pre class="powershell"><code>dfu-util -l</code></pre>
 <p>You should see lines starting <code>Found DFU: [0483:df11]</code>. If the device is missing, verify Cable mode, try a different data cable or USB port, then repeat the Esc sequence. Disconnect any other DFU devices before flashing.</p>
+<p>On v0.1 test builds you can instead hold <strong>Fn</strong> and <strong>minus</strong> for 3 seconds. The v0.7 download may not have this.</p>
 <p>See <a href="https://www.keychron.com/pages/how-to-factory-reset-or-use-the-launcher-web-app-to-flash-firmware-for-your-keyboard">Keychron’s Esc procedure</a> for the USB reconnect sequence.</p>
 <h2 id="5-flash">5. Flash</h2>
 <pre class="powershell"><code>dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D keychron_v1_max_ansi_encoder_vial8-v0.7.bin</code></pre>
@@ -66,7 +70,7 @@
 <p>The keyboard restarts and lights up within about 3 seconds.</p>
 <h2 id="6-check-it-works">6. Check it works</h2>
 <ol type="1">
-<li>Open <a href="https://vial.rocks">https://vial.rocks</a> in Chrome or Edge (or the Vial app) and pick the Keychron V1 Max. You should see <strong>8 layer tabs</strong>.</li>
+<li>Open <a href="https://vial.rocks">https://vial.rocks</a> in Chrome or Edge (or the Vial app) and pick the Keychron V1 Max. On v0.7 you should see <strong>8 layer tabs</strong> (v0.1 test builds show 7).</li>
 <li>Type a few words, turn the knob for volume, then hold <strong>Fn</strong> and turn it for RGB brightness.</li>
 <li>Check your OS selection on the <a href="../index.html#v1max">V1 Max keymap</a>. The preview can show a newer version than the download.</li>
 </ol>
