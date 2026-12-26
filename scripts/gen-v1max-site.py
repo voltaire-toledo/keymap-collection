@@ -36,6 +36,7 @@ ALT = {  # custom keycode -> (glyph, alt code[, shift glyph])
     "AC_BX_TL": "┌╔", "AC_BX_TT": "┬╦", "AC_BX_TR": "┐╗", "AC_BX_H": "─═",
     "AC_BX_LT": "├╠", "AC_BX_X": "┼╬", "AC_BX_RT": "┤╣", "AC_BX_V": "│║",
     "AC_BX_BL": "└╚", "AC_BX_BT": "┴╩", "AC_BX_BR": "┘╝",
+    "AC_LDQ": "“", "AC_RDQ": "”", "AC_EURO": "€", "AC_TM": "™", "AC_RSQ": "’", "AC_GBP": "£",
 }
 CUSTOM = {
     "TD_PAREN": ("( )", "Tap ( · Shift+tap ) · double-tap () with cursor inside"),
@@ -46,6 +47,7 @@ CUSTOM = {
     "TD_COPY":  ("Copy", "Tap-dance: 1× Ctrl+C · 2× Ctrl+Shift+C"),
     "TD_PASTE": ("Paste", "Tap-dance: 1× Ctrl+V · 2× Ctrl+Shift+V · 3× Win+V"),
     "M_ARROW":  ("=>", "Macro: types =>"),
+    "M_ANGLE":  ("<", "Tap to type <. Hold Shift and tap to type >."),
 }
 ALIASES = {
     "TAB_HYP": "HYPR_T(KC_TAB)", "CAPS_NM": "LT(NUM, KC_ESC)", "SPC_NAV": "LT(NAV, KC_SPC)",
@@ -60,6 +62,7 @@ BASIC = {
     "COMM": ",", "DOT": ".", "SLSH": "/", "LCTL": "Ctrl", "RCTL": "Ctrl", "LGUI": "Win", "RGUI": "Win",
     "LALT": "Alt", "RALT": "AltGr", "SPC": "Space", "UP": "↑", "DOWN": "↓", "LEFT": "←", "RGHT": "→",
     "DEL": "Del", "INS": "Ins", "HOME": "Home", "END": "End", "PGUP": "PgUp", "PGDN": "PgDn", "PSCR": "PrtSc",
+    "PAUS": "Pause", "SCRL": "Scroll Lock",
     "MUTE": "Mute", "VOLU": "Vol+", "VOLD": "Vol−", "MPRV": "Prev", "MPLY": "Play", "MNXT": "Next",
     "BRID": "Bright−", "BRIU": "Bright+", "MEH": "MEH", "NUM": "NumLk", "PSLS": "/", "PAST": "*",
     "PMNS": "−", "PPLS": "+", "PENT": "Enter", "PDOT": ".", "NO": "✕", "EXLM": "!", "AT": "@", "HASH": "#",
@@ -74,7 +77,8 @@ FIXED = {
     "BT_HST1": ("BT 1", "Long-press: pair"), "BT_HST2": ("BT 2", "Long-press: pair"),
     "BT_HST3": ("BT 3", "Long-press: pair"), "P2P4G": ("2.4G", "Long-press: pair dongle"),
     "BAT_LVL": ("Battery", "Shows battery level on the number row"),
-    "CW_TOGG": ("Caps Word", "Caps until a non-word key"),
+    "CW_TOGG": ("Caps Word", "Tap to turn on Caps Word and type a word in uppercase, like USB. "
+                "Caps Word turns off when you press Space, Enter, Tab, comma, or period."),
     "_______": ("", "Transparent: falls through to the layer below"),
     "A(KC_F4)": ("Alt+F4", "Close window"), "C(KC_W)": ("Ctrl+W", "Close tab"),
     "C(KC_Z)": ("Undo", "Ctrl+Z"), "C(KC_X)": ("Cut", "Ctrl+X"), "C(KC_C)": ("Copy", "Ctrl+C"),
@@ -113,6 +117,10 @@ def describe(src):
     if src in CUSTOM:
         t, n = CUSTOM[src]
         return t, "", n
+    if match := re.fullmatch(r"UC\(0x([\da-fA-F]+)\)", src):
+        codepoint = int(match[1], 16)
+        glyph = chr(codepoint)
+        return glyph, "", f"Tap to type `{glyph}` (Unicode U+{codepoint:04X})."
     m = re.fullmatch(r"(\w+)_T\((\w+)\)", src)
     if m:
         return kc_label(m[2]), MODS.get(m[1], m[1]), f"Tap {kc_label(m[2])}, hold {MODS.get(m[1], m[1])}"

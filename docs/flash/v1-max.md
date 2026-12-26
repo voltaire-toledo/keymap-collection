@@ -26,9 +26,11 @@ On macOS use `shasum -a 256` or on Linux use `sha256sum` followed by the filenam
 
 ## 3. Back up your Vial layout
 
-The first boot of a new version can reset the stored keymap. In Vial, use **File → Save current layout** to keep a `.vil` copy. Don't load an older `.vil` into a newer version if the release notes say the layers moved.
+The first boot of a new version can reset the stored keymap. In Vial, use **File → Save current layout** to keep a `.vil` copy. Don't load an older `.vil` into a newer version if the release notes say the layers moved. Test builds numbered v0.1 and later reload the default keymap when first installed, and have seven layers instead of v0.7's eight.
 
 ## 4. Put the keyboard into bootloader mode
+
+> **Warning:** Fn+J+Z is a factory reset, not a way into bootloader mode. Holding it for 3 seconds erases your Vial key changes and macros, resets lighting and wireless pairing, and turns permissive hold and chordal hold off until you unplug and replug the keyboard. To flash firmware, hold Esc while plugging in the cable.
 
 ![Back of the keyboard: mode switch on Cable and USB-C port highlighted](img/v1max-1-switch.svg)
 
@@ -45,6 +47,8 @@ dfu-util -l
 ```
 
 You should see lines starting `Found DFU: [0483:df11]`. If the device is missing, verify Cable mode, try a different data cable or USB port, then repeat the Esc sequence. Disconnect any other DFU devices before flashing.
+
+On v0.1 test builds you can instead hold **Fn** and **minus** for 3 seconds. The v0.7 download may not have this.
 
 See [Keychron’s Esc procedure](https://www.keychron.com/pages/how-to-factory-reset-or-use-the-launcher-web-app-to-flash-firmware-for-your-keyboard) for the USB reconnect sequence.
 
@@ -63,7 +67,7 @@ The keyboard restarts and lights up within about 3 seconds.
 
 ## 6. Check it works
 
-1. Open <https://vial.rocks> in Chrome or Edge (or the Vial app) and pick the Keychron V1 Max. You should see **8 layer tabs**.
+1. Open <https://vial.rocks> in Chrome or Edge (or the Vial app) and pick the Keychron V1 Max. On v0.7 you should see **8 layer tabs** (v0.1 test builds show 7).
 2. Type a few words, turn the knob for volume, then hold **Fn** and turn it for RGB brightness.
 3. Check your OS selection on the [V1 Max keymap](../index.html#v1max). The preview can show a newer version than the download.
 

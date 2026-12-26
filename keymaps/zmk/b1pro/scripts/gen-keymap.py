@@ -12,7 +12,7 @@ VER, OUT = sys.argv[1], sys.argv[2]
 ROWS = [14, 14, 14, 13, 12, 10, 5]
 N = sum(ROWS)
 assert N == 82
-DATE = datetime.date.today().isoformat()
+BUILT = datetime.datetime.now().strftime('%Y-%m-%d-%H:%M:%S')
 
 behaviors = []  # extra devicetree nodes
 
@@ -22,36 +22,6 @@ def macro(name, binds, tap=20, wait=20):
         f"    ZMK_MACRO({name}, wait-ms = <{wait}>; tap-ms = <{tap}>; bindings = <{' '.join(binds)}>;)"
     )
     return f"&{name}"
-
-
-# --- typed text (version key) -------------------------------------------------
-KEYS = {
-    ' ': 'SPACE', '.': 'DOT', ',': 'COMMA', '(': 'LPAR', ')': 'RPAR', ':': 'COLON', '-': 'MINUS',
-    '/': 'FSLH', '_': 'UNDER',
-}
-
-
-def text(s):
-    out = []
-    for c in s:
-        if c == '\n':
-            out.append('&kp LS(RET)')  # Shift+Enter: new line, same message
-        elif c.isdigit():
-            out.append(f'&kp N{c}')
-        elif c.isalpha():
-            out.append(f'&kp LS({c})' if c.isupper() else f'&kp {c.upper()}')
-        else:
-            out.append(f'&kp {KEYS[c]}')
-    return out
-
-
-def info(os_name):
-    return text(
-        "Keychron B1 Pro ANSI\n"
-        f"VTKeymaps Firmware v{VER} (zmk), built {DATE}\n"
-        "ZMK: submod-zmk b1-pro-v.0.25.X 9df42d4\n"
-        f"Mac/Win Switch: {os_name}"
-    )
 
 
 # --- Alt codes (Windows) and Option characters (macOS) for Other ---------------
@@ -76,6 +46,17 @@ def morph(name, plain, shifted):
 
 def box(name, single, double):  # Shift = double line, like the V1 Max
     return morph(f"bx_{name}", altcode(single), altcode(double))
+
+
+def symbol_dance(name, tap, pair):
+    behaviors.append(f"""    {name}: {name} {{
+        compatible = "zmk,behavior-tap-dance";
+        label = "{name.upper()}";
+        #binding-cells = <1>;
+        tapping-term-ms = <275>;
+        bindings = <{tap}>, <{pair}>;
+    }};""")
+    return f"&{name} 0"
 
 
 # --- layers --------------------------------------------------------------------
@@ -116,16 +97,16 @@ MEDIA_WIN = ['&kp C_BRIGHTNESS_DEC', '&kp C_BRIGHTNESS_INC', '&uc LG(TAB)', '&uc
 for i in range(12):
     f[1 + i] = MEDIA_WIN[i]
     MAC['FN'][1 + i] = f'&kp F{i + 1}'  # F5 stays F5 in F-key mode
-f.update({13: '&kp DEL', 15: '&ht_bt_0 0 0', 16: '&ht_bt_1 0 0', 17: '&ht_bt_2 0 0',
+f.update({13: '&kp INS', 15: '&ht_bt_0 0 0', 16: '&ht_bt_1 0 0', 17: '&ht_bt_2 0 0',
           21: '&kp KP_NUM', 22: '&kp KP_DIVIDE', 23: '&kp KP_MULTIPLY', 24: '&kp KP_MINUS',
           25: '&long_press_bootloader 0 0'})
 f.update({35: '&kp KP_N7', 36: '&kp KP_N8', 37: '&kp KP_N9', 38: '&kp KP_PLUS', 41: '&uc LG(LS(S))'})
 MAC['FN'][41] = '&uc LG(LS(N4))'
 f.update({42: '&none', 43: '&kp LCTRL', 44: '&kp LGUI', 45: '&kp LALT', 46: '&kp LSHFT', 48: '&kp TAB',
           49: '&kp KP_N4', 50: '&kp KP_N5', 51: '&kp KP_N6', 52: '&kp COMMA', 53: '&kp EQUAL', 54: '&kp KP_ENTER'})
-f.update({56: '&kp Z', 59: macro('ver_win', info('Win')), 60: '&out OUT_BAT',
+f.update({56: '&kp Z', 57: '&uc LG(LS(X))', 59: '&vt_info', 60: '&out OUT_BAT',
           62: '&kp KP_N1', 63: '&kp KP_N2', 64: '&kp KP_N3', 65: '&kp KP_DOT', 66: '&uc LG(DOT)'})
-MAC['FN'].update({59: macro('ver_mac', info('Mac')), 66: '&uc LC(LG(SPACE))'})
+MAC['FN'].update({66: '&uc LC(LG(SPACE))'})
 f.update({68: '&long_press_fn_win 0 0', 70: '&kp KP_N0', 73: '&kp HOME', 74: '&kp PG_UP', 75: '&kp PG_DN',
           76: '&kp END'})
 MAC['FN'].update({68: '&trans', 71: '&kp RCTRL'})
@@ -145,42 +126,71 @@ n.update({67: '&uc MOUSE_SPEED_1', 68: '&uc MOUSE_SPEED_2', 69: '&uc MOUSE_SPEED
 MAC['NAV'].update({29: '&uc LG(Q)', 30: '&uc LG(W)', 56: '&uc LG(Z)', 57: '&uc LG(X)', 58: '&td_nav_c 0',
                    59: '&td_nav_v 0', 60: '&uc LG(LS(Z))'})
 
-# Symbols (V1 Max): open on A S D F (hold = CGAS), close on J K L ; (double-tap = pair). 0 - = zoom.
+# Symbols: use the V1 Max brackets and punctuation. Esc exits the B1's toggled layer.
 s = L['SYM']
-s.update({0: '&to LYR_BASE', 24: '&uc LC(N0)', 25: '&uc LC(MINUS)', 26: '&uc LC(EQUAL)'})
-MAC['SYM'].update({24: '&uc LG(N0)', 25: '&uc LG(MINUS)', 26: '&uc LG(EQUAL)'})
+s[0] = '&to LYR_BASE'
 for i, k in enumerate(['GRAVE', 'EXCL', 'AT', 'HASH', 'DLLR', 'PRCNT', 'CARET', 'AMPS', 'ASTERISK', 'MINUS', 'EQUAL',
                        'LBRC', 'RBRC', 'PIPE']):
     s[28 + i] = f'&kp {k}'
-s.update({42: '&kp TILDE', 43: '&lhm LCTRL LT', 44: '&lhm LGUI LBKT', 45: '&lhm LALT LBRC', 46: '&lhm LSHFT LPAR',
-          47: '&none', 48: '&none', 49: '&td_sym_parens 0', 50: '&td_sym_braces 0', 51: '&td_sym_brackets 0',
-          52: '&td_sym_angle 0', 53: '&kp EQUAL'})
-s.update({62: macro('mcro_arrow', ['&kp EQUAL', '&kp GT']), 63: '&td_sym_angle_brackets_comma 0',
-          64: '&td_sym_angle_brackets_period 0', 65: '&kp BSLH', 66: '&uc LG(DOT)', 70: '&caps_word'})
-MAC['SYM'][66] = '&uc LC(LG(SPACE))'
+s.update({42: '&kp TILDE', 47: '&none', 48: '&none', 65: '&kp BSLH', 70: '&caps_word'})
+# Each queued key masks physical Shift during its own press and release.
+# A mask on the enclosing macro would end before its queue finishes.
+symbol_key = {key: morph(f"sym_key_{key.lower()}", f"&kp {key}", f"&kp {key}")
+              for key in ('LT', 'GT', 'LBKT', 'RBKT', 'LBRC', 'RBRC', 'LPAR', 'RPAR', 'FSLH', 'LEFT')}
+for left_pos, right_pos, name, opening, closing, left_mod, right_mod in (
+    (43, 52, 'angle_brackets', 'LT', 'GT', 'LCTRL', 'RCTRL'),
+    (44, 51, 'brackets', 'LBKT', 'RBKT', 'LGUI', 'RGUI'),
+    (45, 50, 'braces', 'LBRC', 'RBRC', 'LALT', 'RALT'),
+    (46, 49, 'parens', 'LPAR', 'RPAR', 'LSHFT', 'RSHFT'),
+):
+    pair = macro(f"mcro_{name}", [symbol_key[opening], symbol_key[closing], symbol_key['LEFT']])
+    open_tap = symbol_dance(f"td_sym_open_{name}", f"&kp {opening}", pair)
+    tap = morph(f"sym_open_{name}", open_tap, f"&kp {closing}")
+    # Both hands type the same pair; only the hold modifier and its timing differ.
+    for side, position, modifier, prefix in (('LEFT', left_pos, left_mod, 'sym_hold'),
+                                             ('RIGHT', right_pos, right_mod, 'sym_rhold')):
+        hold = f"{prefix}_{name}"
+        behaviors.append(f"""    {hold}: {hold} {{
+        compatible = "zmk,behavior-hold-tap";
+        label = "{hold.upper()}";
+        #binding-cells = <2>;
+        B1_{side}_HOMEROW_SETTINGS
+        bindings = <&kp>, <{tap}>;
+    }};""")
+        s[position] = f"&{hold} {modifier} 0"
+s[63] = morph("sym_comma", "&kp LT", "&kp GT")
+tag = macro("mcro_tag_open", [symbol_key['LT'], symbol_key['FSLH']])
+tag_pair = macro("mcro_angle_brackets_slash", [symbol_key[key] for key in ('LT', 'FSLH', 'GT', 'LEFT')])
+tag_tap = symbol_dance("td_sym_tag", tag, tag_pair)
+s[64] = morph("sym_period", tag_tap, "&kp GT")
 
 # Other (V1 Max characters). Windows: Alt codes (Num Lock on). macOS: Option characters; box drawing is Windows-only.
 o = L['OTHER']
 for i in range(12):
     o[1 + i] = f'&kp F{13 + i}'
 ROW1 = ['0150', '0151', '0133', '0149', '0182', '0167', '176', '177', '178', '219', '220', '223']
-ROW2 = ['0169', '0174', '0176', '0177', '0215', '221']
-ROW3 = ['27', '25', '24', '26', '0247', '222']
 for i, d in enumerate(ROW1):
     o[15 + i] = altcode(d)
-for i, d in enumerate(ROW2):
-    o[29 + i] = altcode(d)
-for i, d in enumerate(ROW3):
-    o[43 + i] = altcode(d)
+# Q W E are Unicode (below); R and T rows end with half blocks. G is unused, as on the V1 Max.
+for position, d in {32: '0174', 34: '221', 43: '27', 44: '25', 45: '24', 46: '26', 48: '222',
+                    57: '0176', 58: '0169', 59: '0177', 60: '0247', 61: '0215'}.items():
+    o[position] = altcode(d)
 o.update({35: box('tl', '218', '201'), 36: box('tt', '194', '203'), 37: box('tr', '191', '187'),
           38: box('h', '196', '205'), 39: '&kp LS(F21)', 40: '&kp LS(F22)'})
 o.update({49: box('lt', '195', '204'), 50: box('x', '197', '206'), 51: box('rt', '180', '185'),
           52: box('v', '179', '186'), 53: '&kp LS(F23)', 54: '&kp LS(F24)'})
 o.update({62: box('bl', '192', '200'), 63: box('bt', '193', '202'), 64: box('br', '217', '188')})
 OPT = {15: 'LA(MINUS)', 16: 'LA(LS(MINUS))', 17: 'LA(SEMI)', 18: 'LA(N8)', 19: 'LA(N7)', 20: 'LA(N6)',
-       29: 'LA(G)', 30: 'LA(R)', 31: 'LA(LS(N8))', 32: 'LA(LS(EQUAL))', 47: 'LA(FSLH)'}
-for p in list(range(15, 27)) + list(range(29, 39)) + list(range(43, 53)) + [62, 63, 64]:
+       32: 'LA(R)', 57: 'LA(LS(N8))', 58: 'LA(G)', 59: 'LA(LS(EQUAL))', 60: 'LA(FSLH)'}
+for p in list(range(15, 27)) + [32, 34, 35, 36, 37, 38] + [43, 44, 45, 46, 48, 49, 50, 51, 52] + list(range(57, 65)):
     MAC['OTHER'][p] = f'&uc {OPT[p]}' if p in OPT else '&none'
+# Frequently used characters. Alt codes on Windows, U.S. layout Option shortcuts on macOS; no input software needed.
+for position, digits, option in ((29, '0147', 'LA(LBKT)'), (30, '0148', 'LA(LS(LBKT))'), (31, '0128', 'LA(LS(N2))'),
+                                 (33, '0153', 'LA(N2)'), (42, '0146', 'LA(LS(RBKT))'), (47, '0163', 'LA(N3)')):
+    o[position] = altcode(digits)
+    MAC['OTHER'][position] = f'&uc {option}'
+# N: macOS has no Option shortcut for the multiplication sign.
+MAC['OTHER'][61] = '&none'
 
 # NoMods: plain typing. Fn still works (the C patch skips NoMods while Fn is held).
 m = L['NOMODS']
@@ -212,7 +222,7 @@ positions = '\n'.join(f'            LYR_{k} {p}' for k, p, _ in ovr)
 bindings = '\n'.join(f'            {v}' for _, _, v in ovr)
 
 tmpl = open(__file__.replace('gen-keymap.py', 'keymap-template.dtsi'), encoding='utf-8').read()
-out = (tmpl.replace('@VER@', VER).replace('@BEHAVIORS@', '\n'.join(behaviors)).replace('@LAYERS@', layers)
+out = (tmpl.replace('@VER@', VER).replace('@BUILT@', BUILT).replace('@BEHAVIORS@', '\n'.join(behaviors)).replace('@LAYERS@', layers)
        .replace('@POSITIONS@', positions).replace('@BINDINGS@', bindings))
 open(OUT, 'w', encoding='utf-8', newline='\n').write(out)
 print(f"{OUT}: {len(L)} layers, {len(ovr)} macOS overrides, {len(behaviors)} generated behaviors")

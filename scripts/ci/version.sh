@@ -2,7 +2,7 @@
 # Print the firmware version and release tag for a board.
 #   usage: version.sh v1max|b1pro
 #   prints: VERSION=<v>  TAG=<board>-v<v>   (KEY=value lines, ready for $GITHUB_OUTPUT)
-# Versions are two-part strings (v0.8, v0.9, v0.10). The B1 Pro keeps its own history (v0.25.8).
+# v0.N is a public release; v0.N_bM is test build M towards it (never released). See VERSIONS.md.
 set -euo pipefail
 board=${1:?board}
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -11,6 +11,6 @@ case "$board" in
   b1pro) v=$(tr -d ' \r\n' < "$root/keymaps/zmk/b1pro/VERSION") ;;
   *) echo "unknown board: $board" >&2; exit 2 ;;
 esac
-[[ "$v" =~ ^[0-9]+(\.[0-9]+)+$ ]] || { echo "bad version '$v' for $board" >&2; exit 1; }
+[[ "$v" =~ ^[0-9]+(\.[0-9]+)+(_b[0-9]+)?$ ]] || { echo "bad version '$v' for $board" >&2; exit 1; }
 echo "VERSION=$v"
 echo "TAG=$board-v$v"

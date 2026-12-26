@@ -18,8 +18,8 @@
 
 #include QMK_KEYBOARD_H
 
-/* vial8 firmware version: two parts, v0.N (v0.9 is followed by v0.10). See REPRODUCE.md. */
-#define VIAL8_VERSION "0.13"
+/* vial8 firmware version: v0.N_bM for test builds, v0.N for releases. See VERSIONS.md. */
+#define VIAL8_VERSION "0.1_b7"
 #include "keychron_common.h"
 #include "qmk_settings.h"
 #include "dynamic_keymap.h"
@@ -47,7 +47,8 @@ enum custom_keycodes {
     AC_BX_TL, AC_BX_TT, AC_BX_TR, AC_BX_H,
     AC_BX_LT, AC_BX_X, AC_BX_RT, AC_BX_V,
     AC_BX_BL, AC_BX_BT, AC_BX_BR,
-    AC_LAST = AC_BX_BR,
+    AC_LDQ, AC_RDQ, AC_EURO, AC_TM, AC_RSQ, AC_GBP,
+    AC_LAST = AC_GBP,
     /* layer 1: tap-dances (1 / 2 / 3 taps) and text macros */
     /* brackets: tap = open, Shift+tap = close, double-tap = pair with cursor inside */
     TD_PAREN, TD_BRACK, TD_BRACE, TD_ANGLE, TD_TAG,
@@ -59,6 +60,7 @@ enum custom_keycodes {
     TDC_PAREN, TDC_BRACK, TDC_BRACE, TDC_ANGLE,
     FN_LOCK, /* Fn+Caps: lock the Fn/numpad layer on; Caps again unlocks */
     BOOT_H,  /* Fn+-: hold 3 s for the bootloader */
+    M_ANGLE, /* Symbols comma: < on tap, > with Shift */
 };
 
 /* Alt + numpad code; a second code is the Shift (double-line) version. */
@@ -70,8 +72,20 @@ static const char *const altcodes[][2] = {
     {"218", "201"}, {"194", "203"}, {"191", "187"}, {"196", "205"},
     {"195", "204"}, {"197", "206"}, {"180", "185"}, {"179", "186"},
     {"192", "200"}, {"193", "202"}, {"217", "188"},
+    {"0147", 0}, {"0148", 0}, {"0128", 0}, {"0153", 0}, {"0146", 0}, {"0163", 0},
 };
 _Static_assert(sizeof(altcodes) / sizeof(altcodes[0]) == AC_LAST - AC_FIRST + 1, "altcodes table out of sync");
+
+/* macOS, U.S. input source. Characters without an Option shortcut type nothing. */
+#define MC(ac) [ac - AC_FIRST]
+static const uint16_t maccodes[AC_LAST - AC_FIRST + 1] = {
+    MC(AC_ENDASH) = A(KC_MINS), MC(AC_EMDASH) = A(S(KC_MINS)), MC(AC_ELLIP) = A(KC_SCLN),
+    MC(AC_BULLET) = A(KC_8),    MC(AC_PILCRW) = A(KC_7),       MC(AC_SECT) = A(KC_6),
+    MC(AC_COPYR) = A(KC_G),     MC(AC_REG) = A(KC_R),          MC(AC_DEG) = A(S(KC_8)),
+    MC(AC_PLMN) = A(S(KC_EQL)), MC(AC_DIV) = A(KC_SLSH),
+    MC(AC_LDQ) = A(KC_LBRC),    MC(AC_RDQ) = A(S(KC_LBRC)),    MC(AC_RSQ) = A(S(KC_RBRC)),
+    MC(AC_EURO) = A(S(KC_2)),   MC(AC_TM) = A(KC_2),           MC(AC_GBP) = A(KC_3),
+};
 
 #define TAB_HYP HYPR_T(KC_TAB)
 #define CAPS_NM LT(FN, KC_ESC)
@@ -81,6 +95,11 @@ _Static_assert(sizeof(altcodes) / sizeof(altcodes[0]) == AC_LAST - AC_FIRST + 1,
 #define S_S     LGUI_T(KC_LBRC)
 #define S_D     LALT_T(KC_LBRC)
 #define S_F     LSFT_T(KC_9)
+/* Right hand: same pairs, mirrored, with the right-hand modifiers. */
+#define S_J     RSFT_T(KC_9)
+#define S_K     RALT_T(KC_LBRC)
+#define S_L     RGUI_T(KC_LBRC)
+#define S_SCLN  RCTL_T(KC_COMM)
 #define SPC_NAV LT(NAV, KC_SPC)
 #define Z_OTH   LT(OTHER, KC_Z)
 #define G_SYM   LT(SYM, KC_G)
@@ -103,13 +122,13 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         TAB_HYP,  KC_Q,     KC_W,     KC_E,     KC_R,     KC_T,     KC_Y,     KC_U,     KC_I,     KC_O,     KC_P,     KC_LBRC,  KC_RBRC,  KC_BSLS,            KC_INS,
         CAPS_NM,  HM_A,     HM_S,     HM_D,     HM_F,     G_SYM,    H_SYM,    HM_J,     HM_K,     HM_L,     HM_SCLN,  KC_QUOT,            KC_ENT,             KC_F17,
         KC_LSFT,            Z_OTH,    KC_X,     KC_C,     KC_V,     KC_B,     KC_N,     KC_M,     KC_COMM,  KC_DOT,   SL_OTH,             KC_RSFT,  KC_UP,
-        KC_LCTL,  KC_LGUI,  KC_LALT,                                SPC_NAV,                                KC_MEH,   FN_KEY,   KC_RCTL,  KC_LEFT,  KC_DOWN,  KC_RGHT),
+        KC_LCTL,  KC_LGUI,  KC_LALT,                                SPC_NAV,                                KC_RALT,  FN_KEY,   KC_RCTL,  KC_LEFT,  KC_DOWN,  KC_RGHT),
 
     /* Fn + numpad (hold Fn or Caps; Fn+Caps locks, Caps unlocks). Fn+J+Z held 3 s = factory reset. */
     [FN] = LAYOUT_ansi_82(
-        TG(NOMODS), KC_BRID,  KC_BRIU,  G(KC_TAB),G(KC_E),  UG_VALD,  UG_VALU,  KC_MPRV,  KC_MPLY,  KC_MNXT,  KC_MUTE,  KC_VOLD,  KC_VOLU,  _______,            UG_TOGG,
-        _______,  BT_HST1,  BT_HST2,  BT_HST3,  P2P4G,    _______,  _______,  KC_NUM,   KC_PSLS,  KC_PAST,  KC_PMNS,  BOOT_H,   _______,  _______,            _______,
-        _______,  UG_NEXT,  UG_HUEU,  UG_SATU,  UG_SPDU,  _______,  _______,  KC_P7,    KC_P8,    KC_P9,    KC_PPLS,  _______,  _______,  _______,            _______,
+        TG(NOMODS), KC_BRID,  KC_BRIU,  G(KC_TAB),G(KC_E),  UG_VALD,  UG_VALU,  KC_MPRV,  KC_MPLY,  KC_MNXT,  KC_MUTE,  KC_VOLD,  KC_VOLU,  KC_INS,             UG_TOGG,
+        _______,  BT_HST1,  BT_HST2,  BT_HST3,  P2P4G,    _______,  _______,  KC_NUM,   KC_PSLS,  KC_PAST,  KC_PMNS,  BOOT_H,   _______,  _______,            KC_PAUS,
+        _______,  UG_NEXT,  UG_HUEU,  UG_SATU,  UG_SPDU,  _______,  _______,  KC_P7,    KC_P8,    KC_P9,    KC_PPLS,  _______,  _______,  KC_NUBS,            KC_SCRL,
         FN_LOCK,  KC_LCTL,  KC_LGUI,  KC_LALT,  KC_LSFT,  _______,  KC_TAB,   KC_P4,    KC_P5,    KC_P6,    KC_COMM,  KC_EQL,             KC_PENT,            _______,
         _______,            KC_Z,     G(S(KC_X)),_______, M_VER,    BAT_LVL,  _______,  KC_P1,    KC_P2,    KC_P3,    KC_PDOT,            _______,  KC_PGUP,
         _______,  KC_NO,    KC_NO,                                  KC_P0,                                  _______,  _______,  _______,  KC_HOME,  KC_PGDN,  KC_END),
@@ -127,17 +146,17 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,            _______,
         _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,            _______,
         KC_GRV,   KC_EXLM,  KC_AT,    KC_HASH,  KC_DLR,   KC_PERC,  KC_CIRC,  KC_AMPR,  KC_ASTR,  KC_MINS,  KC_EQL,   KC_LCBR,  KC_RCBR,  KC_PIPE,            _______,
-        KC_TILD,  S_A,      S_S,      S_D,      S_F,      _______,  _______,  TDC_PAREN,TDC_BRACE,TDC_BRACK,TDC_ANGLE,KC_EQL,             _______,            _______,
-        _______,            _______,  _______,  _______,  _______,  _______,  _______,  M_ARROW,  TD_ANGLE, TD_TAG,   KC_BSLS,            _______,  _______,
+        KC_TILD,  S_A,      S_S,      S_D,      S_F,      _______,  _______,  S_J,      S_K,      S_L,      S_SCLN,   _______,             _______,            _______,
+        _______,            _______,  _______,  _______,  _______,  _______,  _______,  _______,  M_ANGLE,  TD_TAG,   KC_BSLS,            _______,  _______,
         _______,  _______,  _______,                                CW_TOGG,                                _______,  _______,  _______,  _______,  _______,  _______),
 
     /* Other (hold Z or /): F13-F24 on the F-row, characters below. */
     [OTHER] = LAYOUT_ansi_82(
         _______,  KC_F13,   KC_F14,   KC_F15,   KC_F16,   KC_F17,   KC_F18,   KC_F19,   KC_F20,   KC_F21,   KC_F22,   KC_F23,   KC_F24,   _______,            _______,
         _______,  AC_ENDASH,AC_EMDASH,AC_ELLIP, AC_BULLET,AC_PILCRW,AC_SECT,  AC_SHADE1,AC_SHADE2,AC_SHADE3,AC_FULL,  AC_LOWBLK,AC_UPBLK, _______,            _______,
-        _______,  AC_COPYR, AC_REG,   AC_DEG,   AC_PLMN,  AC_TIMES, AC_LBLK,  AC_BX_TL, AC_BX_TT, AC_BX_TR, AC_BX_H,  S(KC_F21),S(KC_F22),_______,            _______,
-        _______,  AC_ARR_L, AC_ARR_D, AC_ARR_U, AC_ARR_R, AC_DIV,   AC_RBLK,  AC_BX_LT, AC_BX_X,  AC_BX_RT, AC_BX_V,  S(KC_F23),          S(KC_F24),          _______,
-        _______,            _______,  _______,  _______,  _______,  _______,  _______,  AC_BX_BL, AC_BX_BT, AC_BX_BR, _______,            _______,  _______,
+        _______, AC_LDQ, AC_RDQ, AC_EURO, AC_REG, AC_TM, AC_LBLK, AC_BX_TL, AC_BX_TT, AC_BX_TR, AC_BX_H, S(KC_F21), S(KC_F22), _______,  _______,
+        AC_RSQ, AC_ARR_L, AC_ARR_D, AC_ARR_U, AC_ARR_R, AC_GBP,  AC_RBLK, AC_BX_LT, AC_BX_X, AC_BX_RT, AC_BX_V, S(KC_F23),             S(KC_F24),          _______,
+        _______,            _______,  AC_DEG,   AC_COPYR, AC_PLMN,  AC_DIV,   AC_TIMES, AC_BX_BL, AC_BX_BT, AC_BX_BR, _______,            _______,  _______,
         _______,  _______,  _______,                                _______,                                _______,  _______,  _______,  _______,  _______,  _______),
 
 
@@ -202,7 +221,9 @@ static void send_altcode(const char *digits) {
  * Brackets (TD_PAREN..TD_TAG): tap = open, Shift+tap = close (immediate),
  *   double-tap = open+close with the cursor between them.
  * Copy/Paste: 1 / 2 / 3 taps. All resolve after DANCE_TERM or on another key. */
-#define DANCE_TERM 200
+#define DANCE_TERM 200     /* Copy/Paste */
+#define SYM_DANCE_TERM 275 /* Symbols brackets and tag */
+static uint16_t dance_term(uint16_t kc) { return (kc == TD_COPY || kc == TD_PASTE) ? DANCE_TERM : SYM_DANCE_TERM; }
 static uint16_t dance_kc;
 static uint8_t  dance_n;
 static uint16_t dance_timer;
@@ -244,7 +265,7 @@ static uint16_t plat_kc(uint16_t kc) {
 
 static void dance_flush(void);
 static void dance_press(uint16_t keycode) {
-    if (dance_kc == keycode && timer_elapsed(dance_timer) < DANCE_TERM) {
+    if (dance_kc == keycode && timer_elapsed(dance_timer) < dance_term(keycode)) {
         dance_n++;
     } else {
         dance_flush();
@@ -335,15 +356,44 @@ bool shutdown_user(bool jump_to_bootloader) {
     }
     return true;
 }
+/* ---------- F-row swap: hold Fn+Esc FROW_MS (a tap still toggles NoMods) ----------
+ * Exchanges F1-F12 on Base with the Fn row in the stored keymap, so Vial edits move with it.
+ * NoMods follows Base. FROW_BIT in the user EEPROM word carries the choice across new builds.
+ * LEDs: the F-row blinks 3x on a change (green = media first, blue = F-keys first) and
+ * Esc stays green while media keys come first. */
+#define FROW_MS 3000
+#define FROW_BIT 0x80000000UL
+#define FROW_BLINK_MS 250
+static bool     frow_held, frow_media, frow_glow;
+static uint16_t frow_timer, frow_glow_timer;
+static void frow_exchange(void) {
+    for (uint8_t c = 1; c <= 12; c++) {
+        uint16_t base = dynamic_keymap_get_keycode(BASE, 0, c), fn = dynamic_keymap_get_keycode(FN, 0, c);
+        dynamic_keymap_set_keycode(BASE, 0, c, fn);
+        dynamic_keymap_set_keycode(NOMODS, 0, c, fn);
+        dynamic_keymap_set_keycode(FN, 0, c, base);
+    }
+}
+static void frow_toggle(void) {
+    frow_exchange();
+    frow_media = !frow_media;
+    eeconfig_update_user((eeconfig_read_user() & ~FROW_BIT) | (frow_media ? FROW_BIT : 0));
+    frow_glow = true;
+    frow_glow_timer = timer_read();
+}
+
 /* Fn+J+Z held RESET_MS: Keychron factory reset, by position (J is keypad 4 on the Fn layer). */
 #define RESET_MS 3000
 static bool     rst_j, rst_z;
 static uint16_t rst_timer;
 static void hold_tasks(void) {
+    if (frow_held && timer_elapsed(frow_timer) >= FROW_MS) { frow_held = false; frow_toggle(); }
+    if (frow_glow && timer_elapsed(frow_glow_timer) >= 6 * FROW_BLINK_MS) frow_glow = false;
     if (boot_held && timer_elapsed(boot_timer) >= BOOT_MS) { boot_held = false; reset_keyboard(); }
     if (rst_j && rst_z && IS_LAYER_ON(FN) && timer_elapsed(rst_timer) >= RESET_MS) {
         rst_j = rst_z = false;
         fn_locked = false;
+        frow_media = false;
         factory_reset();
     }
 }
@@ -354,6 +404,10 @@ static uint16_t sym_open(uint16_t keycode) {
         case S_S: return TD_BRACK;
         case S_D: return TD_BRACE;
         case S_F: return TD_PAREN;
+        case S_J: return TD_PAREN;
+        case S_K: return TD_BRACE;
+        case S_L: return TD_BRACK;
+        case S_SCLN: return TD_ANGLE;
     }
     return 0;
 }
@@ -373,11 +427,11 @@ static void type_info(void) {
     info_len = 0; info_pos = 0;
     info_add("Keychron V1 Max ANSI (USB 3434:0913)\n");
     const uint32_t *uid = (const uint32_t *)UID_BASE; /* STM32F401 96-bit unique ID */
-    snprintf(buf, sizeof(buf), "Serial No: %08lX%08lX%08lX\n", (unsigned long)uid[2], (unsigned long)uid[1], (unsigned long)uid[0]);
+    snprintf(buf, sizeof(buf), "Serial No: %08lX%08lX%08lX\n\n", (unsigned long)uid[2], (unsigned long)uid[1], (unsigned long)uid[0]);
     info_add(buf);
     info_add("VTKeymaps Firmware v" VIAL8_VERSION " (vial8), built " QMK_BUILDDATE "\n");
     info_add("QMK: vial-qmk " QMK_VERSION ", built " QMK_BUILDDATE "\n");
-    snprintf(buf, sizeof(buf), "Vial: tapping %u ms, quick tap %u ms, flow tap %u ms, permissive hold %s, chordal hold %s\n",
+    snprintf(buf, sizeof(buf), "Vial: tapping %u ms, quick tap %u ms, flow tap %u ms, permissive hold %s, chordal hold %s\n\n",
              QS.tapping_term, QS.quick_tap_term, QS.flow_tap_term, QS_tapping_permissive_hold ? "on" : "off", QS_tapping_chordal_hold ? "on" : "off");
     info_add(buf);
     snprintf(buf, sizeof(buf), "Mac/Win Switch: %s (Cmd/Opt swap: %s)\n", is_mac() ? "Mac" : "Win", is_mac() != swap_inv ? "on" : "off");
@@ -444,8 +498,13 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     }
     if (esc_held && record->event.pressed && !esc_fired) { esc_held = false; tap_code(KC_ESC); } /* Esc pressed then another key: it was a tap */
     if (rep_kc && (record->event.pressed || KEYEQ(record->event.key, rep_key))) rep_kc = 0;
-    if (keycode == TG(NOMODS) && nomods_paused) { /* Fn+Esc while in NoMods: leave it */
-        if (record->event.pressed) nomods_paused = false;
+    if (keycode == TG(NOMODS)) { /* Fn+Esc: tap toggles NoMods (on release), hold swaps the F-row */
+        if (record->event.pressed) { frow_held = true; frow_timer = timer_read(); }
+        else if (frow_held) {
+            frow_held = false;
+            if (nomods_paused) nomods_paused = false; /* already in NoMods: leave it */
+            else layer_invert(NOMODS);
+        }
         return false;
     }
     keypos_t k = record->event.key;
@@ -509,22 +568,40 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 
     if (keycode >= AC_FIRST && keycode <= AC_LAST) {
         const char *const *e = altcodes[keycode - AC_FIRST];
+        if (is_mac()) { /* Alt codes are Windows-only: send the U.S. layout Option shortcut instead */
+            uint16_t mk = maccodes[keycode - AC_FIRST];
+            if (mk) {
+                uint8_t held = get_mods();
+                clear_mods();
+                clear_oneshot_mods();
+                tap_code16(mk);
+                set_mods(held);
+                send_keyboard_report();
+            }
+            return false;
+        }
         bool shifted = (get_mods() | get_oneshot_mods()) & MOD_MASK_SHIFT;
         const char *digits = shifted && e[1] ? e[1] : e[0];
         send_altcode(digits);
-        if (keycode == AC_BX_H && !is_mac()) { /* Alt codes are Windows-only */
+        if (keycode == AC_BX_H) {
             rep_kc = keycode; rep_key = k; rep_digits = digits;
             rep_timer = timer_read(); rep_wait = REPEAT_DELAY;
         }
         return false;
     }
     switch (keycode) {
+        case M_ANGLE:
+            bracket(TD_ANGLE, ((get_mods() | get_oneshot_mods()) & MOD_MASK_SHIFT) ? 1 : 0);
+            return false;
         case M_ARROW: SEND_STRING("=>"); return false;
     }
     return true;
 }
 
+static void caps_light_task(void);
+
 void housekeeping_task_user(void) {
+    caps_light_task();
     repeat_task();
     esc_cap_task();
     hold_tasks();
@@ -532,7 +609,7 @@ void housekeeping_task_user(void) {
     /* Base layer is always 0: undo Keychron's Mac/Win default-layer swap (0 vs 2). */
     if (default_layer_state != 1UL) default_layer_set(1UL);
 
-    if (dance_kc && timer_elapsed(dance_timer) >= DANCE_TERM) dance_flush();
+    if (dance_kc && timer_elapsed(dance_timer) >= dance_term(dance_kc)) dance_flush();
 
     /* Mac/Win switch: Mac swaps Alt/GUI (Ctrl Opt Cmd), Win restores. Fn+GUI+Alt still overrides until the next flip. */
     static int8_t last_mac = -1;
@@ -550,21 +627,17 @@ void housekeeping_task_user(void) {
         last_mac = mac;
     }
 
-    if (swap_armed && !swap_fired && IS_LAYER_ON(FN) && timer_elapsed(swap_timer) >= SWAP_HOLD_MS) {
-        swap_inv        = !swap_inv;
-        swap_fired      = true;
-        swap_armed      = false;
-        swap_glow       = true;
-        swap_glow_timer = timer_read();
-    }
+    /* Fn+GUI+Alt (3 s) Alt/GUI swap override removed in v0.1_b1: the physical Win/Mac switch replaces it. */
     if (swap_glow && timer_elapsed(swap_glow_timer) >= SWAP_GLOW_MS) swap_glow = false;
 }
 
 /* ---------- Vial defaults (applied once after an EEPROM reset) ---------- */
-#define V3_DEFAULTS_MAGIC 0x56330006UL /* v0.11 keeps the v0.10 keymap */ /* internal reset value, NOT the version (see VIAL8_VERSION); bump to reload keymap + settings */
+#define V3_DEFAULTS_MAGIC 0x5633000BUL /* bump every build: a new build wipes Vial settings */ /* internal reset value, NOT the version (see VIAL8_VERSION); bump to reload keymap + settings */
 void keyboard_post_init_user(void) {
     uint32_t stored = eeconfig_read_user();
-    if (stored != V3_DEFAULTS_MAGIC && stored != 0x56330004UL && stored != 0x56330005UL) { /* v0.8+ boards keep their lighting */
+    frow_media = (stored & FROW_BIT) != 0;
+    stored &= ~FROW_BIT;
+    if (stored != V3_DEFAULTS_MAGIC && stored != 0x56330004UL && stored != 0x56330005UL && stored != 0x56330006UL && stored != 0x56330007UL && stored != 0x56330008UL) { /* v0.8+ boards keep their lighting */
 #ifdef RGB_MATRIX_ENABLE
         /* v0.6 default lighting: Solid Reactive Cross, teal, 60% brightness, 75% speed. */
         rgb_matrix_mode(RGB_MATRIX_SOLID_REACTIVE_CROSS);
@@ -581,8 +654,9 @@ void keyboard_post_init_user(void) {
         qmk_settings_set(27, &flow, sizeof(flow));  /* flow tap term */
         qmk_settings_set(22, &on, sizeof(on));      /* permissive hold */
         qmk_settings_set(26, &on, sizeof(on));      /* chordal hold */
+        if (frow_media) frow_exchange(); /* the reset restored F-keys first: apply the saved choice */
     }
-    if (stored != V3_DEFAULTS_MAGIC) eeconfig_update_user(V3_DEFAULTS_MAGIC);
+    if (stored != V3_DEFAULTS_MAGIC) eeconfig_update_user(V3_DEFAULTS_MAGIC | (frow_media ? FROW_BIT : 0));
 }
 
 /* ---------- lighting ---------- */
@@ -639,6 +713,33 @@ static void set_led_scaled(uint8_t led, const uint8_t c[3], uint8_t led_min, uin
     rgb_matrix_set_color(led, (uint16_t)c[0] * v / 255, (uint16_t)c[1] * v / 255, (uint16_t)c[2] * v / 255);
 }
 
+/* Caps Lock (from the computer) or Caps Word (Symbols + Space, inside the keyboard). */
+static bool caps_active(void) {
+    return host_keyboard_led_state().caps_lock || is_caps_word_on();
+}
+
+/* With the backlight off the indicator hook below doesn't run and the LEDs are flushed only once,
+   so draw and flush the green Caps key from here, waking the LED driver if it is powered down. */
+static void caps_light_task(void) {
+#ifdef RGB_MATRIX_ENABLE
+    static bool shown;
+    if (rgb_matrix_is_enabled()) { shown = false; return; } /* the hook below draws it */
+    if (rgb_matrix_get_suspend_state()) return;             /* computer asleep */
+    uint8_t led = g_led_config.matrix_co[3][0];
+    if (caps_active()) {
+        if (rgb_matrix_is_driver_shutdown()) rgb_matrix_driver_exit_shutdown();
+        set_led_scaled(led, key_rgb[C_G], 0, RGB_MATRIX_LED_COUNT);
+        rgb_matrix_update_pwm_buffers(); /* sends only if something changed */
+        shown = true;
+    } else if (shown) {
+        rgb_matrix_set_color(led, 0, 0, 0);
+        rgb_matrix_update_pwm_buffers();
+        if (rgb_matrix_driver_allow_shutdown()) rgb_matrix_driver_shutdown();
+        shown = false;
+    }
+#endif
+}
+
 bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
     /* Layer indicator: always on (the Mac/Win switch now picks the platform). */
     {
@@ -661,10 +762,22 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
             if (layer == FN) set_led_scaled(g_led_config.matrix_co[1][7], key_rgb[host_keyboard_led_state().num_lock ? C_Y : C_R], led_min, led_max);
         }
     }
-    /* Caps Lock on: Esc (hold-to-toggle key) and the Caps key glow white until it is turned off. */
+    /* F-row swap: steady green Esc while media keys come first; 3 blinks across F1-F12 on a change. */
+    {
+        static const uint8_t green[3] = {0, 255, 0}, blue[3] = {0, 0, 255};
+        if (frow_media && get_highest_layer(layer_state) != NOMODS) set_led_scaled(g_led_config.matrix_co[0][0], green, led_min, led_max);
+        if (frow_glow && (timer_elapsed(frow_glow_timer) / FROW_BLINK_MS) % 2 == 0) {
+            for (uint8_t c = 1; c <= 12; c++) set_led_scaled(g_led_config.matrix_co[0][c], frow_media ? green : blue, led_min, led_max);
+        }
+    }
+    /* Caps Lock on: Esc (hold-to-toggle key) glows white until it is turned off. */
     if (host_keyboard_led_state().caps_lock) {
         set_led_scaled(g_led_config.matrix_co[0][0], key_rgb[C_W], led_min, led_max);
-        set_led_scaled(g_led_config.matrix_co[3][0], key_rgb[C_W], led_min, led_max);
+    }
+    /* Caps Lock or Caps Word: the Caps key is green. Keychron draws its own white Caps Lock light
+       just before the last LED batch, so draw in the last batch, outside its limits, to win. */
+    if (led_max >= RGB_MATRIX_LED_COUNT && caps_active()) {
+        set_led_scaled(g_led_config.matrix_co[3][0], key_rgb[C_G], 0, RGB_MATRIX_LED_COUNT);
     }
     /* Mac mode: the bottom-row key that sends Cmd stays white (persistent mode light). */
     if (is_mac() && !swap_glow) set_led_scaled(g_led_config.matrix_co[5][swap_inv ? 1 : 2], key_rgb[C_W], led_min, led_max);

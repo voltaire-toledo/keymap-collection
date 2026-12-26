@@ -214,3 +214,230 @@ index 9b3a809..5adff61 100644
              leds[LED_BAT].effect = &led_effect_double_blink_once;
              led_update(&leds[LED_BAT]);
          }
+diff --git a/app/src/behaviors/behavior_tap_dance.c b/app/src/behaviors/behavior_tap_dance.c
+--- a/app/src/behaviors/behavior_tap_dance.c
++++ b/app/src/behaviors/behavior_tap_dance.c
+@@ -66,4 +66,5 @@
+         if (ref_dance->position == ZMK_BHV_TAP_DANCE_POSITION_FREE) {
+             ref_dance->counter = 0;
++            ref_dance->param1 = 0;
+             ref_dance->position = position;
+             ref_dance->config = config;
+@@ -97,7 +98,5 @@
+     tap_dance->release_at = event.timestamp + tap_dance->config->tapping_term_ms;
+     int32_t ms_left = tap_dance->release_at - k_uptime_get();
+-    if (ms_left > 0) {
+-        k_work_schedule(&tap_dance->release_timer, K_MSEC(ms_left));
+-        LOG_DBG("Successfully reset timer at position %d", tap_dance->position);
+-    }
++    k_work_schedule(&tap_dance->release_timer, K_MSEC(ms_left > 0 ? ms_left : 0));
++    LOG_DBG("Successfully reset timer at position %d", tap_dance->position);
+ }
+@@ -167,4 +166,10 @@
+         return ZMK_EV_EVENT_BUBBLE;
+     }
++    /* A hold-tap can resolve after the nested dance's press-based deadline. */
++    const int64_t now = k_uptime_get();
++    if (event.timestamp + cfg->tapping_term_ms <= now) {
++        press_tap_dance_behavior(tap_dance, now);
++        return ZMK_BEHAVIOR_OPAQUE;
++    }
+     reset_timer(tap_dance, event);
+     return ZMK_BEHAVIOR_OPAQUE;
+diff --git a/app/CMakeLists.txt b/app/CMakeLists.txt
+index bf6d1cc..c79f23e 100644
+--- a/app/CMakeLists.txt
++++ b/app/CMakeLists.txt
+@@ -51,6 +51,7 @@ if ((NOT CONFIG_ZMK_SPLIT) OR CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+   target_sources(app PRIVATE src/behaviors/behavior_to_layer.c)
+   target_sources(app PRIVATE src/behaviors/behavior_transparent.c)
+   target_sources(app PRIVATE src/behaviors/behavior_none.c)
++  target_sources(app PRIVATE src/behaviors/behavior_vt_info.c)
+   target_sources_ifdef(CONFIG_ZMK_BEHAVIOR_SENSOR_ROTATE app PRIVATE src/behaviors/behavior_sensor_rotate.c)
+   target_sources_ifdef(CONFIG_ZMK_BEHAVIOR_SENSOR_ROTATE_VAR app PRIVATE src/behaviors/behavior_sensor_rotate_var.c)
+   target_sources_ifdef(CONFIG_ZMK_BEHAVIOR_SENSOR_ROTATE_COMMON app PRIVATE src/behaviors/behavior_sensor_rotate_common.c)
+diff --git a/app/dts/bindings/behaviors/zmk,behavior-vt-info.yaml b/app/dts/bindings/behaviors/zmk,behavior-vt-info.yaml
+new file mode 100644
+index 0000000..7c2cbeb
+--- /dev/null
++++ b/app/dts/bindings/behaviors/zmk,behavior-vt-info.yaml
+@@ -0,0 +1,13 @@
++description: Type the keyboard and firmware details
++compatible: "zmk,behavior-vt-info"
++include: zero_param.yaml
++properties:
++  fw-version:
++    type: string
++    required: true
++  built:
++    type: string
++    required: true
++  source:
++    type: string
++    required: true
+diff --git a/app/src/behaviors/behavior_vt_info.c b/app/src/behaviors/behavior_vt_info.c
+new file mode 100644
+index 0000000..98bbc83
+--- /dev/null
++++ b/app/src/behaviors/behavior_vt_info.c
+@@ -0,0 +1,144 @@
++/*
++ * Fn+V: type the keyboard and firmware details, matching the V1 Max (vial8/keymap.c, type_info).
++ * Text is built when V is released, then typed one key every 10 ms (bursts drop keys and Shift).
++ */
++#define DT_DRV_COMPAT zmk_behavior_vt_info
++
++#include <stdio.h>
++#include <string.h>
++#include <zephyr/device.h>
++#include <zephyr/kernel.h>
++#include <soc.h>
++#include <drivers/behavior.h>
++#include <dt-bindings/zmk/keys.h>
++
++#include <zmk/battery.h>
++#include <zmk/behavior.h>
++#include <zmk/ble.h>
++#include <zmk/endpoints.h>
++#include <zmk/event_manager.h>
++#include <zmk/events/keycode_state_changed.h>
++
++#define INFO_MS 10
++#define HRM DT_NODELABEL(lhm)
++
++bool keyboard_os_is_mac(void);
++bool vt_fn_row_swapped(void);
++
++static char text[512];
++static size_t pos;
++static uint32_t held; /* encoded key currently down, 0 = none */
++static struct k_work_delayable type_work;
++
++static uint32_t encode(char c) {
++    static const uint32_t letters[] = {A, B, C, D, E, F, G, H, I, J, K, L, M,
++                                       N, O, P, Q, R, S, T, U, V, W, X, Y, Z};
++    static const uint32_t digits[] = {N0, N1, N2, N3, N4, N5, N6, N7, N8, N9};
++
++    if (c >= 'a' && c <= 'z') return letters[c - 'a'];
++    if (c >= 'A' && c <= 'Z') return LS(letters[c - 'A']);
++    if (c >= '0' && c <= '9') return digits[c - '0'];
++    switch (c) {
++    case '\n': return LS(RET); /* new line in the same chat message */
++    case ' ': return SPACE;
++    case '.': return DOT;
++    case ',': return COMMA;
++    case ':': return COLON;
++    case ';': return SEMI;
++    case '-': return MINUS;
++    case '_': return UNDER;
++    case '/': return FSLH;
++    case '(': return LPAR;
++    case ')': return RPAR;
++    case '%': return PRCNT;
++    default: return 0;
++    }
++}
++
++static void raise_key(uint32_t key, bool pressed) {
++    ZMK_EVENT_RAISE(zmk_keycode_state_changed_from_encoded(key, pressed, k_uptime_get()));
++}
++
++static void type_next(struct k_work *work) {
++    if (held) {
++        raise_key(held, false);
++        held = 0;
++    } else {
++        while (text[pos] && !(held = encode(text[pos]))) pos++;
++        if (!held) return;
++        pos++;
++        raise_key(held, true);
++    }
++    k_work_schedule(&type_work, K_MSEC(INFO_MS));
++}
++
++#define ADD(...)                                                                                   \
++    do {                                                                                           \
++        size_t used = strlen(text);                                                                \
++        snprintf(text + used, sizeof(text) - used, __VA_ARGS__);                                   \
++    } while (0)
++
++static void build_text(const char *version, const char *built, const char *source) {
++    text[0] = '\0';
++    ADD("Keychron B1 Pro ANSI (USB %04X:%04X)\n", CONFIG_USB_DEVICE_VID, CONFIG_USB_DEVICE_PID);
++    ADD("Serial No: %08X%08X\n\n", (unsigned)NRF_FICR->DEVICEID[1], (unsigned)NRF_FICR->DEVICEID[0]);
++    ADD("VTKeymaps Firmware v%s (zmk), built %s\n", version, built);
++    ADD("ZMK: %s, built %s\n", source, built);
++    ADD("Home-row mods: tapping %d ms, quick tap %d ms, prior idle %d ms; symbol double-tap 275 ms\n\n",
++        DT_PROP(HRM, tapping_term_ms), DT_PROP(HRM, quick_tap_ms),
++        DT_PROP(HRM, require_prior_idle_ms));
++    ADD("Mac/Win Switch: %s (F-row swap: %s)\n", keyboard_os_is_mac() ? "Mac" : "Win",
++        vt_fn_row_swapped() ? "on" : "off");
++
++    enum zmk_transport transport = zmk_endpoints_selected().transport;
++    if (transport == ZMK_TRANSPORT_BLE) {
++        ADD("Connectivity: Bluetooth (profile %d)\n", zmk_ble_active_profile_index() + 1);
++    } else {
++        ADD("Connectivity: %s\n", transport == ZMK_TRANSPORT_24G ? "2.4 GHz" : "USB");
++    }
++#if IS_ENABLED(CONFIG_ZMK_BATTERY_REPORTING)
++    if (transport != ZMK_TRANSPORT_USB) ADD("Battery: %u%%\n", zmk_battery_state_of_charge());
++#endif
++    uint32_t minutes = (uint32_t)(k_uptime_get() / 60000);
++    ADD("Uptime: %u h %u min", (unsigned)(minutes / 60), (unsigned)(minutes % 60));
++}
++
++struct vt_info_config {
++    const char *version, *built, *source;
++};
++
++static int on_pressed(struct zmk_behavior_binding *binding,
++                      struct zmk_behavior_binding_event event) {
++    return ZMK_BEHAVIOR_OPAQUE;
++}
++
++static int on_released(struct zmk_behavior_binding *binding,
++                       struct zmk_behavior_binding_event event) {
++    const struct device *dev = device_get_binding(binding->behavior_dev);
++    const struct vt_info_config *cfg = dev->config;
++
++    if (held || k_work_delayable_is_pending(&type_work)) return ZMK_BEHAVIOR_OPAQUE;
++    build_text(cfg->version, cfg->built, cfg->source);
++    pos = 0;
++    k_work_schedule(&type_work, K_MSEC(50));
++    return ZMK_BEHAVIOR_OPAQUE;
++}
++
++static const struct behavior_driver_api vt_info_api = {.binding_pressed = on_pressed,
++                                                       .binding_released = on_released};
++
++static int vt_info_init(const struct device *dev) {
++    k_work_init_delayable(&type_work, type_next);
++    return 0;
++}
++
++#define VT_INFO_INST(n)                                                                            \
++    static const struct vt_info_config vt_info_config_##n = {                                      \
++        .version = DT_INST_PROP(n, fw_version),                                                    \
++        .built = DT_INST_PROP(n, built),                                                           \
++        .source = DT_INST_PROP(n, source),                                                         \
++    };                                                                                             \
++    DEVICE_DT_INST_DEFINE(n, vt_info_init, NULL, NULL, &vt_info_config_##n, APPLICATION,           \
++                          CONFIG_KERNEL_INIT_PRIORITY_DEFAULT, &vt_info_api);
++
++DT_INST_FOREACH_STATUS_OKAY(VT_INFO_INST)
+diff --git a/app/src/keymap.c b/app/src/keymap.c
+index 07f1ebb..c29adb3 100644
+--- a/app/src/keymap.c
++++ b/app/src/keymap.c
+@@ -415,6 +415,11 @@ bool keyboard_os_is_mac(void)
+ {
+     return !windows_mode;
+ }
++/* Fn+V info: are F-keys and media keys swapped for the current switch position? */
++bool vt_fn_row_swapped(void)
++{
++    return windows_mode ? fn_exchange_flag_win : fn_exchange_flag_mac;
++}
+ void f1_f13_fn_exchange_start_check(void)
+ {
+     fn_exchange_setting_init();

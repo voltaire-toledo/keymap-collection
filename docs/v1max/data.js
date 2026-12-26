@@ -3329,7 +3329,7 @@ export const V1MAX = {
      "src": "CW_TOGG",
      "t": "Caps Word",
      "h": "",
-     "n": "Caps until a non-word key"
+     "n": "Tap to turn on Caps Word and type a word in uppercase, like USB. Caps Word turns off when you press Space, Enter, Tab, comma, or period."
     },
     {
      "src": "_______",

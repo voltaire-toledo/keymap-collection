@@ -129,7 +129,7 @@ The build may not be byte-for-byte identical on other machines (different toolch
 
 ### Version numbers
 
-`vial8` versions have two parts, `v0.N`, and the version is `VIAL8_VERSION` in `keymap.c`. Each release adds 1 to N. The parts are compared as numbers, so v0.9 is followed by v0.10, not v1.0. There is no third (patch) number: a fix is a new release too. The major number stays 0 until the layout is declared stable.
+Versioning restarted at v0.1 on 2026-12-24; see `VERSIONS.md` at the repository root. Versions in this file are from the earlier numbering.
 
 Builds before 2026-12-13 were called v1, v2, v3, v3.1–v3.4; they are now v0.1–v0.7 in the same order. `V3_DEFAULTS_MAGIC` in `keymap.c` is an internal EEPROM reset value, not the version; changing it resets the stored keymap once.
 

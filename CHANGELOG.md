@@ -6,11 +6,30 @@
 
 | Board | Stack | Working Source | Checked-in Builds (newest first) | Published Site Download |
 |---|---|---|---|---|
-| **Keychron V1 Max** (ANSI Encoder) | QMK + Vial (`vial8`) | `v0.13` (`VIAL8_VERSION` in `keymap.c`) | `v0.13`, `v0.12`, `v0.11`, `v0.10`, `v0.9`, `v0.8`, `vial8.bin` | `v0.7` (pinned in `scripts/build-play.py`) |
-| **Keychron B1 Pro** | ZMK | `v0.27` (`keymaps/zmk/b1pro/VERSION`) | `v0.27-candidate`, `v0.26.0`, `v0.25.8-candidate` | `v0.24` (`v0.24-sync-layers.uf2`) |
+| **Keychron V1 Max** (ANSI Encoder) | QMK + Vial (`vial8`) | `v0.1_b7` (`VIAL8_VERSION` in `keymap.c`) | `v0.1_b7`, not yet tested | `v0.7`, old numbering |
+| **Keychron B1 Pro** | ZMK | `v0.1_b4` (`keymaps/zmk/b1pro/VERSION`) | `v0.1_b4-candidate`, not yet tested | `v0.24`, old numbering |
 
 ## Unreleased
 
+- Site accuracy pass: corrects V1 Max Mac-mode modifiers, shortcuts and rounded-corner keys; bracket descriptions; the B1 Pro Num Lock requirement and Fn+V; adds missing feature cards, download-versus-preview caveats and older-firmware notes on the classic and inspector pages.
+- V1 Max v0.1_b7: the green Caps light also works with the backlight off.
+- V1 Max v0.1_b6: the Caps key LED is green while Caps Lock or Caps Word is on. It reloads the default keymap on first boot.
+- V1 Max v0.1_b5: hold Fn+Esc for 3 seconds to swap media and function keys on the F-row, with LED signals. The choice survives new builds; a factory reset clears it.
+- Both boards v0.1_b4: F/W Info (Fn+V) puts a blank line after the serial number and after the settings line.
+- V1 Max v0.1_b3: on Symbols, J K L ; now match A S D F (tap opens, Shift+tap closes, double-tap types the pair, hold is the modifier). The Symbols double-tap window is 275 ms. The site marks Other keys that type nothing in Mac mode.
+- B1 Pro v0.1_b3 and V1 Max v0.1_b2: the Other layer drops the Unicode characters (⊞ ⌘ ✦ ≤ ≥ ≠) and types common characters without extra software: Q W E “ ” €, R T ® ™, Caps ’, G £, X C V B N ° © ± ÷ ×. Mac mode uses U.S. layout Option shortcuts (× is Windows only). The V1 Max reloads its default keymap on first boot.
+- B1 Pro v0.1_b2: on Symbols, J K L ; now match A S D F (tap opens, Shift+tap closes, double-tap types the pair, hold is the modifier). The Symbols double-tap window is 275 ms.
+- B1 Pro v0.1_b1: Fn+V now types the same details as the V1 Max (USB ID, serial number, settings, switch, connection, battery and uptime). Not yet tested on hardware.
+- Versioning restarted at v0.1 for both boards. Test builds are `v0.1_b1`, `_b2`, …; see `VERSIONS.md`.
+- B1 Pro v0.1_b1 aligns the shared Function bindings with the V1 Max. Fn+Del sends Insert and Fn+X sends Win or Command + Shift + X. The candidate keeps the B1 Pro’s Fn tap toggle, screenshot, media, and lock controls. The viewer shows a single Function/Numpad layer for this candidate.
+- B1 Pro v0.1_b1 aligns Symbols with the V1 Max using a 200 ms double-tap window. Quote and M use Base; comma types angle brackets on a single tap; period and the home-row bracket keys insert pairs. Esc still exits the B1 Pro’s toggled Symbols layer.
+
+- V1 Max v0.1_b1: Fn+Del sends Insert; the key right of Space is `KC_RALT` (AltGr) instead of MEH; Fn+PrtSc sends Pause (`KC_PAUS`) and Fn+Ins sends Scroll Lock (`KC_SCRL`); Fn layer `\` key is `KC_NUBS`; the Fn+GUI+Alt Alt/GUI swap is removed (use the rear Win/Mac switch).
+- Site inspector: physical arrow keys use the same directional icons as the keyboard. The Symbols-layer Space key says Caps Word and lists keys that end capitalization.
+- V1 Max Symbols: quote and M inherit Base, and comma types `<` on tap or `>` with Shift. The viewer marks bracket double-taps with a 2× badge and shows hold icons on both Z and slash in Other.
+- The Symbols viewer insets the double-tap badges and shows `>` on the period key. The inspector lists the period key’s tap, Shift-tap, and double-tap outputs.
+- The V1 Max Other inspector explains each character and its shifted variant, with usage examples, Unicode and legacy encoding values, and the firmware’s Windows Alt-numpad sequence where applicable.
+- Site: key descriptions cite QMK keycodes (`KC_LEFT`, `KC_LCTL`, `MS_UP`, and so on); modifier keys read "Hold to use the Left Control (`KC_LCTL`) modifier"; new icons for the F17 microphone, mouse buttons, mouse move and scroll; Num Layer label is keypress + padlock icons; F/W Flash, Prev Tab/Next Tab and End labels fixed; Mac ⌘⇧X label matches Windows.
 - Remove 18 unreferenced files from `assets/` (retaining `assets/v1_max_ansi_encoder.json`).
 - Remove unused source/backup files in `docs/assets/b1pro/` (`B1Pro.af`, `Keychron_B1_Pro_ANSI-org.svg`, `mission-control-85507.svg`, `position_ref.txt`) and unused font folders (`docs/play/archivo/`, `docs/play/source-sans/`).
 

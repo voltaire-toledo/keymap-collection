@@ -38,7 +38,7 @@ jobs:
         run: |
           for b in v1max b1pro; do
             eval "$(bash scripts/ci/version.sh $b)"
-            if gh release view "$TAG" >/dev/null 2>&1; then new=false; else new=true; fi
+            if [[ "$VERSION" == *_b* ]] || gh release view "$TAG" >/dev/null 2>&1; then new=false; else new=true; fi
             echo "$b: v$VERSION tag $TAG new=$new"
             { echo "${b}_ver=$VERSION"; echo "${b}_tag=$TAG"; echo "${b}_new=$new"; } >> "$GITHUB_OUTPUT"
           done
@@ -49,6 +49,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # release notes read history since the last tag
       - name: Build
         run: bash scripts/ci/build-v1max.sh "${{ needs.check.outputs.v1max_ver }}" build
       - name: Package
@@ -70,6 +72,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # release notes read history since the last tag
       - name: Build (ZMK container)
         run: |
           docker run --rm -v "$PWD:/repo" -w /repo zmkfirmware/zmk-build-arm:3.2 \

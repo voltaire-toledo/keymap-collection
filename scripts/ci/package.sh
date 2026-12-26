@@ -36,6 +36,14 @@ Check the download before flashing:
 Built by CI from commit \`$commit\`.
 EOF
 
+# List what changed since this board's previous release (needs full history and tags)
+prev=$(git tag -l "$board-v*" --sort=-v:refname 2>/dev/null | grep -vx "$board-v$ver" | head -1 || true)
+if [ -n "$prev" ]; then
+  changes=$(git log --no-merges --format='%B' "$prev..HEAD" | grep '^- ' | awk '!seen[$0]++' || true)
+  [ -n "$changes" ] || changes=$(git log --no-merges --format='- %s' "$prev..HEAD")
+  printf '\n### Changes since %s\n\n%s\n' "$prev" "$changes" >> "$dist/release-notes.md"
+fi
+
 stage=$(mktemp -d)/$board-v$ver
 mkdir -p "$stage"
 cp "$dist/$f" "$dist/SHA256SUMS" "$stage/"

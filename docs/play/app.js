@@ -120,13 +120,25 @@ function mount({ schemaVersion, boards, defaultBoard, short, definitions, finish
       .replace(/[\u2303\u2227]/g, "Control ").replaceAll("\u21e7", "Shift ").trim();
   }
 
+  function createDoubleTapBadge() {
+    const badge = document.createElement("sup");
+    badge.className = "double-tap-badge";
+    badge.setAttribute("aria-hidden", "true");
+    const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    const use = document.createElementNS(icon.namespaceURI, "use");
+    use.setAttribute("href", "#glyph-press");
+    icon.append(use);
+    badge.append(icon, "2×");
+    return badge;
+  }
+
   function renderKeys(detail, value) {
     // Backticks mark key names in the plain-text JSON. Keep each chord together.
     detail.replaceChildren();
     const parts = value.split(/(`[^`]+`(?:\s*\+\s*`[^`]+`)*)/);
     for (const part of parts) {
       if (!part.startsWith("`")) {
-        const modifier = /\b(?:Num Lock|AltGr|Control|Command|Option|Shift|Ctrl|Caps|Alt|Cmd|GUI|Win|Fn)\b/g;
+        const modifier = /\b(?:Num Lock|AltGr|Control|Command|Option|Shift|Ctrl|Caps(?! Word\b)|Alt|Cmd|GUI|Win|Fn)\b/g;
         let start = 0;
         for (const match of part.matchAll(modifier)) {
           detail.append(part.slice(start, match.index));
@@ -341,7 +353,7 @@ function mount({ schemaVersion, boards, defaultBoard, short, definitions, finish
     const sameVersion = device.firmware.endsWith(" " + download.version);
     $("mapVersion").textContent = sameVersion
       ? device.firmware
-      : device.firmware + " preview awaiting hardware checks. Download is " + download.version + ".";
+      : device.firmware + " preview, awaiting hardware checks. The download is the older " + download.version + " (numbering restarted at v0.1) and differs from this preview.";
     $("historyLink").hidden = !device.releases?.length;
     $("source").href = device.source;
     $("layers").replaceChildren();
@@ -382,11 +394,17 @@ function mount({ schemaVersion, boards, defaultBoard, short, definitions, finish
         height: ((bottom - y) / height) * 100 + "%",
       });
       const cells = layers.map((l) => l.keys[index]);
+      let doubleTapBadge;
+      if (cells.some((cell) => cell.doubleTap)) {
+        doubleTapBadge = createDoubleTapBadge();
+        button.append(doubleTapBadge);
+      }
       const key = {
         ...position,
         cells,
         button,
         face,
+        doubleTapBadge,
       };
       keys.push(key);
       button.onpointerenter = (event) => {
@@ -466,8 +484,9 @@ function mount({ schemaVersion, boards, defaultBoard, short, definitions, finish
         "aria-pressed",
         Number(button.dataset.layer) === current,
       );
+    const v1Function = boards[model].id === "v1max" && layers[current].id === "FN";
     for (const [i, key] of keys.entries()) {
-      const { button, face, cells, esc, mod, knob } = key;
+      const { button, face, cells, esc, mod, knob, doubleTapBadge } = key;
       const raw = cells[current];
       const heldKey = raw.heldKey;
       const cell = heldKey ? { t: heldKey, glyph: "press" } : raw.trans ? cells[0] : raw;
@@ -476,9 +495,12 @@ function mount({ schemaVersion, boards, defaultBoard, short, definitions, finish
         raw.led;
       button.style.setProperty("--led", led || "transparent");
       const title = (shifted && raw.variant) || cell.t || "—";
-      const legend = cell.src === "G(S(KC_X))" && profile.name === "Windows"
-        ? "⊞⇧X" : short[title] || title;
-      const ctrlSize = ["Alt", "MEH", "Fn"].includes(legend);
+      const legend = cell.src === "G(S(KC_X))"
+        ? (profile.name === "Windows" ? "⊞⇧X" : "⌘⇧X")
+        : cell.capLegend || short[title] || title;
+      const hideLegend = v1Function && raw.src === "KC_NO" && ["KC_LGUI", "KC_LALT"].includes(cells[0].src);
+      const matchVolumeSize = v1Function && ["KC_INS", "KC_BRID", "KC_BRIU"].includes(raw.src);
+      const useLongSize = matchVolumeSize || ["Alt", "MEH", "Fn", "End"].includes(legend);
       const baseKey = key.physical;
       const highlight = chord && !holding && chord.keys.includes(baseKey);
       const hot =
@@ -495,11 +517,12 @@ function mount({ schemaVersion, boards, defaultBoard, short, definitions, finish
         hot && !led && "hot",
         led && "lit",
         raw.trans && !heldKey && !led && "ghost",
+        cell.doubleTap && "double-tap",
         selected === key && "chosen",
         highlight && "chord",
         (heldKey || (holding && baseKey === trigger)) && "down",
-        !ctrlSize && (legend.length === 3 || /^F[1-9]$/.test(legend)) && "medium",
-        (ctrlSize || legend.length > 3) && "long",
+        !useLongSize && (legend.length === 3 || /^F[1-9]$/.test(legend)) && "medium",
+        (useLongSize || legend.length > 3) && "long",
         legend.length > 7 && "tiny",
         legend.length >= 6 && !legend.includes(" ") && "compact",
       ]
@@ -507,7 +530,9 @@ function mount({ schemaVersion, boards, defaultBoard, short, definitions, finish
         .join(" ");
       let accessibleName = heldKey
         ? heldKey + " held for " + layers[current].name
-        : [cells[0].t, title, cell.h].filter(Boolean).map(spokenLabel).join(" · ");
+        : [cells[0].t, hideLegend ? "Unassigned" : title, cell.h].filter(Boolean).map(spokenLabel).join(" · ");
+      if (doubleTapBadge) doubleTapBadge.hidden = !cell.doubleTap;
+      if (cell.doubleTap) accessibleName += " · Double-tap available";
       button.setAttribute("aria-label", accessibleName || "Unassigned");
       if (knob) {
         accessibleName = knobText(current);
@@ -518,20 +543,44 @@ function mount({ schemaVersion, boards, defaultBoard, short, definitions, finish
         button.setAttribute("aria-label", accessibleName);
       }
       face.classList.remove("shortcut");
-      face.textContent = knob ? "" : legend;
-      if (!knob) {
+      face.textContent = knob || hideLegend ? "" : legend;
+      face.classList.toggle("keycombo", /^[⌘⊞]⇧X$/.test(legend));
+      if (face.classList.contains("keycombo")) {
+        // Draw every character as an icon of the same size so their heights match exactly.
+        const ns = "http://www.w3.org/2000/svg";
+        face.replaceChildren(...[legend[0] === "⌘" ? "mod-command" : "os-win", "glyph-shift", "glyph-x"].map((id) => {
+          const icon = document.createElementNS(ns, "svg");
+          const use = document.createElementNS(ns, "use");
+          use.setAttribute("href", "#" + id);
+          icon.setAttribute("aria-hidden", "true");
+          icon.append(use);
+          return icon;
+        }));
+      }
+      if (!knob && !face.classList.contains("keycombo")) {
         modifierLabel(face, legend);
         directionLabel(face, legend);
       }
-      if (["battery", "padlock", "press"].includes(cell.glyph)) {
+      if (/^(battery|padlock|press|mic|mouse-\w+|scroll-\w+)$/.test(cell.glyph || "")) {
         const ns = "http://www.w3.org/2000/svg";
-        const icon = document.createElementNS(ns, "svg");
-        icon.setAttribute("aria-hidden", "true");
-        const use = document.createElementNS(ns, "use");
-        use.setAttribute("href", "#glyph-" + cell.glyph);
-        icon.append(use);
-        face.replaceChildren(icon);
-        if (cell.glyph === "padlock") face.append("Num Layer");
+        // The Num Layer label is two icons: the Fn keypress, then the padlock.
+        const icons = (cell.glyph === "padlock" ? ["press", "padlock"] : [cell.glyph]).map((id) => {
+          const icon = document.createElementNS(ns, "svg");
+          icon.setAttribute("aria-hidden", "true");
+          icon.classList.add("glyph-" + id);
+          const use = document.createElementNS(ns, "use");
+          use.setAttribute("href", "#glyph-" + id);
+          icon.append(use);
+          return icon;
+        });
+        face.replaceChildren(...icons);
+      }
+      if (/^(Prev|Next) Tab$/.test(legend)) {
+        const [first, second] = legend.split(" ");
+        face.replaceChildren(first, document.createElement("br"), second);
+        face.classList.add("two-line");
+      } else {
+        face.classList.remove("two-line");
       }
       if (board.classList.contains("slim")) {
         const fn = cell.functionLegend;
@@ -551,7 +600,7 @@ function mount({ schemaVersion, boards, defaultBoard, short, definitions, finish
             "aria-label",
             title === fn ? title : title + " · " + fn,
           );
-        } else if (!cell.h && cell.sh?.length === 1 && title.length === 1) {
+        } else if (!cell.h && cell.sh?.length === 1 && title.length <= 2) {
           const shiftedLegend = document.createElement("b");
           shiftedLegend.textContent = cell.sh;
           face.prepend(shiftedLegend);
@@ -588,6 +637,7 @@ function mount({ schemaVersion, boards, defaultBoard, short, definitions, finish
       const row = document.createElement("p");
       renderKeys(row, text);
       content.append(row);
+      return row;
     }
 
     if (chord && !key && !holding) {
@@ -600,7 +650,7 @@ function mount({ schemaVersion, boards, defaultBoard, short, definitions, finish
       const activation = {
         Base: "Active by default.",
         Function: boards[model].id === "b1pro"
-          ? "Hold `Fn`, or tap `Fn` once to toggle this layer."
+          ? "Hold `Fn` or `Caps` for this layer, or tap `Fn` once to toggle it."
           : "Hold `Fn` or `Caps` for this layer. Press `Fn` + `Caps` to lock it; press `Caps` to unlock.",
         Numpad: "Hold `Caps`, or press `Fn` + `Caps` to lock or unlock it. Press `Esc` to return to Base.",
         Navigation: boards[model].id === "b1pro"
@@ -609,11 +659,11 @@ function mount({ schemaVersion, boards, defaultBoard, short, definitions, finish
         Symbols: boards[model].id === "b1pro"
           ? "Hold `G` or `H`, or tap `Fn` twice."
           : "Hold `G` or `H` to activate this layer; release the key to return.",
-        Other: boards[model].id === "v1max"
-          ? "Hold `Z` or `/` to activate this layer; release it to return."
-          : "Hold `Z` to activate this layer; release it to return.",
+        Other: "Hold `Z` or `/` to activate this layer; release it to return.",
         NoMods: "Press `Fn` + `Esc` to toggle this layer.",
-        Spare: "Select this layer in the firmware editor to add bindings.",
+        Spare: boards[model].id === "b1pro"
+          ? "No key opens this layer in this build."
+          : "No key opens this layer until you assign one in Vial.",
       }[activeLayer.name] || "";
       const activationLine = document.createElement("p");
       renderKeys(activationLine, activation);
@@ -650,7 +700,13 @@ function mount({ schemaVersion, boards, defaultBoard, short, definitions, finish
     const raw = key.cells[current];
     const cell = raw.trans ? base : raw;
     const keycap = document.createElement("kbd");
-    keycap.textContent = spokenLabel(key.physical || base.t) || "Key";
+    const physical = key.physical || base.t;
+    keycap.textContent = spokenLabel(physical) || "Key";
+    if (directions[physical]) {
+      directionLabel(keycap, physical);
+      keycap.setAttribute("role", "img");
+      keycap.setAttribute("aria-label", spokenLabel(physical));
+    }
     heading.append(keycap);
     const action = spokenLabel(cell.t) || "Unassigned";
     const rgbActions = {
@@ -663,12 +719,14 @@ function mount({ schemaVersion, boards, defaultBoard, short, definitions, finish
       line(rgbActions[cell.src]);
     } else if (raw.variant) {
       line("Tap to draw " + raw.t + ". Hold Shift and tap to draw " + raw.variant + " with a double line.");
-      line("Use these characters to draw boxes and borders. If Num Lock is off, the keyboard turns it on.");
+      line(boards[model].id === "v1max"
+        ? "Use these characters to draw boxes and borders. If Num Lock is off, the keyboard turns it on."
+        : "Use these characters to draw boxes and borders. Turn Num Lock on first (Fn + 7); the B1 Pro does not turn it on for you.");
       if (raw.src === "AC_BX_H") line("With the rear switch in Windows mode, hold this key to keep drawing. Hold Shift first for a double line.");
     } else if (cell.glyph === "battery") {
       line(boards[model].id === "v1max"
         ? "Tap to show battery charge on the number row: 1 means about 10%, and 0 means 100%. The indicator is available in wireless mode, not while connected by USB or charging."
-        : "Tap to show battery charge on the battery light: green means 70% or more, blue means 30–69%, and red means below 30%.");
+        : "Hold to show battery charge on the battery light: green means 70% or more, blue means 30–69%, and red means below 30%. It goes off when you release.");
     } else {
       const note = cell.n?.trim();
       if (note && !/^(Alt code|Mac shortcut)$/i.test(note)) {
@@ -679,9 +737,13 @@ function mount({ schemaVersion, boards, defaultBoard, short, definitions, finish
         if (cell.h) line("Hold to use " + spokenLabel(cell.h).replace(/^[→▸]\s*/, "") + ".");
         if (cell.sh) line("Hold Shift and tap to type " + cell.sh + ".");
       }
+      if (cell.doubleTap) line(cell.doubleTap).prepend(createDoubleTapBadge(), " ");
       if (raw.trans) line("This key uses its action from the Base layer.");
     }
-
+    for (const character of cell.characters || []) {
+      line("`" + character.glyph + "` " + character.name + ". " + character.use);
+      line(character.codes.join(" · "));
+    }
   }
   for (const device of boards) {
     const b = document.createElement("button");
