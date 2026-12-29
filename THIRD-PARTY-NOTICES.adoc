@@ -1,0 +1,33 @@
+= Third-party notices
+:icons: font
+
+This repository's own files (keymaps, scripts, documentation and site) are under the link:LICENSE[MIT license]. The firmware you *build* from it also contains code from other projects, under their own licenses. Check each project's license file before you redistribute a built firmware.
+
+[cols="2,2,3"]
+|===
+|Project |License |Where it is used
+
+|https://github.com/Tymon3310/vial-qmk[vial-qmk] (Tymon3310 fork, based on https://github.com/vial-kb/vial-qmk[Vial] and https://github.com/qmk/qmk_firmware[QMK]) and Keychron's https://github.com/Keychron/qmk_firmware[QMK fork]
+|GPL-2.0
+|V1 Max firmware. `firmware/qmk/v1_max_ansi_encoder/vial8/keymap.c` and its configuration files are built into this code. A built V1 Max `.bin` is therefore a combined work under the GPL-2.0, and its source is this repository plus the pinned fork named in `BUILD-AND-FLASH.adoc`.
+
+|https://github.com/voltaire-toledo/submod-zmk[submod-zmk] (fork of https://github.com/zmkfirmware/zmk[ZMK], with Keychron's board support)
+|MIT
+|B1 Pro firmware. The patches in `firmware/zmk/b1_pro/patches/` change this source.
+
+|https://github.com/zephyrproject-rtos/zephyr[Zephyr RTOS]
+|Apache-2.0
+|B1 Pro firmware. Two small fixes (`0001` and `0002`) are applied to it at build time.
+
+|https://github.com/qmk/qmk_toolbox[QMK Toolbox], https://github.com/dfu-util/dfu-util[dfu-util], https://zadig.akeo.ie/[Zadig], https://get.vial.today/[Vial]
+|Various
+|Tools the guides tell you to install. They are not part of this repository.
+|===
+
+== Artwork
+
+The keyboard pictures of the V1 Max and B1 Pro are copyright Keychron. This project does not claim them.
+
+== Trademarks
+
+Keychron, QMK, Vial and ZMK are names of their respective owners. This project is not affiliated with or endorsed by them.

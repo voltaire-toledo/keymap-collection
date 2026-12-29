@@ -3,7 +3,7 @@
 #   usage: bash scripts/build.sh v1max     Keychron V1 Max (QMK + Vial) -> .bin
 #          bash scripts/build.sh b1pro     Keychron B1 Pro (ZMK)        -> .uf2
 # The finished file and its SHA-256 checksum are written to build_output/.
-# Step-by-step instructions for beginners: BUILDING.md
+# Step-by-step instructions for beginners: BUILD.adoc
 set -euo pipefail
 
 die() { echo "ERROR: $*" >&2; exit 1; }
@@ -15,7 +15,7 @@ case "$board" in
   *) die "say which keyboard to build:  bash scripts/build.sh v1max   or   bash scripts/build.sh b1pro" ;;
 esac
 
-command -v docker >/dev/null || die "Docker is not installed. See BUILDING.md, step 2."
+command -v docker >/dev/null || die "Docker is not installed. See BUILD.adoc, step 2."
 docker info >/dev/null 2>&1 || die "Docker is installed but not running. Start Docker Desktop, wait until it says the engine is running, then run this command again."
 
 root=$(cd "$(dirname "$0")/.." && pwd)

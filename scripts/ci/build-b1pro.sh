@@ -11,12 +11,24 @@ keymap=$root/firmware/zmk/b1_pro/B1PRO/QC-IN_PROGRESS/v$ver-candidate.keymap
 
 work=$(mktemp -d)
 git config --global --add safe.directory '*'
+pin=9df42d4e2c6362cf04df41218155e7aef4f02d18
 git clone -q --depth 1 -b b1-pro-v.0.25.X https://github.com/voltaire-toledo/submod-zmk.git "$work/zmk"
 cd "$work/zmk"
+if [ "$(git rev-parse HEAD)" != "$pin" ]; then
+  git fetch -q --depth 1 origin "$pin" && git checkout -q "$pin"
+fi
+[ "$(git rev-parse HEAD)" = "$pin" ] || { echo "ZMK is not at the pinned commit $pin" >&2; exit 1; }
+# Apply a patch once. Skip it if it is already applied. Stop if it fits neither way.
+apply_once() {
+  if git -C "$1" apply --check "$2" 2>/dev/null; then git -C "$1" apply "$2"
+  elif git -C "$1" apply --check -R "$2" 2>/dev/null; then echo "already applied: $2"
+  else echo "patch does not apply: $2" >&2; exit 1; fi
+}
 west init -l app
 west update -n
 west zephyr-export
-(cd zephyr && git apply ../0001-esb-nrf-fix.patch || true; git apply ../0002-zephyr-fix-clang-format-requirement.patch || true)
+apply_once "$work/zmk/zephyr" "$work/zmk/0001-esb-nrf-fix.patch"
+apply_once "$work/zmk/zephyr" "$work/zmk/0002-zephyr-fix-clang-format-requirement.patch"
 git apply --ignore-whitespace "$root/firmware/zmk/b1_pro/patches/0003-shared-layers.patch"
 cp -f "$root/firmware/zmk/b1_pro/patches/tdfu_prv.h" app/src/dfu/tdfu_prv.h
 cp -f "$root/firmware/zmk/b1_pro/patches/keychron,mac-overrides.yaml" app/dts/bindings/

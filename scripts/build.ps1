@@ -6,7 +6,7 @@
     powershell -ExecutionPolicy Bypass -File scripts\build.ps1 b1pro    # Keychron B1 Pro (ZMK)        -> .uf2
 .NOTES
     The finished file and its SHA-256 checksum are written to build_output\.
-    Step-by-step instructions for beginners: BUILDING.md
+    Step-by-step instructions for beginners: BUILD.adoc
 #>
 param([Parameter(Position = 0)][string]$Board)
 $ErrorActionPreference = 'Stop'
@@ -30,7 +30,7 @@ switch ($Board) {
     default { Stop-Build 'say which keyboard to build:  scripts\build.ps1 v1max   or   scripts\build.ps1 b1pro' }
 }
 
-if (-not (Get-Command docker -ErrorAction SilentlyContinue)) { Stop-Build 'Docker is not installed. See BUILDING.md, step 2.' }
+if (-not (Get-Command docker -ErrorAction SilentlyContinue)) { Stop-Build 'Docker is not installed. See BUILD.adoc, step 2.' }
 docker info *> $null
 if ($LASTEXITCODE -ne 0) { Stop-Build 'Docker is installed but not running. Start Docker Desktop, wait until it says the engine is running, then run this command again.' }
 

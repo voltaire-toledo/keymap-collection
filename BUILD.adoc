@@ -44,6 +44,8 @@ NOTE: A build only makes the file. It does not change your keyboard. Flashing is
 
 Check the model on the underside of the keyboard. These builds are only for the layouts above. Never flash them onto another model.
 
+*How to tell ANSI from ISO:* ANSI is the US layout. Its Enter key is a wide, single-row key and the left Shift key is long. ISO (UK and European) has a tall, L-shaped Enter key and a short left Shift key. The V1 Max also has to be the version *with the volume knob*.
+
 == Step 2: Install Docker and Git
 
 === On a Mac
@@ -52,7 +54,7 @@ Check the model on the underside of the keyboard. These builds are only for the 
 . *Install Docker Desktop.* In Safari, go to https://www.docker.com/products/docker-desktop/ and download the version for your chip. Open the downloaded `.dmg` file, drag *Docker* into *Applications*, then open Docker from Applications. Click *Accept* on the license, enter your Mac password if asked, and skip the sign-in (you can continue without an account). Docker Desktop is free for personal use.
 . *Wait until Docker is running.* The whale icon in the menu bar stops moving, and the Docker window shows *Engine running* at the bottom left. Leave Docker open.
 . *Open Terminal.* Press `Command` + `Space`, type `Terminal`, press Enter.
-. *Install Git.* In Terminal, type this and press Enter:
+. *Install https://git-scm.com/[Git].* In Terminal, type this and press Enter:
 +
 [source,bash]
 ----
@@ -64,7 +66,7 @@ A fresh Mac shows a box offering to install the *command line developer tools*. 
 === On Windows 11
 
 . *Open PowerShell as administrator.* Click Start, type `PowerShell`, right-click *Windows PowerShell*, and choose *Run as administrator*. Click *Yes*.
-. *Install Git and Docker.* Copy each line below into PowerShell and press Enter. Accept any agreement prompts by typing `Y` and pressing Enter.
+. *Install https://git-scm.com/[Git] and https://www.docker.com/products/docker-desktop/[Docker Desktop].* They are installed with https://learn.microsoft.com/windows/package-manager/winget/[winget], which is built into Windows 11. Copy each line below into PowerShell and press Enter. Accept any agreement prompts by typing `Y` and pressing Enter.
 +
 [source,powershell]
 ----
@@ -98,7 +100,7 @@ cd keymap-collection
 
 The download is a few hundred megabytes. You should see lines ending in `done.`
 
-NOTE: No git? On the project's GitHub page, click the green *Code* button, then *Download ZIP*, and unzip it. Then open Terminal or PowerShell in the unzipped folder instead of running the two commands above.
+NOTE: No git? On the project's GitHub page, click the green *Code* button, then *Download ZIP*, and unzip it. Then open a terminal in the unzipped folder instead of running the two commands above. On a Mac, open Terminal, type `cd` and a space, drag the unzipped folder onto the Terminal window and press Enter. On Windows, open the unzipped folder in File Explorer, click the address bar, type `powershell` and press Enter.
 
 == Step 4: Build
 
@@ -159,13 +161,15 @@ Your file is in a folder called `build_output` inside `keymap-collection`. Open 
 
 You will see the firmware file and a `.sha256` file holding its checksum. Keep both.
 
+WARNING: Firmware you build here has *not* been tested on a keyboard. The checked releases are the ones on the project's download buttons (V1 Max v0.7, B1 Pro v0.24). The current source builds are V1 Max v0.14 and B1 Pro v0.28. Make sure you can go back to Keychron's firmware before you flash one. Both flash guides end with that.
+
 [#next]
 == Step 6: Flash it
 
 Building does not change your keyboard. To install the file, follow the guide for your board. Back up your settings first, because a new version can reset them.
 
-* link:docs/flash/v1-max.md[Flash the V1 Max]
-* link:docs/flash/b1-pro.md[Flash the B1 Pro]
+* *V1 Max:* https://github.com/voltaire-toledo/keymap-collection/blob/main/docs/flash/v1-max.md[Flash the V1 Max]. You install `dfu-util` first, and the guide gives the exact commands for the `build_output` folder.
+* *B1 Pro:* https://github.com/voltaire-toledo/keymap-collection/blob/main/docs/flash/b1-pro.md[Flash the B1 Pro]. You copy the `.uf2` file onto a USB drive that the keyboard presents.
 
 IMPORTANT: Test builds have a version like `0.15_b1`. They are experiments that have not been tested on every keyboard. If something goes wrong, the flash guides explain how to go back to Keychron's stock firmware.
 

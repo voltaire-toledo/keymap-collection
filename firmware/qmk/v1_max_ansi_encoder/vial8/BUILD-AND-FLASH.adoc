@@ -47,7 +47,7 @@ ____
 |===
 |File |What it is |Where it goes (inside the QMK tree, `~/src/vial-qmk/`)
 |`keymap.c` |Layers, knob, tap dances, lighting code, default lighting |`keyboards/keychron/v1_max/ansi_encoder/keymaps/vial8/keymap.c`
-|`config.h` |8 layers, Vial IDs, extra reactive effects, default lighting values |`keyboards/keychron/v1_max/ansi_encoder/keymaps/vial8/config.h`
+|`config.h` |7 layers, Vial IDs, extra reactive effects, default lighting values |`keyboards/keychron/v1_max/ansi_encoder/keymaps/vial8/config.h`
 |`rules.mk` |Turns on Vial, VIA, knob map, VialRGB, Caps Word |`keyboards/keychron/v1_max/ansi_encoder/keymaps/vial8/rules.mk`
 |`vial.json` |Layout description for the Vial app |`keyboards/keychron/v1_max/ansi_encoder/keymaps/vial8/vial.json`
 |`userspace/post_config.h` |Removes unused lighting effects |`users/vial8/post_config.h`
@@ -94,7 +94,7 @@ $ sudo apt-get upgrade -y
 Expect: it ends without lines starting with `E:`.
 
 ____
-If `apt-get update` fails with certificate or connection errors, ask your lead. Some networks need a proxy or certificate set up in Ubuntu first.
+If `apt-get update` fails with certificate or connection errors, ask your network administrator. Some networks need a proxy or certificate set up in Ubuntu first.
 ____
 
 [[14-install-the-build-tools]]
@@ -112,7 +112,7 @@ $ arm-none-eabi-gcc --version | head -1
 $ python3 --version
 ....
 
-Expect `arm-none-eabi-gcc (15:13.2.rel1-2) 13.2.1 20231009` and `Python 3.12.x`. With a different compiler version, step 5.3 will probably show a different size. Ask your lead in that case.
+Expect `arm-none-eabi-gcc (15:13.2.rel1-2) 13.2.1 20231009` and `Python 3.12.x`. With a different compiler version, step 5.3 will probably show a different size. In that case ask for help in the project's https://github.com/voltaire-toledo/keymap-collection/issues[GitHub issues].
 
 
 [[2-one-time-setup-windows-tools]]
@@ -168,7 +168,7 @@ $ curl -sS -o /dev/null -w "%{http_code}\n" https://pypi.org/simple/qmk/
 ....
 
 * Both print `200`: use *path A*.
-* Either prints `000` or a certificate error: use *path B*. On the Storied network this is expected. *Don't* turn off certificate checking (no `git config http.sslVerify false`, no `pip --trusted-host`). Path B downloads on Windows instead, where certificates work.
+* Either prints `000` or a certificate error: use *path B*. On a network that inspects HTTPS traffic (many workplaces and schools) this is expected. *Don't* turn off certificate checking (no `git config http.sslVerify false`, no `pip --trusted-host`). Path B downloads on Windows instead, where certificates work.
 
 [[3a-path-a-download-directly-in-ubuntu]]
 === 3A. Path A: download directly in Ubuntu
@@ -371,18 +371,18 @@ $ cmp -l keychron_v1_max_ansi_encoder_vial8.bin $V8/keychron_v1_max_ansi_encoder
 |===
 |What you see |Meaning |What to do
 |Both sizes are `122496` *and* the `cmp` count is *20 or less* |Same firmware; only the version stamp differs (validation run: 14) |Continue.
-|Sizes equal, but the count is in the hundreds or more |Different code: a wrong file was copied, or the vial8 folder has uncommitted edits |Run `git status` in `<REPO>`, redo step 4, then ask your lead.
+|Sizes equal, but the count is in the hundreds or more |Different code: a wrong file was copied, or the vial8 folder has uncommitted edits |Run `git status` in `<REPO>`, redo step 4, then ask for help in the project's https://github.com/voltaire-toledo/keymap-collection/issues[GitHub issues].
 |Your size is about 7,800 bytes bigger (about `130000`) |You skipped `users/vial8/post_config.h` (step 4) |Redo step 4, then build again.
-|Any other size |Different compiler or source commit |Check 1.4 and 3.3, then ask your lead before flashing.
+|Any other size |Different compiler or source commit |Check 1.4 and 3.3, then ask for help in the project's https://github.com/voltaire-toledo/keymap-collection/issues[GitHub issues] before flashing.
 |===
 
-Reference for the current version, *v0.7*: size `122496` bytes, SHA-256 `186fae2727b5b3c1a24f43e5514711ebbf29c005bd22c8654a8e6bbcec56ab02`. Check that the reference file in the repo is the right one:
+Reference build, *v0.7* (the last hardware-checked release). The numbers in the table above belong to it. The current source (v0.14) has more features and builds to about `127400` bytes, so it will differ from the v0.7 reference by thousands of bytes. That is expected. For a current build, skip the byte comparison and rely on the version check in section 7: size `122496` bytes, SHA-256 `186fae2727b5b3c1a24f43e5514711ebbf29c005bd22c8654a8e6bbcec56ab02`. Check that the reference file in the repo is the right one:
 
 ....
 $ sha256sum $V8/keychron_v1_max_ansi_encoder_vial8.bin
 ....
 
-Expect exactly the SHA-256 above. If it differs, someone changed the reference without updating this guide, so ask your lead.
+Expect exactly the SHA-256 above. If it differs, the reference file in your checkout is not the v0.7 build. Check `git status`, or ask for help in the project's https://github.com/voltaire-toledo/keymap-collection/issues[GitHub issues].
 
 [[54-copy-the-binary-to-windows]]
 === 5.4 Copy the binary to Windows
@@ -413,7 +413,7 @@ PS> Set-Location C:\work\flash
 PS> dfu-util -d 0483:df11 -a 0 -s 0x08000000:262144 -U stock-backup.bin
 ....
 
-Expect: `Upload done.` and a `stock-backup.bin` of exactly `262144` bytes. Keep it safe. The repo already has the backup for our board at `firmware\qmk\v1_max_ansi_encoder\stock-backup.bin`.
+Expect: `Upload done.` and a `stock-backup.bin` of exactly `262144` bytes. Keep it safe. The repository does *not* include a backup, because each keyboard's flash holds its own data. If you skip this step, you can still return to Keychron's firmware with the official file in <<8-roll-back,section 8>>.
 
 [[62-put-the-keyboard-into-bootloader-dfu-mode]]
 === 6.2 Put the keyboard into bootloader (DFU) mode
@@ -498,7 +498,7 @@ Expect 12 lines starting with `PASS` (11 on v0.7 and older), and this last line:
 ALL CHECKS PASSED
 ....
 
-The script only reads from the keyboard and never changes it. It checks the Vial protocol, the 8-layer count, and eight known keys across the layers.
+The script only reads from the keyboard and never changes it. It checks the Vial protocol, the 7-layer count, and eight known keys across the layers.
 
 ____
 If anyone changed keys in Vial *after* an earlier flash, those keys can show `FAIL` even though the flash worked, because Vial's saved keymap survives flashing. See Troubleshooting → "Vial keeps the old layout".
@@ -510,7 +510,7 @@ ____
 [arabic]
 . Open https://vial.rocks in *Chrome or Edge*, or use the Vial desktop app. Don't use VIA, which can't edit this firmware.
 . Click *Start Vial* and choose the Keychron V1 Max.
-. Expect: *8 layer tabs (0–7)* above the keyboard picture.
+. Expect: *7 layer tabs (0–6)* above the keyboard picture on v0.10 and later (8 tabs, 0–7, on v0.7 and older).
 . To edit keys, click *Unlock*, then hold *Esc + Enter* together until the bar fills.
 . Open the *Lighting* tab. The effect list should include the 12 reactive effects (Solid Reactive Simple, Solid Reactive, Wide, MultiWide, Cross, MultiCross, Nexus, MultiNexus, Splash, MultiSplash, Solid Splash, Solid MultiSplash). It should *not* include any "Cycle …", "Digital Rain" or "Jellybean Raindrops" effect.
 . Default lighting applies on the first boot of v0.6 or later or after a factory reset: effect *Solid Reactive Cross*, colour *teal* (hue 128), brightness *60%* (153 of 255), speed *75%* (191 of 255). The Lighting tab shows these values.
@@ -537,7 +537,7 @@ Set the back *Mac/Win switch to Win* for these, except the last two rows.
 |Flip back to *Win* |Same shortcuts send Ctrl again; mods return to Ctrl, Win, Alt.
 |===
 
-If everything passes, you're done. Tell your lead which version you flashed (v0.7) and paste the output of 7.2.
+If everything passes, you're done. Note which version you flashed and keep the output of 7.2 in case you need to ask for help.
 
 
 [[8-roll-back]]
@@ -546,7 +546,7 @@ If everything passes, you're done. Tell your lead which version you flashed (v0.
 Flash an earlier binary the same way (steps 6.2–6.4), with a different file after `-D`.
 
 * *An earlier vial8 version:* in `<REPO>`, run `git log --oneline -- firmware/qmk/v1_max_ansi_encoder/vial8/keychron_v1_max_ansi_encoder_vial8.bin` to find the commit, then `git show <commit>:firmware/qmk/v1_max_ansi_encoder/vial8/keychron_v1_max_ansi_encoder_vial8.bin > C:\work\flash\old.bin`, and flash `old.bin`.
-* *Keychron's stock firmware:* flash `<REPO++>\++firmware\qmk\v1_max_ansi_encoder\stock-backup.bin` (SHA-256 `b5368f69cdabee0a5d0688033a573bd4a06824e249a8224d6119140497f91b61`).
+* *Keychron's stock firmware:* flash the file you saved in 6.1, or Keychron's official file for this board, from the https://www.keychron.com/pages/firmware-and-json-files-of-the-keychron-qmk-v-and-v-max-series-keyboards[V1 and V Max firmware page]. Use *Download V1 Max Knob Version ANSI Firmware* (direct link: https://cdn.shopify.com/s/files/1/0059/0630/1017/files/v1_max_ansi_encoder_v1.1.1_2504301037.bin?v=1746612974[`v1_max_ansi_encoder_v1.1.1_2504301037.bin`]). On 2026-12-29 its SHA-256 was `0727fdce9af4dfeaaa099e6a8a0c44d30da113ce770ac4bcc15c9e502c444498` and its size was 104,172 bytes. Flash it like any other `.bin` (steps 6.2–6.4).
 
 
 [[9-making-a-change-later-for-reference]]
@@ -577,9 +577,9 @@ Never put passwords, tokens or keys in these files.
 |`arm-none-eabi-gcc: not found` |Step 1.4 skipped |Redo 1.4.
 |`error: 'RGB_MATRIX_TYPING_HEATMAP' undeclared` |Someone added `#undef ENABLE_RGB_MATRIX_TYPING_HEATMAP` to `post_config.h` |Remove that line. Keychron's `mixed_rgb.c` needs Typing Heatmap.
 |`No DFU capable USB device available` |Keyboard isn't in bootloader mode |Redo 6.2 carefully: Cable mode, data cable, no hub, hold Esc while plugging in.
-|DFU driver: `Cannot open DFU device` / `LIBUSB_ERROR_NOT_SUPPORTED` |Windows has no WinUSB driver for the bootloader |*Ask your lead first*, because this changes a system driver. Then `scoop install zadig`, put the keyboard in DFU, run Zadig, pick *STM32 BOOTLOADER*, set the driver to *WinUSB*, and click Install.
+|DFU driver: `Cannot open DFU device` / `LIBUSB_ERROR_NOT_SUPPORTED` |Windows has no WinUSB driver for the bootloader |This changes the driver for that one device. Install https://zadig.akeo.ie/[Zadig] (or `scoop install zadig` if you use https://scoop.sh/[Scoop]), put the keyboard in DFU, run Zadig, pick *STM32 BOOTLOADER*, set the driver to *WinUSB*, and click Install.
 |Keyboard stays dark after flashing |Wrong `.bin` or a broken build |Put it in DFU again and flash the reference `.bin` from the vial8 folder.
-|Vial keeps the old layout |Vial saves the keymap in the keyboard's memory, and flashing doesn't clear it |Hold *Fn+J+Z* for 3 seconds (factory reset; also resets lighting and pairing), or ask your lead to raise `V3_DEFAULTS_MAGIC`.
+|Vial keeps the old layout |Vial saves the keymap in the keyboard's memory, and flashing doesn't clear it |Hold *Fn+J+Z* for 3 seconds (factory reset; also resets lighting and pairing), or raise `V3_DEFAULTS_MAGIC` in `keymap.c` and rebuild.
 |Check script says `keyboard not found` |Keyboard is on 2.4G or BT, or still in DFU |Switch to Cable and plug it back in.
-|`pip download` says `No matching distribution` |The Windows Python can't fetch Linux builds of a package |Paste the error to your lead. Don't try `--no-binary` workarounds.
+|`pip download` says `No matching distribution` |The Windows Python can't fetch Linux builds of a package |Paste the error in a GitHub issue. Don't try `--no-binary` workarounds.
 |===
