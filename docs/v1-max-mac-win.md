@@ -6,7 +6,7 @@ Slide the switch on the back of the keyboard to **Mac** or **Win** to match your
 
 Try copying text. Select a word, hold **Space**, then tap **C**. The keyboard sends **Command + C** on Mac and **Ctrl + C** on Windows. If you press the physical Ctrl key yourself, it still sends Ctrl.
 
-These are the **vial8 v0.14** defaults for the ANSI model with a knob. Earlier builds, including the v0.7 download, and your own Vial edits can differ. Each column shows the keys sent to the computer. What an app does with them can vary.
+These are the **vial8 v0.14** defaults for the ANSI model with a knob. Earlier builds, such as v0.7, and your own Vial edits can differ. Each column shows the keys sent to the computer. What an app does with them can vary.
 
 | Physical action | Mac | Windows |
 | --- | --- | --- |

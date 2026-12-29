@@ -86,7 +86,7 @@ h|# h|Activation h|# h|Activation
 |Spare |6 (both boards) 3+|To be determined
 |===
 
-The table describes the firmware shown in the current viewer. The pictured B1 Pro v0.26 build has a separate Numpad layer. The download buttons provide the hardware-checked releases. The current releases (V1 Max v0.14, B1 Pro v0.28) are newer. Only their quote double-tap has been checked on hardware, so the site still offers the older, fully checked builds.
+The table describes the firmware shown in the current viewer. The pictured B1 Pro v0.26 build has a separate Numpad layer. The download buttons provide the current releases, V1 Max v0.14 and B1 Pro v0.28. Only their quote double-tap has been checked on hardware since the last full check (V1 Max v0.7, B1 Pro v0.24).
 
 .V1 Max behavior
 [%collapsible]

@@ -15,7 +15,7 @@
 <p>Check the model on the underside of your keyboard. The US ANSI layout has a wide, single-row Enter key. If you have a B1 Pro in another layout, a B6 Pro or a V1 Max, stop and get the file for that model.</p>
 <ol type="1">
 <li>Open <a href="../index.html#b1pro">the B1 Pro keymap</a> and choose <strong>Download firmware</strong>. Save the file somewhere easy to find, such as Downloads.</li>
-<li>The current stable file is <a href="../play/downloads/v0.24-sync-layers.uf2">v0.24-sync-layers.uf2</a>. If you downloaded a release archive, extract it first. Only the <strong>.uf2</strong> file goes onto the keyboard.</li>
+<li>The current release is <a href="../play/downloads/keychron_b1_pro_zmk-v0.28.uf2">keychron_b1_pro_zmk-v0.28.uf2</a>. Older releases are listed on the project's <a href="https://github.com/voltaire-toledo/keymap-collection/releases">GitHub releases page</a>. If you downloaded a release archive, extract it first. Only the <strong>.uf2</strong> file goes onto the keyboard.</li>
 <li>Save any custom settings you want to recreate. Keep a copy of your previous working firmware if you have one.</li>
 </ol>
 <p><strong>Optional integrity check.</strong> In the folder containing the download, run the command for your computer. For a different release, use its filename and published checksum.</p>
@@ -29,19 +29,19 @@
 <tbody>
 <tr>
 <td>Windows PowerShell</td>
-<td><code>Get-FileHash .\v0.24-sync-layers.uf2 -Algorithm SHA256</code></td>
+<td><code>Get-FileHash .\keychron_b1_pro_zmk-v0.28.uf2 -Algorithm SHA256</code></td>
 </tr>
 <tr>
 <td>macOS</td>
-<td><code>shasum -a 256 v0.24-sync-layers.uf2</code></td>
+<td><code>shasum -a 256 keychron_b1_pro_zmk-v0.28.uf2</code></td>
 </tr>
 <tr>
 <td>Linux</td>
-<td><code>sha256sum v0.24-sync-layers.uf2</code></td>
+<td><code>sha256sum keychron_b1_pro_zmk-v0.28.uf2</code></td>
 </tr>
 </tbody>
 </table>
-<p>The SHA-256 for the site's v0.24 file is <code>9641b7660f258ac49cd420ffa64490ee35462bad0406427dbde42b2baefe476a</code>. If any digit differs, stop and download a fresh copy.</p>
+<p>The SHA-256 for the site's v0.28 file is <code>a42fc1d183bcab04cec2e7b03426df5e5f53fc7c692589c4a9555adee5cbc068</code>. If any digit differs, stop and download a fresh copy.</p>
 <h2 id="2-set-both-rear-switches">2. Set both rear switches</h2>
 <p><img src="img/b1pro-0-switches.svg" alt="Rear view of the B1 Pro. The connection switch is centered on Cable and the system switch is set to Win." /></p>
 <ol type="1">
@@ -68,7 +68,7 @@
 <h2 id="5-verify-the-update">5. Verify the update</h2>
 <ol type="1">
 <li>Leave the cable connected. Set the system switch back to <strong>Mac</strong> or <strong>Win</strong> to match your computer.</li>
-<li>In a blank text document, type a short sentence. Tap <strong>Space</strong> to insert a space. On v0.24, hold <strong>Space</strong> and tap <strong>J</strong> or <strong>L</strong> to move the cursor left or right.</li>
+<li>In a blank text document, type a short sentence. Tap <strong>Space</strong> to insert a space. Hold <strong>Space</strong> and tap <strong>J</strong> or <strong>L</strong> to move the cursor left or right.</li>
 <li>Check the <a href="../index.html#b1pro">interactive keymap</a> for your OS. Try a shortcut you use regularly.</li>
 <li>For wireless use, move the connection switch back to <strong>BT</strong> or <strong>2.4G</strong> and test again. For 2.4G, leave the receiver plugged into the computer.</li>
 </ol>

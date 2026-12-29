@@ -7,7 +7,7 @@ export const KEYBOARD_CATALOG = [
     name: "Keychron B1 Pro",
     firmware: "ZMK",
     layout: "ANSI 75%",
-    repoUrl: "https://github.com/voltaire-toledo/Keychron-B1-Pro-Custom-Keymap",
+    repoUrl: "https://github.com/voltaire-toledo/keymap-collection",
     svgAssetDir: "assets/b1pro",
     defaultLayer: "m_base",
     releases: [
@@ -18,7 +18,7 @@ export const KEYBOARD_CATALOG = [
         badge: "Candidate",
         status: "upcoming",
         date: "2026-09-17",
-        zipUrl: "https://github.com/voltaire-toledo/Keychron-B1-Pro-Custom-Keymap/releases/download/v0.25.1/v0.25.1-candidate.zip",
+        zipUrl: "https://github.com/voltaire-toledo/keymap-collection/releases",
         zipFilename: "v0.25.1-candidate.zip",
         notes: "Candidate built and linted; awaiting final hardware approval.",
         changelog: [
@@ -39,7 +39,7 @@ export const KEYBOARD_CATALOG = [
         badge: "Recalled",
         status: "recalled",
         date: "2026-09-08",
-        zipUrl: "https://github.com/voltaire-toledo/Keychron-B1-Pro-Custom-Keymap/releases/download/v0.25/v0.25-unified.zip",
+        zipUrl: "https://github.com/voltaire-toledo/keymap-collection/releases",
         zipFilename: "v0.25-unified.zip",
         notes: "Recalled on 2026-09-12 due to timing sensitivities; superseded by v0.25.1.",
         changelog: [
@@ -58,7 +58,7 @@ export const KEYBOARD_CATALOG = [
         status: "active",
         default: true,
         date: "2026-08-11",
-        zipUrl: "https://github.com/voltaire-toledo/Keychron-B1-Pro-Custom-Keymap/releases/download/v0.24/v0.24-sync-layers.zip",
+        zipUrl: "https://github.com/voltaire-toledo/keymap-collection/releases",
         zipFilename: "v0.24-sync-layers.zip",
         notes: "Current stable production firmware with passed hardware QC.",
         changelog: [
@@ -76,7 +76,7 @@ export const KEYBOARD_CATALOG = [
         badge: "Factory OEM",
         status: "factory",
         date: "2024-05-15",
-        zipUrl: "https://github.com/voltaire-toledo/Keychron-B1-Pro-Custom-Keymap/releases/download/factory/zmk_b1pro_us_v1.0.3.zip",
+        zipUrl: "https://github.com/voltaire-toledo/keymap-collection/releases",
         zipFilename: "zmk_b1pro_us_v1.0.3.zip",
         notes: "Original out-of-the-box factory firmware baseline from Keychron.",
         changelog: [
@@ -93,7 +93,7 @@ export const KEYBOARD_CATALOG = [
     name: "Keychron V1 Max",
     firmware: "QMK",
     layout: "ANSI 75%",
-    repoUrl: "https://github.com/voltaire-toledo/VT-QMK-V1Max",
+    repoUrl: "https://github.com/voltaire-toledo/keymap-collection",
     svgAssetDir: "assets/v1max",
     defaultLayer: "v1_base",
     pageUrl: "v1max/",
@@ -146,7 +146,7 @@ export const KEYBOARD_CATALOG = [
     name: "Kanata Portable Layer",
     firmware: "Kanata",
     layout: "ANSI / OS Native",
-    repoUrl: "https://github.com/voltaire-toledo/kanata",
+    repoUrl: "https://github.com/voltaire-toledo/keymap-collection",
     svgAssetDir: "assets/kanata",
     releases: [
       {

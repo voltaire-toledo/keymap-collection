@@ -145,12 +145,12 @@ ZMK = ROOT / "firmware/zmk/b1_pro/B1PRO/releases/v0.24/v0.24-sync-layers.keymap"
 # Download versions are pinned separately from the map under development.
 DOWNLOADS = {
     "v1max": (
-        "v0.7", ROOT / "firmware/qmk/v1_max_ansi_encoder/vial8/keychron_v1_max_ansi_encoder_vial8.bin",
-        "186fae2727b5b3c1a24f43e5514711ebbf29c005bd22c8654a8e6bbcec56ab02",
+        "v0.14", PLAY / "downloads/keychron_v1_max_ansi_encoder_vial8-v0.14.bin",
+        "07a0e669bf87a6c74da2aff7536356294efaa01d3e34113f86fc06e4cf19dfd0",
     ),
     "b1pro": (
-        "v0.24", ZMK.with_suffix(".uf2"),
-        "9641b7660f258ac49cd420ffa64490ee35462bad0406427dbde42b2baefe476a",
+        "v0.28", PLAY / "downloads/keychron_b1_pro_zmk-v0.28.uf2",
+        "a42fc1d183bcab04cec2e7b03426df5e5f53fc7c692589c4a9555adee5cbc068",
     ),
 }
 
@@ -160,10 +160,7 @@ def firmware_download(board_id):
     data = source.read_bytes()
     if hashlib.sha256(data).hexdigest() != digest:
         raise ValueError(f"Unexpected firmware checksum for {source}")
-    name = f"{source.stem}-{version}.bin" if board_id == "v1max" else source.name
-    dest = PLAY / "downloads" / name
-    dest.parent.mkdir(exist_ok=True)
-    dest.write_bytes(data)
+    name = source.name
     return dict(version=version, filename=name, url=f"downloads/{name}", sha256=digest)
 
 
@@ -658,7 +655,7 @@ def qmk_layers(ref, text):
 
 # Only versions that were released to the public appear in the history. Notes from test builds
 # that never shipped are folded into the release that followed them.
-NEVER_RELEASED = {"v0.25.1", "vial8-0.8", "rev1"}
+NEVER_RELEASED = {"v0.25.1", "v0.25", "vial8-0.8", "rev1"}
 CARRIED = {
     "b1pro": ["Fn tap dances and layer indicators."],
     "v1max": ["NoMods pauses while Function is held. Hold Z and P on Windows to repeat a horizontal line.",
@@ -672,10 +669,8 @@ def release_history(meta):
         if release["id"] in NEVER_RELEASED:
             continue
         row = {k: release[k] for k in ("version", "badge", "notes", "changelog")}
-        if release["id"] == "v0.25":
-            row.update(notes="Recalled due to timing sensitivities. Use v0.24.", changelog=[])
         if release["id"] == "v0.24":
-            row.update(badge="Hardware checked", notes="The version available from the download button.")
+            row.update(badge="Hardware checked", notes="The previous release. It differs from this preview.")
         items.append(row)
     if meta["id"] == "b1pro":
         items.insert(0, dict(version=B1_VERSION, badge="Latest release",
@@ -704,7 +699,7 @@ def release_history(meta):
         ))
         items.insert(1, dict(
             version="v0.7", badge="Hardware checked",
-            notes="This is the version available from the download button. It has eight layers and differs from this preview.",
+            notes="The previous release. It has eight layers and differs from this preview.",
             changelog=["The Mac position swaps Alt and Win and adapts firmware shortcuts for Command.",
                        "Layer indicators stay available in either position."],
         ))

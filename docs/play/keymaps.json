@@ -5,13 +5,13 @@
     {
       "id": "b1pro",
       "name": "B1 Pro",
-      "source": "https://github.com/voltaire-toledo/Keychron-B1-Pro-Custom-Keymap",
+      "source": "https://github.com/voltaire-toledo/keymap-collection",
       "firmware": "ZMK · v0.28",
       "download": {
-        "version": "v0.24",
-        "filename": "v0.24-sync-layers.uf2",
-        "url": "downloads/v0.24-sync-layers.uf2",
-        "sha256": "9641b7660f258ac49cd420ffa64490ee35462bad0406427dbde42b2baefe476a"
+        "version": "v0.28",
+        "filename": "keychron_b1_pro_zmk-v0.28.uf2",
+        "url": "downloads/keychron_b1_pro_zmk-v0.28.uf2",
+        "sha256": "a42fc1d183bcab04cec2e7b03426df5e5f53fc7c692589c4a9555adee5cbc068"
       },
       "flashGuide": "flash/b1-pro.html",
       "releases": [
@@ -32,15 +32,9 @@
           ]
         },
         {
-          "version": "v0.25",
-          "badge": "Recalled",
-          "notes": "Recalled due to timing sensitivities. Use v0.24.",
-          "changelog": []
-        },
-        {
           "version": "v0.24",
           "badge": "Hardware checked",
-          "notes": "The version available from the download button.",
+          "notes": "The previous release. It differs from this preview.",
           "changelog": [
             "**Status:** Hardware QC PASSED on 2026-08-11. Active stable keymap release.",
             "**Mac Function-Row Swap:** F1–F12 moved to Fn layer; Mac media and brightness controls placed on Base layer.",
@@ -7595,13 +7589,13 @@
     {
       "id": "v1max",
       "name": "V1 Max",
-      "source": "https://github.com/voltaire-toledo/VT-QMK-V1Max",
+      "source": "https://github.com/voltaire-toledo/keymap-collection",
       "firmware": "QMK + Vial · v0.14",
       "download": {
-        "version": "v0.7",
-        "filename": "keychron_v1_max_ansi_encoder_vial8-v0.7.bin",
-        "url": "downloads/keychron_v1_max_ansi_encoder_vial8-v0.7.bin",
-        "sha256": "186fae2727b5b3c1a24f43e5514711ebbf29c005bd22c8654a8e6bbcec56ab02"
+        "version": "v0.14",
+        "filename": "keychron_v1_max_ansi_encoder_vial8-v0.14.bin",
+        "url": "downloads/keychron_v1_max_ansi_encoder_vial8-v0.14.bin",
+        "sha256": "07a0e669bf87a6c74da2aff7536356294efaa01d3e34113f86fc06e4cf19dfd0"
       },
       "flashGuide": "flash/v1-max.html",
       "releases": [
@@ -7626,7 +7620,7 @@
         {
           "version": "v0.7",
           "badge": "Hardware checked",
-          "notes": "This is the version available from the download button. It has eight layers and differs from this preview.",
+          "notes": "The previous release. It has eight layers and differs from this preview.",
           "changelog": [
             "The Mac position swaps Alt and Win and adapts firmware shortcuts for Command.",
             "Layer indicators stay available in either position."

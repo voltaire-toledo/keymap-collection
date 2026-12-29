@@ -7,18 +7,18 @@ This guide covers the **B1 Pro with a US ANSI layout** and the custom ZMK firmwa
 Check the model on the underside of your keyboard. The US ANSI layout has a wide, single-row Enter key. If you have a B1 Pro in another layout, a B6 Pro or a V1 Max, stop and get the file for that model.
 
 1. Open [the B1 Pro keymap](../index.html#b1pro) and choose **Download firmware**. Save the file somewhere easy to find, such as Downloads.
-2. The current stable file is [v0.24-sync-layers.uf2](../play/downloads/v0.24-sync-layers.uf2). If you downloaded a release archive, extract it first. Only the **.uf2** file goes onto the keyboard.
+2. The current release is [keychron_b1_pro_zmk-v0.28.uf2](../play/downloads/keychron_b1_pro_zmk-v0.28.uf2). Older releases are listed on the project's [GitHub releases page](https://github.com/voltaire-toledo/keymap-collection/releases). If you downloaded a release archive, extract it first. Only the **.uf2** file goes onto the keyboard.
 3. Save any custom settings you want to recreate. Keep a copy of your previous working firmware if you have one.
 
 **Optional integrity check.** In the folder containing the download, run the command for your computer. For a different release, use its filename and published checksum.
 
 | System | Command |
 |---|---|
-| Windows PowerShell | `Get-FileHash .\v0.24-sync-layers.uf2 -Algorithm SHA256` |
-| macOS | `shasum -a 256 v0.24-sync-layers.uf2` |
-| Linux | `sha256sum v0.24-sync-layers.uf2` |
+| Windows PowerShell | `Get-FileHash .\keychron_b1_pro_zmk-v0.28.uf2 -Algorithm SHA256` |
+| macOS | `shasum -a 256 keychron_b1_pro_zmk-v0.28.uf2` |
+| Linux | `sha256sum keychron_b1_pro_zmk-v0.28.uf2` |
 
-The SHA-256 for the site's v0.24 file is `9641b7660f258ac49cd420ffa64490ee35462bad0406427dbde42b2baefe476a`. If any digit differs, stop and download a fresh copy.
+The SHA-256 for the site's v0.28 file is `a42fc1d183bcab04cec2e7b03426df5e5f53fc7c692589c4a9555adee5cbc068`. If any digit differs, stop and download a fresh copy.
 
 ## 2. Set both rear switches
 
@@ -51,7 +51,7 @@ Look for a removable drive called **NRF52BOOT**. This is the keyboard in update 
 ## 5. Verify the update
 
 1. Leave the cable connected. Set the system switch back to **Mac** or **Win** to match your computer.
-2. In a blank text document, type a short sentence. Tap **Space** to insert a space. On v0.24, hold **Space** and tap **J** or **L** to move the cursor left or right.
+2. In a blank text document, type a short sentence. Tap **Space** to insert a space. Hold **Space** and tap **J** or **L** to move the cursor left or right.
 3. Check the [interactive keymap](../index.html#b1pro) for your OS. Try a shortcut you use regularly.
 4. For wireless use, move the connection switch back to **BT** or **2.4G** and test again. For 2.4G, leave the receiver plugged into the computer.
 

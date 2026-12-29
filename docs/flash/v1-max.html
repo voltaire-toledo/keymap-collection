@@ -13,13 +13,13 @@
 <p>For the <strong>ANSI V1 Max with the knob</strong>. Other boards (ISO, JIS, no knob, plain V1) need different firmware: don't use this file.</p>
 <p>Allow about ten minutes. Use a USB-C data cable connected directly to your computer. All keycaps stay in place.</p>
 <blockquote>
-<p><strong>Which firmware?</strong> The site's download button gives the v0.7 build, which has been checked on hardware. A build you make yourself from this repository (v0.14 or later, see <a href="https://github.com/voltaire-toledo/keymap-collection/blob/main/BUILD.adoc">BUILD.adoc</a>) has only had its quote double-tap checked on hardware so far. Use it only if you are comfortable going back to Keychron's firmware (see the end of this guide).</p>
+<p><strong>Which firmware?</strong> The site's download button gives the v0.14 release. Its quote double-tap has been checked on hardware, and the earlier v0.7 release was checked in full. A build you make yourself (see <a href="https://github.com/voltaire-toledo/keymap-collection/blob/main/BUILD.adoc">BUILD.adoc</a>) is newer than any release. Use it only if you are comfortable going back to Keychron's firmware (see the end of this guide).</p>
 </blockquote>
 <h2 id="1-download-and-check-the-firmware">1. Download and check the firmware</h2>
-<p>Choose <strong>Download firmware</strong> on the <a href="../index.html#v1max">V1 Max keymap</a>. The example below uses the <a href="../play/downloads/keychron_v1_max_ansi_encoder_vial8-v0.7.bin">v0.7 ANSI knob build</a>. For another file, such as one you built yourself or a GitHub release, substitute its filename everywhere below and check it against the <code>.sha256</code> or <code>SHA256SUMS</code> file that came with it.</p>
+<p>Choose <strong>Download firmware</strong> on the <a href="../index.html#v1max">V1 Max keymap</a>. The example below uses the <a href="../play/downloads/keychron_v1_max_ansi_encoder_vial8-v0.14.bin">v0.14 ANSI knob build</a>. For another file, such as one you built yourself or a GitHub release, substitute its filename everywhere below and check it against the <code>.sha256</code> or <code>SHA256SUMS</code> file that came with it.</p>
 <p>In PowerShell, open the download folder and run</p>
-<pre class="powershell"><code>Get-FileHash .\keychron_v1_max_ansi_encoder_vial8-v0.7.bin -Algorithm SHA256</code></pre>
-<p>On macOS use <code>shasum -a 256</code> or on Linux use <code>sha256sum</code> followed by the filename. The site's v0.7 file should match <code>186fae2727b5b3c1a24f43e5514711ebbf29c005bd22c8654a8e6bbcec56ab02</code>. Stop if it differs.</p>
+<pre class="powershell"><code>Get-FileHash .\keychron_v1_max_ansi_encoder_vial8-v0.14.bin -Algorithm SHA256</code></pre>
+<p>On macOS use <code>shasum -a 256</code> or on Linux use <code>sha256sum</code> followed by the filename. The site's v0.14 file should match <code>07a0e669bf87a6c74da2aff7536356294efaa01d3e34113f86fc06e4cf19dfd0</code>. Stop if it differs.</p>
 <h2 id="2-install-dfu-util-once">2. Install dfu-util (once)</h2>
 <table>
 <thead>
@@ -61,7 +61,7 @@
 <p>The keyboard may stay dark. Verify that the computer sees the bootloader before continuing.</p>
 <pre class="powershell"><code>dfu-util -l</code></pre>
 <p>You should see lines starting <code>Found DFU: [0483:df11]</code>. If the device is missing, verify Cable mode, try a different data cable or USB port, then repeat the Esc sequence. Disconnect any other DFU devices before flashing.</p>
-<p>On v0.14 and later you can instead hold <strong>Fn</strong> and <strong>minus</strong> for 3 seconds. The v0.7 download may not have this.</p>
+<p>On v0.14 and later you can instead hold <strong>Fn</strong> and <strong>minus</strong> for 3 seconds. Older releases, such as v0.7, may not have this.</p>
 <p>See <a href="https://www.keychron.com/pages/how-to-factory-reset-or-use-the-launcher-web-app-to-flash-firmware-for-your-keyboard">Keychron’s Esc procedure</a> for the USB reconnect sequence.</p>
 <h2 id="5-flash">5. Flash</h2>
 <p>Open a terminal in the folder that holds the file. If you built it yourself, that is the <code>build_output</code> folder inside the project folder.</p>
@@ -71,7 +71,7 @@ dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D keychron_v1_max_ansi_encoder_v
 <pre class="bash"><code># macOS or Linux
 cd ~/keymap-collection/build_output
 dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D keychron_v1_max_ansi_encoder_vial8-v0.14.bin</code></pre>
-<p>For the site's download, run the same command from your Downloads folder with <code>keychron_v1_max_ansi_encoder_vial8-v0.7.bin</code>.</p>
+<p>For the site's download, run the same command from your Downloads folder with <code>keychron_v1_max_ansi_encoder_vial8-v0.14.bin</code>.</p>
 <p>Expect <code>File downloaded successfully</code>.</p>
 <div class="warning">
 <div class="title">

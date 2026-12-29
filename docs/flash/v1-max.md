@@ -4,19 +4,19 @@ For the **ANSI V1 Max with the knob**. Other boards (ISO, JIS, no knob, plain V1
 
 Allow about ten minutes. Use a USB-C data cable connected directly to your computer. All keycaps stay in place.
 
-> **Which firmware?** The site's download button gives the v0.7 build, which has been checked on hardware. A build you make yourself from this repository (v0.14 or later, see [BUILD.adoc](https://github.com/voltaire-toledo/keymap-collection/blob/main/BUILD.adoc)) has only had its quote double-tap checked on hardware so far. Use it only if you are comfortable going back to Keychron's firmware (see the end of this guide).
+> **Which firmware?** The site's download button gives the v0.14 release. Its quote double-tap has been checked on hardware, and the earlier v0.7 release was checked in full. A build you make yourself (see [BUILD.adoc](https://github.com/voltaire-toledo/keymap-collection/blob/main/BUILD.adoc)) is newer than any release. Use it only if you are comfortable going back to Keychron's firmware (see the end of this guide).
 
 ## 1. Download and check the firmware
 
-Choose **Download firmware** on the [V1 Max keymap](../index.html#v1max). The example below uses the [v0.7 ANSI knob build](../play/downloads/keychron_v1_max_ansi_encoder_vial8-v0.7.bin). For another file, such as one you built yourself or a GitHub release, substitute its filename everywhere below and check it against the `.sha256` or `SHA256SUMS` file that came with it.
+Choose **Download firmware** on the [V1 Max keymap](../index.html#v1max). The example below uses the [v0.14 ANSI knob build](../play/downloads/keychron_v1_max_ansi_encoder_vial8-v0.14.bin). For another file, such as one you built yourself or a GitHub release, substitute its filename everywhere below and check it against the `.sha256` or `SHA256SUMS` file that came with it.
 
 In PowerShell, open the download folder and run
 
 ~~~powershell
-Get-FileHash .\keychron_v1_max_ansi_encoder_vial8-v0.7.bin -Algorithm SHA256
+Get-FileHash .\keychron_v1_max_ansi_encoder_vial8-v0.14.bin -Algorithm SHA256
 ~~~
 
-On macOS use `shasum -a 256` or on Linux use `sha256sum` followed by the filename. The site's v0.7 file should match `186fae2727b5b3c1a24f43e5514711ebbf29c005bd22c8654a8e6bbcec56ab02`. Stop if it differs.
+On macOS use `shasum -a 256` or on Linux use `sha256sum` followed by the filename. The site's v0.14 file should match `07a0e669bf87a6c74da2aff7536356294efaa01d3e34113f86fc06e4cf19dfd0`. Stop if it differs.
 
 ## 2. Install dfu-util (once)
 
@@ -54,7 +54,7 @@ dfu-util -l
 
 You should see lines starting `Found DFU: [0483:df11]`. If the device is missing, verify Cable mode, try a different data cable or USB port, then repeat the Esc sequence. Disconnect any other DFU devices before flashing.
 
-On v0.14 and later you can instead hold **Fn** and **minus** for 3 seconds. The v0.7 download may not have this.
+On v0.14 and later you can instead hold **Fn** and **minus** for 3 seconds. Older releases, such as v0.7, may not have this.
 
 See [Keychron’s Esc procedure](https://www.keychron.com/pages/how-to-factory-reset-or-use-the-launcher-web-app-to-flash-firmware-for-your-keyboard) for the USB reconnect sequence.
 
@@ -74,7 +74,7 @@ cd ~/keymap-collection/build_output
 dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D keychron_v1_max_ansi_encoder_vial8-v0.14.bin
 ```
 
-For the site's download, run the same command from your Downloads folder with `keychron_v1_max_ansi_encoder_vial8-v0.7.bin`.
+For the site's download, run the same command from your Downloads folder with `keychron_v1_max_ansi_encoder_vial8-v0.14.bin`.
 
 Expect `File downloaded successfully`.
 
