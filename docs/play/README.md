@@ -9,7 +9,7 @@ The browser fetches the JSON URL in body[data-endpoint]. A future API can return
 
 Each board has ordered positions and profiles. Each profile has ordered layers. Layer keys match positions by index. Base is first. A transparent key inherits Base. A binding can include src (firmware expression), t (tap), h (hold), sh (shifted legend), n (note), doubleTap (inspector text and double-tap badge), variant (alternate output), characters (names, uses, and encoding values for character outputs), and led (layer indicator color). Demo and combo layer indexes are zero-based.
 
-The exporter reads the current vial8 source and the B1 Pro candidate selected by `keymaps/zmk/b1pro/VERSION`, including its macOS overrides. It compares B1 bindings against v0.24 before reusing classic legends. Downloads are pinned separately by checksum. The original geometry and B1 display labels come from the reference modules. Review scripts/keymap-guide.json and the Python platform and lighting rules when updating firmware. Combo descriptions include explicitly marked candidate features. The LED view simulates layer indicators only.
+The exporter reads the current vial8 source and the B1 Pro candidate selected by `firmware/zmk/b1_pro/VERSION`, including its macOS overrides. It compares B1 bindings against v0.24 before reusing classic legends. Downloads are pinned separately by checksum. The original geometry and B1 display labels come from the reference modules. Review scripts/keymap-guide.json and the Python platform and lighting rules when updating firmware. Combo descriptions include explicitly marked candidate features. The LED view simulates layer indicators only.
 
 ## Typography and hierarchy
 

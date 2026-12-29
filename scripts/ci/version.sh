@@ -8,7 +8,7 @@ board=${1:?board}
 root=$(cd "$(dirname "$0")/../.." && pwd)
 case "$board" in
   v1max) v=$(sed -n 's/^#define VIAL8_VERSION "\([^"]*\)".*/\1/p' "$root/firmware/qmk/v1_max_ansi_encoder/vial8/keymap.c") ;;
-  b1pro) v=$(tr -d ' \r\n' < "$root/keymaps/zmk/b1pro/VERSION") ;;
+  b1pro) v=$(tr -d ' \r\n' < "$root/firmware/zmk/b1_pro/VERSION") ;;
   *) echo "unknown board: $board" >&2; exit 2 ;;
 esac
 [[ "$v" =~ ^[0-9]+(\.[0-9]+)+(_b[0-9]+)?$ ]] || { echo "bad version '$v' for $board" >&2; exit 1; }

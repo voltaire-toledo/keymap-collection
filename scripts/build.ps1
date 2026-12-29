@@ -24,7 +24,7 @@ switch ($Board) {
     }
     'b1pro' {
         $image = 'zmkfirmware/zmk-build-arm:3.2'
-        $version = (Get-Content (Join-Path $root 'keymaps\zmk\b1pro\VERSION') -Raw).Trim()
+        $version = (Get-Content (Join-Path $root 'firmware\zmk\b1_pro\VERSION') -Raw).Trim()
         $name = "keychron_b1_pro_zmk-v$version.uf2"
     }
     default { Stop-Build 'say which keyboard to build:  scripts\build.ps1 v1max   or   scripts\build.ps1 b1pro' }

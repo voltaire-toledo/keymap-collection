@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build the Keychron V1 Max vial8 firmware (QMK + Vial) on Ubuntu 24.04.
 #   usage: build-v1max.sh <version> <outdir>
-# Same toolchain and source pin as firmware/qmk/v1_max_ansi_encoder/vial8/REPRODUCE.md,
+# Same toolchain and source pin as firmware/qmk/v1_max_ansi_encoder/vial8/BUILD-AND-FLASH.adoc,
 # so a CI build should match a local WSL build.
 set -euo pipefail
 ver=${1:?version}; out=${2:?outdir}

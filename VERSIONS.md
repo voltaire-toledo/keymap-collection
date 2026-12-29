@@ -12,7 +12,7 @@
 
 | Board | Version number | Keymap | Builds |
 |---|---|---|---|
-| Keychron B1 Pro | `keymaps/zmk/b1pro/VERSION` | `keymaps/zmk/b1pro/B1PRO/QC-IN_PROGRESS/v<version>-candidate.keymap` | same folder, `.uf2` and `.sha256` |
+| Keychron B1 Pro | `firmware/zmk/b1_pro/VERSION` | `firmware/zmk/b1_pro/B1PRO/QC-IN_PROGRESS/v<version>-candidate.keymap` | same folder, `.uf2` and `.sha256` |
 | Keychron V1 Max | `VIAL8_VERSION` in `firmware/qmk/v1_max_ansi_encoder/vial8/keymap.c` | that `keymap.c` | same folder, `.bin` |
 
 ## Builds since the restart

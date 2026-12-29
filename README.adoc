@@ -115,8 +115,8 @@ The table describes the firmware shown in the current viewer. The pictured B1 Pr
 *Change the firmware, no installs.* You only need a GitHub account.
 
 . https://github.com/voltaire-toledo/keymap-collection/fork[Fork] this repository.
-. Edit `firmware/qmk/v1_max_ansi_encoder/vial8/keymap.c` for the V1 Max. For the B1 Pro, edit `keymaps/zmk/b1pro/scripts/gen-keymap.py` and use it to generate the versioned candidate in `keymaps/zmk/b1pro/B1PRO/QC-IN_PROGRESS/`.
-. Raise the version (`VIAL8_VERSION` in `keymap.c`, or `keymaps/zmk/b1pro/VERSION`) and commit to `main` in your fork. If your fork's Actions tab is off, enable it.
+. Edit `firmware/qmk/v1_max_ansi_encoder/vial8/keymap.c` for the V1 Max. For the B1 Pro, edit `firmware/zmk/b1_pro/scripts/gen-keymap.py` and use it to generate the versioned candidate in `firmware/zmk/b1_pro/B1PRO/QC-IN_PROGRESS/`.
+. Raise the version (`VIAL8_VERSION` in `keymap.c`, or `firmware/zmk/b1_pro/VERSION`) and commit to `main` in your fork. If your fork's Actions tab is off, enable it.
 . The *Firmware release* workflow builds the firmware and publishes it, with checksums, under your fork's Releases. Download it and follow the flash guide.
 
 *Build on your own computer.* Start with the <<Build the firmware yourself,build guide>> below.
@@ -136,7 +136,7 @@ Start here if you want a firmware file you built from source. Pick the row that 
 |link:firmware/qmk/v1_max_ansi_encoder/vial8/BUILD-AND-FLASH.adoc[V1 Max manual build and flash]. Every stage has a check, and it has its own troubleshooting table.
 
 |Curious how the B1 Pro (ZMK) build works, or fixing a B1 Pro build error
-|link:keymaps/zmk/b1pro/ZMK-BUILD-PROCESS-B1PRO.adoc[B1 Pro build reference]. It lists the pinned inputs and the common ZMK build errors.
+|link:firmware/zmk/b1_pro/ZMK-BUILD-PROCESS-B1PRO.adoc[B1 Pro build reference]. It lists the pinned inputs and the common ZMK build errors.
 
 |Only flashing a file you already have
 |The flash guides: link:docs/flash/v1-max.md[V1 Max] and link:docs/flash/b1-pro.md[B1 Pro].
@@ -178,7 +178,7 @@ python scripts/build-readme-art.py
 |Path |What
 
 |`firmware/qmk/v1_max_ansi_encoder/vial8/` |Keychron V1 Max Vial firmware (current). Manual steps: `BUILD-AND-FLASH.adoc`.
-|`keymaps/zmk/b1pro/` |Keychron B1 Pro ZMK keymap and build process.
+|`firmware/zmk/b1_pro/` |Keychron B1 Pro ZMK keymap and build process.
 |`docs/` |GitHub Pages site and flash guides.
 |`scripts/` |`build.sh` and `build.ps1` build firmware in Docker; the rest generate the site and check HID output.
 |===
@@ -199,7 +199,7 @@ Bumping a board's version publishes a release (firmware, `SHA256SUMS`, a `.zip`,
 |link:docs/flash/v1-max.md[`docs/flash/v1-max.md`]
 
 |B1 Pro (ZMK)
-|`keymaps/zmk/b1pro/VERSION` (builds `B1PRO/QC-IN_PROGRESS/v<ver>-candidate.keymap`)
+|`firmware/zmk/b1_pro/VERSION` (builds `B1PRO/QC-IN_PROGRESS/v<ver>-candidate.keymap`)
 |`b1pro-v<ver>`
 |link:docs/flash/b1-pro.md[`docs/flash/b1-pro.md`]
 |===

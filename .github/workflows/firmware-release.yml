@@ -1,7 +1,7 @@
 # Build, package and release firmware when a board's version changes (GitHub Actions).
 # Mirror of .forgejo/workflows/firmware-release.yml; the build steps live in scripts/ci/.
 #   V1 Max: VIAL8_VERSION in firmware/qmk/v1_max_ansi_encoder/vial8/keymap.c -> tag v1max-v<ver>
-#   B1 Pro: keymaps/zmk/b1pro/VERSION                                         -> tag b1pro-v<ver>
+#   B1 Pro: firmware/zmk/b1_pro/VERSION                                         -> tag b1pro-v<ver>
 name: Firmware release
 
 on:
@@ -9,9 +9,9 @@ on:
     branches: [main]
     paths:
       - 'firmware/qmk/v1_max_ansi_encoder/vial8/**'
-      - 'keymaps/zmk/b1pro/VERSION'
-      - 'keymaps/zmk/b1pro/B1PRO/QC-IN_PROGRESS/*.keymap'
-      - 'keymaps/zmk/b1pro/patches/**'
+      - 'firmware/zmk/b1_pro/VERSION'
+      - 'firmware/zmk/b1_pro/B1PRO/QC-IN_PROGRESS/*.keymap'
+      - 'firmware/zmk/b1_pro/patches/**'
       - 'docs/flash/**'
       - 'scripts/ci/**'
       - '.github/workflows/firmware-release.yml'

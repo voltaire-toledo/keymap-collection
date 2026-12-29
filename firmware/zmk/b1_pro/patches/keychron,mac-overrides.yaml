@@ -1,0 +1,9 @@
+description: Sparse macOS replacements for shared bindings
+compatible: "keychron,mac-overrides"
+properties:
+  positions:
+    type: array
+    required: true
+  bindings:
+    type: phandle-array
+    required: true

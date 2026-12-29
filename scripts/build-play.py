@@ -139,7 +139,7 @@ Q["FIXED"].update({
 GUIDE = json.loads((ROOT / "scripts/keymap-guide.json").read_text(encoding="utf8"))
 MAC_OTHER = ("Hold Z or slash for symbols and F13–F24. In Mac mode the box-drawing, block and arrow keys "
              "and × type nothing; the other characters need the U.S. input source.")
-ZMK = ROOT / "keymaps/zmk/b1pro/B1PRO/releases/v0.24/v0.24-sync-layers.keymap"
+ZMK = ROOT / "firmware/zmk/b1_pro/B1PRO/releases/v0.24/v0.24-sync-layers.keymap"
 
 
 # Download versions are pinned separately from the map under development.

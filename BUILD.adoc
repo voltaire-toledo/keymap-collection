@@ -173,13 +173,13 @@ IMPORTANT: Test builds have a version like `0.15_b1`. They are experiments that 
 
 * *V1 Max, no code:* use https://get.vial.today/[Vial] on the keyboard itself. You do not need to rebuild.
 * *V1 Max, in the firmware:* see <<Change a V1 Max key in the firmware,the steps below>>.
-* *B1 Pro:* the layout is generated from `keymaps/zmk/b1pro/scripts/gen-keymap.py`. After editing it, raise the number in `keymaps/zmk/b1pro/VERSION` (for example `0.29_b1`), then generate the matching keymap file with Docker and build as above.
+* *B1 Pro:* the layout is generated from `firmware/zmk/b1_pro/scripts/gen-keymap.py`. After editing it, raise the number in `firmware/zmk/b1_pro/VERSION` (for example `0.29_b1`), then generate the matching keymap file with Docker and build as above.
 +
 [source,bash]
 ----
 docker run --rm -v "$PWD":/repo -w /repo python:3.12-slim \
-  python keymaps/zmk/b1pro/scripts/gen-keymap.py 0.29_b1 \
-  keymaps/zmk/b1pro/B1PRO/QC-IN_PROGRESS/v0.29_b1-candidate.keymap
+  python firmware/zmk/b1_pro/scripts/gen-keymap.py 0.29_b1 \
+  firmware/zmk/b1_pro/B1PRO/QC-IN_PROGRESS/v0.29_b1-candidate.keymap
 ----
 +
 In Windows PowerShell, replace `"$PWD"` with `"${PWD}"` and the backslash line ends with a backtick.
@@ -246,5 +246,5 @@ image::assets/readme/build-error-wrong-folder.png["Terminal showing: No such fil
 == Advanced paths
 
 * link:firmware/qmk/v1_max_ansi_encoder/vial8/BUILD-AND-FLASH.adoc[V1 Max manual build and flash]: the same build done step by step in WSL or Linux, with checks at every stage.
-* link:keymaps/zmk/b1pro/ZMK-BUILD-PROCESS-B1PRO.adoc[B1 Pro build reference]: what the B1 Pro build does and the pinned inputs.
+* link:firmware/zmk/b1_pro/ZMK-BUILD-PROCESS-B1PRO.adoc[B1 Pro build reference]: what the B1 Pro build does and the pinned inputs.
 * `scripts/ci/`: the scripts the build commands and the GitHub release workflow both use.
