@@ -37,10 +37,10 @@
 
 ## Old numbering
 
-**v0.1 series (2026-12-24 to 2026-12-28):** versioning briefly restarted at v0.1. The test builds `v0.1_b1` to `v0.1_b8` (V1 Max) and `v0.1_b1` to `v0.1_b5` (B1 Pro) are in the table above. On 2026-12-28 numbering continued from the published releases, V1 Max v0.13 and B1 Pro v0.27, as **V1 Max v0.14** and **B1 Pro v0.28**. Each contains everything from the v0.1 builds. Those files keep their names.
+**v0.1 series (2026-12-24 to 2026-12-28):** versioning briefly restarted at v0.1. The test builds `v0.1_b1` to `v0.1_b8` (V1 Max) and `v0.1_b1` to `v0.1_b5` (B1 Pro) are in the table above. The builds before the current versions are in `archive/` (see `archive/README.md`). On 2026-12-28 numbering continued from the published releases, V1 Max v0.13 and B1 Pro v0.27, as **V1 Max v0.14** and **B1 Pro v0.28**. Each contains everything from the v0.1 builds. Those files keep their names.
 
 **Before 2026-12-24:** no release was formally announced. These files keep their old names.
 
 - **B1 Pro:** last build `v0.27-candidate`; the site still downloads `v0.24`. The `v0.25.1`, `v0.25.6` and `v0.25.7` `.uf2` files are the same binary.
 - **B1 Pro, never built:** drafts `v0.28` to `v0.30`. They are older work; the number v0.28 now belongs to the build in the table above.
-- **V1 Max:** last build `v0.13`; the site still downloads `v0.7`. The earlier drafts `v0.14` and `v0.15` were never built; v0.14 is now the build in the table above.
+- **V1 Max:** last build before the restart was `v0.13`. The earlier drafts `v0.14` and `v0.15` were never built; v0.14 is now the build in the table above.
