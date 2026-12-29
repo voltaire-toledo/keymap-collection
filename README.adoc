@@ -119,7 +119,28 @@ The table describes the firmware shown in the current viewer. The pictured B1 Pr
 . Raise the version (`VIAL8_VERSION` in `keymap.c`, or `keymaps/zmk/b1pro/VERSION`) and commit to `main` in your fork. If your fork's Actions tab is off, enable it.
 . The *Firmware release* workflow builds the firmware and publishes it, with checksums, under your fork's Releases. Download it and follow the flash guide.
 
-*Build on your own computer.* Follow link:BUILDING.adoc[BUILDING.adoc]. It starts from a Mac or Windows 11 PC with nothing installed and ends with a firmware file for either board. Developers can also see link:firmware/qmk/v1_max_ansi_encoder/vial8/BUILD-AND-FLASH.md[`BUILD-AND-FLASH.md`] (V1 Max, manual) and link:keymaps/zmk/b1pro/ZMK-BUILD-PROCESS-B1PRO.adoc[`ZMK-BUILD-PROCESS-B1PRO.adoc`] (B1 Pro).
+*Build on your own computer.* Start with the <<Build the firmware yourself,build guide>> below.
+
+== Build the firmware yourself
+
+Start here if you want a firmware file you built from source. Pick the row that fits you.
+
+[cols="2,3"]
+|===
+|If you are... |Read
+
+|New to git, Docker, QMK, Vial or ZMK, on a Mac or Windows 11 PC
+|link:BUILD.adoc[*BUILD.adoc*]. It starts with nothing installed and ends with a firmware file for either keyboard, plus troubleshooting and common errors. It also shows how to change a key.
+
+|Building the V1 Max by hand (QMK and Vial, WSL or Linux), or flashing it
+|link:firmware/qmk/v1_max_ansi_encoder/vial8/BUILD-AND-FLASH.adoc[V1 Max manual build and flash]. Every stage has a check, and it has its own troubleshooting table.
+
+|Curious how the B1 Pro (ZMK) build works, or fixing a B1 Pro build error
+|link:keymaps/zmk/b1pro/ZMK-BUILD-PROCESS-B1PRO.adoc[B1 Pro build reference]. It lists the pinned inputs and the common ZMK build errors.
+
+|Only flashing a file you already have
+|The flash guides: link:docs/flash/v1-max.md[V1 Max] and link:docs/flash/b1-pro.md[B1 Pro].
+|===
 
 == Help with other keyboards
 
@@ -156,13 +177,9 @@ python scripts/build-readme-art.py
 |===
 |Path |What
 
-|`firmware/qmk/v1_max_ansi_encoder/vial8/` |Keychron V1 Max Vial firmware (current). Manual steps: `BUILD-AND-FLASH.md`.
-|`firmware/qmk/v1_max_ansi_encoder/qmk-overlay/` |Stock-QMK overlay used by `build-qmk.yml`.
-|`firmware/qmk/v1_max_ansi_encoder/archive/` |Older QMK lab docs and images.
+|`firmware/qmk/v1_max_ansi_encoder/vial8/` |Keychron V1 Max Vial firmware (current). Manual steps: `BUILD-AND-FLASH.adoc`.
 |`keymaps/zmk/b1pro/` |Keychron B1 Pro ZMK keymap and build process.
-|`keymaps/via/v1-max/` |Latest VIA layout backup.
-|`keymaps/kanata/` |Kanata software remaps (macOS, Ubuntu).
-|`docs/` |GitHub Pages site; `docs/notes/` holds planning notes.
+|`docs/` |GitHub Pages site and flash guides.
 |`scripts/` |`build.sh` and `build.ps1` build firmware in Docker; the rest generate the site and check HID output.
 |===
 ====

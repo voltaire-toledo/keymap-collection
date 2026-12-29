@@ -42,5 +42,5 @@
 **Before 2026-12-24:** no release was formally announced. These files keep their old names.
 
 - **B1 Pro:** last build `v0.27-candidate`; the site still downloads `v0.24`. The `v0.25.1`, `v0.25.6` and `v0.25.7` `.uf2` files are the same binary.
-- **B1 Pro, never built:** drafts `v0.28` to `v0.30` in `QC-IN_PROGRESS/legacy/`. They are older work; the number v0.28 now belongs to the build in the table above.
+- **B1 Pro, never built:** drafts `v0.28` to `v0.30`. They are older work; the number v0.28 now belongs to the build in the table above.
 - **V1 Max:** last build `v0.13`; the site still downloads `v0.7`. The earlier drafts `v0.14` and `v0.15` were never built; v0.14 is now the build in the table above.

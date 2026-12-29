@@ -1,0 +1,250 @@
+= Build the firmware yourself
+:toc: macro
+:toclevels: 2
+:icons: font
+:source-highlighter: highlight.js
+
+This guide takes you from a computer with nothing installed to a finished firmware file for your Keychron V1 Max or B1 Pro. You do not need to know git, QMK, Vial or ZMK. Every command is shown, and each step says what you should see.
+
+toc::[]
+
+== What you will do
+
+. Install two free programs: *Docker* (builds the firmware in a sealed box, so nothing else is installed on your computer) and *Git* (downloads this project).
+. Download this project.
+. Run one command for your keyboard.
+. Get a firmware file, ready to flash.
+
+*Time:* about 30 minutes the first time, mostly downloads. Later builds take a few minutes. +
+*You need:* an internet connection, about 15 GB of free disk space, 8 GB of memory, and permission to install programs (an administrator password on a Mac, or an administrator account on Windows).
+
+NOTE: A build only makes the file. It does not change your keyboard. Flashing is a separate step with its own guides, linked at the <<next,end of this page>>.
+
+== Words you will see
+
+[cols="1,3"]
+|===
+|Terminal |A window where you type commands. It is called *Terminal* on a Mac and *PowerShell* on Windows. You type a command and press Enter.
+|Repository |This project's folder of files, with its full history. Downloading it is called *cloning*.
+|Firmware |The program that runs inside the keyboard. Building it turns the source files here into one file you copy onto the keyboard.
+|QMK + Vial |The firmware system on the *V1 Max*. The result is a `.bin` file. Vial is the app for changing keys without rebuilding.
+|ZMK |The firmware system on the *B1 Pro*. The result is a `.uf2` file.
+|Docker |A program that runs the build tools in an isolated box.
+|===
+
+== Step 1: Pick your keyboard
+
+[cols="1,1,1"]
+|===
+| |Keychron V1 Max |Keychron B1 Pro
+|Firmware system |QMK + Vial |ZMK
+|Result |`.bin` file |`.uf2` file
+|Layout |ANSI with knob |ANSI (US)
+|===
+
+Check the model on the underside of the keyboard. These builds are only for the layouts above. Never flash them onto another model.
+
+== Step 2: Install Docker and Git
+
+=== On a Mac
+
+. *Find out your chip.* Click the Apple menu at the top left, then *About This Mac*. If it says *Chip: Apple M1* (or M2, M3, M4), you have an Apple chip. If it says *Processor: Intel*, you have an Intel Mac.
+. *Install Docker Desktop.* In Safari, go to https://www.docker.com/products/docker-desktop/ and download the version for your chip. Open the downloaded `.dmg` file, drag *Docker* into *Applications*, then open Docker from Applications. Click *Accept* on the license, enter your Mac password if asked, and skip the sign-in (you can continue without an account). Docker Desktop is free for personal use.
+. *Wait until Docker is running.* The whale icon in the menu bar stops moving, and the Docker window shows *Engine running* at the bottom left. Leave Docker open.
+. *Open Terminal.* Press `Command` + `Space`, type `Terminal`, press Enter.
+. *Install Git.* In Terminal, type this and press Enter:
++
+[source,bash]
+----
+git --version
+----
++
+A fresh Mac shows a box offering to install the *command line developer tools*. Click *Install*, accept the license, and wait for it to finish (it can take several minutes). Then run `git --version` again. It should print a version number such as `git version 2.39.5`.
+
+=== On Windows 11
+
+. *Open PowerShell as administrator.* Click Start, type `PowerShell`, right-click *Windows PowerShell*, and choose *Run as administrator*. Click *Yes*.
+. *Install Git and Docker.* Copy each line below into PowerShell and press Enter. Accept any agreement prompts by typing `Y` and pressing Enter.
++
+[source,powershell]
+----
+winget install --id Git.Git -e
+winget install --id Docker.DockerDesktop -e
+----
++
+Each one downloads and installs a program. Windows may ask permission with a *Yes/No* box. Choose *Yes*.
+. *Restart the computer* if Docker asks you to. Windows needs a restart to turn on its virtual machine support.
+. *Start Docker Desktop* from the Start menu. Click *Accept* on the license and skip the sign-in (you can continue without an account). Docker Desktop is free for personal use.
+. *Wait until Docker is running.* The Docker window shows *Engine running* at the bottom left. Leave Docker open.
+. *Open a new, normal PowerShell window* (close the administrator one first; Git is not available in windows that were open during its install). Click Start, type `PowerShell`, press Enter.
+. Check Git. Type this and press Enter. It should print a version number.
++
+[source,powershell]
+----
+git --version
+----
+
+TIP: If `winget` is not found, open the Microsoft Store, search for *App Installer* and update it, or download the installers from https://git-scm.com/downloads and https://www.docker.com/products/docker-desktop/ in your browser.
+
+== Step 3: Download this project
+
+In Terminal (Mac) or PowerShell (Windows), run these two commands one at a time. The first downloads the project into a new folder called `keymap-collection`. The second moves your terminal into that folder.
+
+[source,bash]
+----
+git clone https://github.com/voltaire-toledo/keymap-collection.git
+cd keymap-collection
+----
+
+The download is a few hundred megabytes. You should see lines ending in `done.`
+
+NOTE: No git? On the project's GitHub page, click the green *Code* button, then *Download ZIP*, and unzip it. Then open Terminal or PowerShell in the unzipped folder instead of running the two commands above.
+
+== Step 4: Build
+
+Make sure Docker Desktop is open and shows *Engine running*. Then run the command for your keyboard from inside the `keymap-collection` folder.
+
+[cols="1,2,2"]
+|===
+| |Mac |Windows (PowerShell)
+
+|*V1 Max*
+a|
+[source,bash]
+----
+bash scripts/build.sh v1max
+----
+a|
+[source,powershell]
+----
+powershell -ExecutionPolicy Bypass -File scripts\build.ps1 v1max
+----
+
+|*B1 Pro*
+a|
+[source,bash]
+----
+bash scripts/build.sh b1pro
+----
+a|
+[source,powershell]
+----
+powershell -ExecutionPolicy Bypass -File scripts\build.ps1 b1pro
+----
+|===
+
+The first build downloads the build tools (a few hundred megabytes) and takes 5 to 20 minutes. Lots of text scrolls past. That is normal. Do not close the window. When it works, the last lines look like this:
+
+----
+293eae0ed4aa680a...  keychron_v1_max_ansi_encoder_vial8-v0.14.bin
+
+Done. Your firmware is: build_output/keychron_v1_max_ansi_encoder_vial8-v0.14.bin
+----
+
+image::assets/readme/build-ok.png["Terminal showing a finished build: the checksum line and Done, your firmware is build_output/..."]
+
+The long string of letters and numbers is a *checksum*, a fingerprint of the file. It lets you confirm a file was not damaged or changed. The B1 Pro build gives the same checksum every time. The V1 Max build stores the build time inside the file, so its checksum is different on every build. That is normal.
+
+NOTE: On a Mac with an Apple chip, the B1 Pro build runs in Docker's emulation and is slower. If it is very slow, open Docker Desktop, go to *Settings > General*, and turn on *Use Rosetta for x86_64/amd64 emulation on Apple Silicon*.
+
+== Step 5: Find your firmware
+
+Your file is in a folder called `build_output` inside `keymap-collection`. Open it:
+
+[cols="1,2"]
+|===
+|Mac |`open build_output`
+|Windows |`explorer build_output`
+|===
+
+You will see the firmware file and a `.sha256` file holding its checksum. Keep both.
+
+[#next]
+== Step 6: Flash it
+
+Building does not change your keyboard. To install the file, follow the guide for your board. Back up your settings first, because a new version can reset them.
+
+* link:docs/flash/v1-max.md[Flash the V1 Max]
+* link:docs/flash/b1-pro.md[Flash the B1 Pro]
+
+IMPORTANT: Test builds have a version like `0.15_b1`. They are experiments that have not been tested on every keyboard. If something goes wrong, the flash guides explain how to go back to Keychron's stock firmware.
+
+== Change a key before you build
+
+* *V1 Max, no code:* use https://get.vial.today/[Vial] on the keyboard itself. You do not need to rebuild.
+* *V1 Max, in the firmware:* see <<Change a V1 Max key in the firmware,the steps below>>.
+* *B1 Pro:* the layout is generated from `keymaps/zmk/b1pro/scripts/gen-keymap.py`. After editing it, raise the number in `keymaps/zmk/b1pro/VERSION` (for example `0.29_b1`), then generate the matching keymap file with Docker and build as above.
++
+[source,bash]
+----
+docker run --rm -v "$PWD":/repo -w /repo python:3.12-slim \
+  python keymaps/zmk/b1pro/scripts/gen-keymap.py 0.29_b1 \
+  keymaps/zmk/b1pro/B1PRO/QC-IN_PROGRESS/v0.29_b1-candidate.keymap
+----
++
+In Windows PowerShell, replace `"$PWD"` with `"${PWD}"` and the backslash line ends with a backtick.
+
+Version rules are in link:VERSIONS.md[VERSIONS.md].
+
+=== Change a V1 Max key in the firmware
+
+You only need a text editor. Notepad, TextEdit or VS Code all work.
+
+. Open `firmware/qmk/v1_max_ansi_encoder/vial8/keymap.c`.
+. Find the layer you want to change. Each layer is a block that starts with a name in square brackets, such as `[BASE] = LAYOUT_ansi_82(`. The rows below it follow the physical keyboard, left to right, top to bottom.
+. Replace the key name you want to change. For example, to make the key in the top row's `KC_DEL` spot type Home instead, change `KC_DEL` to `KC_HOME`. Key names come from the https://docs.qmk.fm/keycodes[QMK keycode list]. Names such as `HM_A` or `TD_QUOT` are this project's own, defined near the top of the same file.
+. Raise the version, a few lines up: change `#define VIAL8_VERSION "0.14"` to something new such as `"0.15_b1"`. Press *Fn+V* on the keyboard later to confirm your build is the one running.
+. Raise `V3_DEFAULTS_MAGIC` (search for it in the same file) by one, for example from `0x5633000CUL` to `0x5633000DUL`. Without this, a keyboard that was flashed before keeps its old keymap saved in memory and ignores your change.
+. Save the file and build again with `bash scripts/build.sh v1max` (Mac) or the PowerShell command in step 4 (Windows).
+. Flash the new file from `build_output`. The first boot resets the keyboard's saved settings, so any edits you made in the Vial app are lost. Export a `.vil` backup from Vial first if you want to keep them.
+
+TIP: If you only want to move a few keys for yourself, the Vial app is faster. It changes keys on the keyboard directly and needs no build. Edit `keymap.c` when you want the change to be part of the firmware you share or keep in your fork.
+
+NOTE: If the build fails after your edit, the error names a line number in `keymap.c`. The usual cause is a missing comma or a misspelled key name. Undo the last change and try again.
+
+
+== Troubleshooting and common errors
+
+Two mistakes beginners often make look like this:
+
+image::assets/readme/build-error-no-board.png["Terminal showing the error: say which keyboard to build"]
+
+image::assets/readme/build-error-wrong-folder.png["Terminal showing: No such file or directory for scripts/build.sh"]
+
+[cols="2,3"]
+|===
+|What you see |What to do
+
+|`Docker is not installed` or `command not found: docker`
+|Finish <<Step 2: Install Docker and Git,step 2>>. On Windows, open a new PowerShell window after installing.
+
+|`Docker is installed but not running`
+|Open Docker Desktop and wait until it shows *Engine running*, then run the build again.
+
+|Windows: `running scripts is disabled on this system`
+|Use the full command from step 4, with `-ExecutionPolicy Bypass`. It only applies to that one command.
+
+|Windows: Docker says *WSL needs to be updated* or asks to enable virtualization
+|Run `wsl --update` in PowerShell and restart. If Docker still complains, virtualization may be off in the computer's BIOS/UEFI. Search your computer maker's name plus "enable virtualization".
+
+|`No such file or directory: scripts/build.sh` or `cannot find the path`
+|You are in the wrong folder. Run `cd keymap-collection` (or open the terminal in that folder), then try again.
+
+|`Cannot connect to the Docker daemon`
+|Docker is not running. See above.
+
+|The build stops while downloading, or shows `certificate` or `SSL` errors
+|A work or school network or security software may be blocking downloads. Try a home network. Do not turn off certificate checking.
+
+|`no space left on device`
+|Free up disk space. To clear old Docker data, run `docker system prune`, then build again.
+
+|Any other error
+|Run the build again; downloads sometimes fail once. If it still fails, open an issue at https://github.com/voltaire-toledo/keymap-collection/issues and paste the *first* error message in the output, not the last.
+|===
+
+== Advanced paths
+
+* link:firmware/qmk/v1_max_ansi_encoder/vial8/BUILD-AND-FLASH.adoc[V1 Max manual build and flash]: the same build done step by step in WSL or Linux, with checks at every stage.
+* link:keymaps/zmk/b1pro/ZMK-BUILD-PROCESS-B1PRO.adoc[B1 Pro build reference]: what the B1 Pro build does and the pinned inputs.
+* `scripts/ci/`: the scripts the build commands and the GitHub release workflow both use.
