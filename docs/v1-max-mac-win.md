@@ -6,7 +6,7 @@ Slide the switch on the back of the keyboard to **Mac** or **Win** to match your
 
 Try copying text. Select a word, hold **Space**, then tap **C**. The keyboard sends **Command + C** on Mac and **Ctrl + C** on Windows. If you press the physical Ctrl key yourself, it still sends Ctrl.
 
-These are the **vial8 v0.1_b7** defaults for the ANSI model with a knob. Earlier builds, including the v0.7 download, and your own Vial edits can differ. Each column shows the keys sent to the computer. What an app does with them can vary.
+These are the **vial8 v0.14** defaults for the ANSI model with a knob. Earlier builds, including the v0.7 download, and your own Vial edits can differ. Each column shows the keys sent to the computer. What an app does with them can vary.
 
 | Physical action | Mac | Windows |
 | --- | --- | --- |
@@ -45,4 +45,4 @@ The B1 Pro differs: its switch also swaps the F-row (media first on Mac), and it
 
 ## Swapping Alt and Win
 
-Use the rear Win/Mac switch. The former Fn + Win + Alt three-second swap was removed in v0.1_b1 because the switch replaces it.
+Use the rear Win/Mac switch. The former Fn + Win + Alt three-second swap was removed in v0.14 because the switch replaces it.

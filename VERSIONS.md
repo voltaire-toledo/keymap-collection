@@ -19,6 +19,8 @@
 
 | Board | Version | Built | SHA-256 | Tested |
 |---|---|---|---|---|
+| V1 Max | v0.14 | 2026-12-28 | `293eae0ed4aa680ab116696a693de255cd25f700e277a9be1ab45db7a11a9db6` | no |
+| B1 Pro | v0.28 | 2026-12-28 | `a42fc1d183bcab04cec2e7b03426df5e5f53fc7c692589c4a9555adee5cbc068` | no |
 | V1 Max | v0.1_b8 | 2026-12-28 | `b044b45a7fe4f9a18a3dba1eec340e41e3c7e509eee20d84aab70567fd552126` | no |
 | B1 Pro | v0.1_b5 | 2026-12-28 | `02d62b27aeaa6c959f3d98348fcaf276fc8b3c9436158b721d69970e1183a3d9` | no |
 | V1 Max | v0.1_b7 | 2026-12-26 | `439cecd2436c94baf71e70991e30ffe73b90785dfedab30ea1c8efbc7d6bc5f6` | no |
@@ -33,10 +35,12 @@
 | B1 Pro | v0.1_b1 | 2026-12-24 | `679bdb400a9caef66b39e4d2a37b4d9b1e9bca79bd2879f4f36129f13fd5a9c1` | partly: flash, Fn+V (USB), Fn layer, Symbols passed; changes requested |
 | V1 Max | v0.1_b1 | 2026-12-24 | `53fc2bc882f1cc5d60b1a493770f002988e85c81e357703a0d5671051f5b3ce5` | no |
 
-## Old numbering (before 2026-12-24)
+## Old numbering
 
-No release was formally announced. These files keep their old names.
+**v0.1 series (2026-12-24 to 2026-12-28):** versioning briefly restarted at v0.1. The test builds `v0.1_b1` to `v0.1_b8` (V1 Max) and `v0.1_b1` to `v0.1_b5` (B1 Pro) are in the table above. On 2026-12-28 numbering continued from the published releases, V1 Max v0.13 and B1 Pro v0.27, as **V1 Max v0.14** and **B1 Pro v0.28**. Each contains everything from the v0.1 builds. Those files keep their names.
+
+**Before 2026-12-24:** no release was formally announced. These files keep their old names.
 
 - **B1 Pro:** last build `v0.27-candidate`; the site still downloads `v0.24`. The `v0.25.1`, `v0.25.6` and `v0.25.7` `.uf2` files are the same binary.
-- **B1 Pro, never built:** `v0.28` to `v0.30`, kept in `QC-IN_PROGRESS/legacy/`.
-- **V1 Max:** last build `v0.13`; the site still downloads `v0.7`. `v0.14` and `v0.15` were never built.
+- **B1 Pro, never built:** drafts `v0.28` to `v0.30` in `QC-IN_PROGRESS/legacy/`. They are older work; the number v0.28 now belongs to the build in the table above.
+- **V1 Max:** last build `v0.13`; the site still downloads `v0.7`. The earlier drafts `v0.14` and `v0.15` were never built; v0.14 is now the build in the table above.

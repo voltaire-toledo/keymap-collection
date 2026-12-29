@@ -19,7 +19,7 @@
 #include QMK_KEYBOARD_H
 
 /* vial8 firmware version: v0.N_bM for test builds, v0.N for releases. See VERSIONS.md. */
-#define VIAL8_VERSION "0.1_b8"
+#define VIAL8_VERSION "0.14"
 #include "keychron_common.h"
 #include "qmk_settings.h"
 #include "dynamic_keymap.h"

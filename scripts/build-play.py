@@ -674,7 +674,7 @@ def release_history(meta):
         items.insert(0, dict(version="v0.26–v0.27", badge="Old numbering",
             notes="Earlier test builds. v0.27 was the last build before numbering restarted.", changelog=[]))
         items.insert(0, dict(version=B1_VERSION, badge="Candidate",
-            notes="Hardware checks pending. Numbering restarted at v0.1, so this is newer than the v0.24 download.",
+            notes="Hardware checks pending. Newer than the v0.24 download. Includes everything from the earlier v0.1 test builds.",
             changelog=["Function and Numpad share one layer, accessible with Fn or Caps.",
                        "Fn + Del sends Insert and Fn + X sends Win or Command + Shift + X.",
                        "Fn + V types keyboard and firmware details, including the serial number. It replaces the Windows graphics-driver shortcut.",
@@ -689,7 +689,7 @@ def release_history(meta):
                 row.update(badge="Old numbering", notes="Earlier test build with eight layers. Its changes are not all current.")
         items.insert(0, dict(
             version="v" + re.search(r'#define VIAL8_VERSION "([^"]+)"', Q["KEYMAP"].read_text(encoding="utf8"))[1], badge="Working source",
-            notes="Hardware checks pending. Numbering restarted at v0.1, so this is newer than the v0.7 download.",
+            notes="Hardware checks pending. Newer than the v0.7 download. Includes everything from the earlier v0.1 test builds.",
             changelog=["Seven layers. Function and Numpad share one, accessible with Fn or Caps; Fn + Caps locks it.",
                        "Hold Fn + Esc for 3 seconds to swap media and function keys. The choice survives new builds; a factory reset clears it.",
                        "Fn or Caps + V types firmware and keyboard information, including the serial number.",

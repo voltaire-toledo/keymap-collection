@@ -48,7 +48,7 @@ dfu-util -l
 
 You should see lines starting `Found DFU: [0483:df11]`. If the device is missing, verify Cable mode, try a different data cable or USB port, then repeat the Esc sequence. Disconnect any other DFU devices before flashing.
 
-On v0.1 test builds you can instead hold **Fn** and **minus** for 3 seconds. The v0.7 download may not have this.
+On v0.14 and later you can instead hold **Fn** and **minus** for 3 seconds. The v0.7 download may not have this.
 
 See [Keychron’s Esc procedure](https://www.keychron.com/pages/how-to-factory-reset-or-use-the-launcher-web-app-to-flash-firmware-for-your-keyboard) for the USB reconnect sequence.
 
@@ -67,7 +67,7 @@ The keyboard restarts and lights up within about 3 seconds.
 
 ## 6. Check it works
 
-1. Open <https://vial.rocks> in Chrome or Edge (or the Vial app) and pick the Keychron V1 Max. On v0.7 you should see **8 layer tabs** (v0.1 test builds show 7).
+1. Open <https://vial.rocks> in Chrome or Edge (or the Vial app) and pick the Keychron V1 Max. On v0.7 you should see **8 layer tabs** (v0.14 shows 7).
 2. Type a few words, turn the knob for volume, then hold **Fn** and turn it for RGB brightness.
 3. Check your OS selection on the [V1 Max keymap](../index.html#v1max). The preview can show a newer version than the download.
 

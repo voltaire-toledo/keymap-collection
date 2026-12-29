@@ -353,7 +353,7 @@ function mount({ schemaVersion, boards, defaultBoard, short, definitions, finish
     const sameVersion = device.firmware.endsWith(" " + download.version);
     $("mapVersion").textContent = sameVersion
       ? device.firmware
-      : device.firmware + " preview, awaiting hardware checks. The download is the older " + download.version + " (numbering restarted at v0.1) and differs from this preview.";
+      : device.firmware + " preview, awaiting hardware checks. The download is the older " + download.version + " and differs from this preview.";
     $("historyLink").hidden = !device.releases?.length;
     $("source").href = device.source;
     $("layers").replaceChildren();
