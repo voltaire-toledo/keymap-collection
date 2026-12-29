@@ -17,8 +17,8 @@
       "releases": [
         {
           "version": "v0.28",
-          "badge": "Candidate",
-          "notes": "Hardware checks pending. Newer than the v0.24 download. Includes everything from the earlier v0.1 test builds.",
+          "badge": "Latest release",
+          "notes": "Released 2026-12-29. Hardware checks pending. Includes the changes from every earlier test build.",
           "changelog": [
             "Function and Numpad share one layer, accessible with Fn or Caps.",
             "Fn + Del sends Insert and Fn + X sends Win or Command + Shift + X.",
@@ -27,41 +27,20 @@
             "Other layer characters sit on the same keys as the V1 Max. Windows needs Num Lock on; box drawing, blocks, arrows and × type nothing on Mac.",
             "Base layer: double-tap ' or Shift+' types the pair and puts the cursor between them. Double-tap window 200 ms; a single tap now types after that pause.",
             "Function-row preferences are saved separately for Mac and Windows.",
-            "No Vial: changing keys means building new firmware."
-          ]
-        },
-        {
-          "version": "v0.26–v0.27",
-          "badge": "Old numbering",
-          "notes": "Earlier test builds. v0.27 was the last build before numbering restarted.",
-          "changelog": []
-        },
-        {
-          "version": "v0.25.8",
-          "badge": "Old numbering",
-          "notes": "Earlier test build with separate platform layers.",
-          "changelog": [
+            "No Vial: changing keys means building new firmware.",
             "Fn tap dances and layer indicators."
           ]
         },
         {
-          "version": "v0.25.1",
-          "badge": "Superseded",
-          "notes": "Earlier test build.",
+          "version": "v0.25",
+          "badge": "Recalled",
+          "notes": "Recalled due to timing sensitivities. Use v0.24.",
           "changelog": []
         },
         {
-          "version": "v0.25",
-          "badge": "Recalled",
-          "notes": "Recalled on 2026-09-12 due to timing sensitivities; superseded by v0.25.1.",
-          "changelog": [
-            "Recalled due to timing issues. Use v0.24."
-          ]
-        },
-        {
           "version": "v0.24",
-          "badge": "Active",
-          "notes": "Current stable production firmware with passed hardware QC.",
+          "badge": "Hardware checked",
+          "notes": "The version available from the download button.",
           "changelog": [
             "**Status:** Hardware QC PASSED on 2026-08-11. Active stable keymap release.",
             "**Mac Function-Row Swap:** F1–F12 moved to Fn layer; Mac media and brightness controls placed on Base layer.",
@@ -7628,8 +7607,8 @@
       "releases": [
         {
           "version": "v0.14",
-          "badge": "Working source",
-          "notes": "Hardware checks pending. Newer than the v0.7 download. Includes everything from the earlier v0.1 test builds.",
+          "badge": "Latest release",
+          "notes": "Released 2026-12-29. Hardware checks pending. Includes the changes from every earlier test build.",
           "changelog": [
             "Seven layers. Function and Numpad share one, accessible with Fn or Caps; Fn + Caps locks it.",
             "Hold Fn + Esc for 3 seconds to swap media and function keys. The choice survives new builds; a factory reset clears it.",
@@ -7639,7 +7618,9 @@
             "Fn + Del sends Insert, the key right of Space is AltGr, and Fn + PrtSc / Ins send Pause / Scroll Lock.",
             "Other layer types common characters; in Mac mode box drawing, blocks, arrows and × type nothing.",
             "The Fn + Win + Alt swap is gone; use the rear switch.",
-            "A newly installed build reloads the default keymap, replacing Vial edits. Save a .vil copy first."
+            "A newly installed build reloads the default keymap, replacing Vial edits. Save a .vil copy first.",
+            "NoMods pauses while Function is held. Hold Z and P on Windows to repeat a horizontal line.",
+            "Home-row mods: Ctrl, Win, Alt and Shift on A S D F and J K L ;, with Chordal Hold, Flow Tap 150 ms and tapping term 200 ms."
           ]
         },
         {
@@ -7649,33 +7630,6 @@
           "changelog": [
             "The Mac position swaps Alt and Win and adapts firmware shortcuts for Command.",
             "Layer indicators stay available in either position."
-          ]
-        },
-        {
-          "version": "v0.8",
-          "badge": "Old numbering",
-          "notes": "Earlier test build with eight layers. Its changes are not all current.",
-          "changelog": [
-            "NoMods pauses while Function is held. Hold Z and P on Windows to repeat a horizontal line.",
-            "**Layers:** 0 Base, 1 Fn, 2 Numpad, 3 Nav, 4 Symbols, 5 Other, 6 NoMods, 7 Spare.",
-            "**Fn:** ↑←↓→ = PgUp/Home/PgDn/End, Enter = GUI+Shift+X; lights only on Esc, Caps, BT1-3, QWER, J/Z, B and arrows.",
-            "**Numpad:** Esc returns to Base; F1-F12 send F13-F24.",
-            "**Home-row mods:** CGAS (Ctrl/Win/Alt/Shift), Chordal Hold, Flow Tap 150 ms, tapping term 200 ms.",
-            "**Alt/GUI swap:** Fn+Win+Alt held 3 s; the active GUI key glows 5 s.",
-            "**Mac/Win switch:** Mac swaps Alt/GUI and sends Ctrl shortcuts (copy, paste, zoom, close…) as Cmd; layer lights always on.",
-            "**Symbols:** bracket tap-dances on J K L , . (tap open, Shift close, double-tap pair); O/P = -/=.",
-            "**Lighting:** per-key layer colours; default Solid Reactive Cross, teal, 60% brightness, 75% speed; Cycle effects, Digital Rain and Jellybean removed.",
-            "**Other layer:** Alt-code symbols and box drawing; Shift+F21-F24 for AutoHotkey rounded corners."
-          ]
-        },
-        {
-          "version": "Rev 1",
-          "badge": "Pending QC",
-          "notes": "Candidate built for STM32; hardware QC pending.",
-          "changelog": [
-            "Candidate Identity: Keychron V1 Max ANSI Encoder (Keymap - 12 Layers).",
-            "Target Unit: Keychron V1 Max (STM32 DFU).",
-            "Artwork & layout pending asset permissions."
           ]
         }
       ],

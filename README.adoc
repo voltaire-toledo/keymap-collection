@@ -20,11 +20,11 @@ a|image::assets/readme/layers.webp["V1 Max layers, top to bottom: Base, Function
 a|image::assets/readme/layers-b1pro.webp["B1 Pro layers, top to bottom: Base, Function, Numpad, Navigation, Symbols and Other. ZMK powered",link=https://keymaps.voltol.com]
 
 |*Keychron V1 Max*, v0.11 site preview
-|*Keychron B1 Pro*, v0.26 screenshot. The current viewer shows the v0.28 candidate.
+|*Keychron B1 Pro*, v0.26 screenshot. The current viewer shows v0.28.
 |===
 
 [.text-center]
-Screenshots from the live site. Keyboard artwork © Keychron, used with permission.
+Screenshots from the live site. Keyboard artwork © Keychron.
 
 == Why I made this
 

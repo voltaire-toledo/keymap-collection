@@ -656,25 +656,30 @@ def qmk_layers(ref, text):
         yield dict(id=name, name=label, desc=desc, keys=keys, encoder=encoder)
 
 
+# Only versions that were released to the public appear in the history. Notes from test builds
+# that never shipped are folded into the release that followed them.
+NEVER_RELEASED = {"v0.25.1", "vial8-0.8", "rev1"}
+CARRIED = {
+    "b1pro": ["Fn tap dances and layer indicators."],
+    "v1max": ["NoMods pauses while Function is held. Hold Z and P on Windows to repeat a horizontal line.",
+              "Home-row mods: Ctrl, Win, Alt and Shift on A S D F and J K L ;, with Chordal Hold, Flow Tap 150 ms and tapping term 200 ms."],
+}
+
+
 def release_history(meta):
     items = []
     for release in meta["releases"]:
+        if release["id"] in NEVER_RELEASED:
+            continue
         row = {k: release[k] for k in ("version", "badge", "notes", "changelog")}
-        if release["id"] == "vial8-0.8":
-            row.update(version="v0.8", notes="Hardware checks pending. The first boot reloads the keymap because layer numbers changed.")
-            row["changelog"] = ["NoMods pauses while Function is held. Hold Z and P on Windows to repeat a horizontal line."] + [line for line in row["changelog"] if "SHA-256" not in line]
-        if release["id"] == "v0.25.1":
-            row.update(badge="Superseded", notes="Earlier test build.", changelog=[])
         if release["id"] == "v0.25":
-            row["changelog"] = ["Recalled due to timing issues. Use v0.24."]
+            row.update(notes="Recalled due to timing sensitivities. Use v0.24.", changelog=[])
+        if release["id"] == "v0.24":
+            row.update(badge="Hardware checked", notes="The version available from the download button.")
         items.append(row)
     if meta["id"] == "b1pro":
-        items.insert(0, dict(version="v0.25.8", badge="Old numbering",
-            notes="Earlier test build with separate platform layers.", changelog=["Fn tap dances and layer indicators."]))
-        items.insert(0, dict(version="v0.26–v0.27", badge="Old numbering",
-            notes="Earlier test builds. v0.27 was the last build before numbering restarted.", changelog=[]))
-        items.insert(0, dict(version=B1_VERSION, badge="Candidate",
-            notes="Hardware checks pending. Newer than the v0.24 download. Includes everything from the earlier v0.1 test builds.",
+        items.insert(0, dict(version=B1_VERSION, badge="Latest release",
+            notes="Released 2026-12-29. Hardware checks pending. Includes the changes from every earlier test build.",
             changelog=["Function and Numpad share one layer, accessible with Fn or Caps.",
                        "Fn + Del sends Insert and Fn + X sends Win or Command + Shift + X.",
                        "Fn + V types keyboard and firmware details, including the serial number. It replaces the Windows graphics-driver shortcut.",
@@ -682,14 +687,11 @@ def release_history(meta):
                        "Other layer characters sit on the same keys as the V1 Max. Windows needs Num Lock on; box drawing, blocks, arrows and × type nothing on Mac.",
                        "Base layer: double-tap ' or Shift+' types the pair and puts the cursor between them. Double-tap window 200 ms; a single tap now types after that pause.",
                        "Function-row preferences are saved separately for Mac and Windows.",
-                       "No Vial: changing keys means building new firmware."]))
+                       "No Vial: changing keys means building new firmware."] + CARRIED["b1pro"]))
     if meta["id"] == "v1max":
-        for row in items:
-            if row["version"] == "v0.8":
-                row.update(badge="Old numbering", notes="Earlier test build with eight layers. Its changes are not all current.")
         items.insert(0, dict(
-            version="v" + re.search(r'#define VIAL8_VERSION "([^"]+)"', Q["KEYMAP"].read_text(encoding="utf8"))[1], badge="Working source",
-            notes="Hardware checks pending. Newer than the v0.7 download. Includes everything from the earlier v0.1 test builds.",
+            version="v" + re.search(r'#define VIAL8_VERSION "([^"]+)"', Q["KEYMAP"].read_text(encoding="utf8"))[1], badge="Latest release",
+            notes="Released 2026-12-29. Hardware checks pending. Includes the changes from every earlier test build.",
             changelog=["Seven layers. Function and Numpad share one, accessible with Fn or Caps; Fn + Caps locks it.",
                        "Hold Fn + Esc for 3 seconds to swap media and function keys. The choice survives new builds; a factory reset clears it.",
                        "Fn or Caps + V types firmware and keyboard information, including the serial number.",
@@ -698,7 +700,7 @@ def release_history(meta):
                        "Fn + Del sends Insert, the key right of Space is AltGr, and Fn + PrtSc / Ins send Pause / Scroll Lock.",
                        "Other layer types common characters; in Mac mode box drawing, blocks, arrows and × type nothing.",
                        "The Fn + Win + Alt swap is gone; use the rear switch.",
-                       "A newly installed build reloads the default keymap, replacing Vial edits. Save a .vil copy first."],
+                       "A newly installed build reloads the default keymap, replacing Vial edits. Save a .vil copy first."] + CARRIED["v1max"],
         ))
         items.insert(1, dict(
             version="v0.7", badge="Hardware checked",
