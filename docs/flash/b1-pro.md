@@ -24,13 +24,15 @@ The SHA-256 for the site's v0.24 file is `9641b7660f258ac49cd420ffa64490ee35462b
 
 ![Rear view of the B1 Pro. The connection switch is centered on Cable and the system switch is set to Win.](img/b1pro-0-switches.svg)
 
-1. Move the three-position switch to **Cable**, the middle position. The Off marking means the keyboard turns off in this position when unplugged.
-2. Move the two-position switch to **Win**, even if you use a Mac. You can switch it back after the update.
+1. Move the three-position switch to **Cable**, the middle position. The Off marking means the keyboard turns off in this position when unplugged. This is the known-good setting. Update mode has also been reached from the **BT** and **2.4G** positions, so if Cable is not possible, the timing in step 3 matters more than the switch.
+2. Move the two-position switch to **Win**, even if you use a Mac. You can switch it back after the update. The Mac position also reaches update mode.
 3. Connect the keyboard directly to your computer with the USB-C data cable. Close Keychron Launcher if it is open. Confirm that you can type over USB.
 
 ## 3. Open the keyboard's update drive
 
 ![B1 Pro keyboard with Fn and the minus key between 0 and equals highlighted. Hold both for three seconds.](img/b1pro-1-bootloader.svg)
+
+**Timing matters.** Start this within a couple of seconds of plugging the USB cable in. If the keyboard has been plugged in for a while, holding the keys can still turn the indicator blue, but the keyboard returns to normal by itself after about two seconds and the drive never stays. If that happens, unplug the cable, plug it back in, and press the keys straight away.
 
 1. Hold **Fn** next to the arrow keys.
 2. While holding Fn, press and hold the **minus** key between **0** and **=** on the number row.
@@ -58,7 +60,7 @@ Look for a removable drive called **NRF52BOOT**. This is the keyboard in update 
 | What happened | What to check |
 |---|---|
 | The keyboard charges but will not type over USB | Try another known data cable and a direct USB port. Check the Cable position. |
-| NRF52BOOT never appears | Check Win and Cable. Reconnect, then hold Fn and the number-row minus together for three seconds. Check your file manager even if no window opens. |
+| NRF52BOOT never appears, or the blue light goes out after a moment | Unplug the cable, plug it in again, and hold Fn and the number-row minus right away (within about two seconds of plugging in). Holding the keys after the keyboard has been plugged in for a while makes it return to normal on its own. Check Win and Cable. Check your file manager even if no window opens. |
 | The computer asks to format the drive | Cancel. Recheck the drive name and cable. Never format the keyboard. |
 | The copy failed | Wait for transfer activity to stop. Reconnect, enter update mode again and retry with a verified file. |
 | The keys behave differently | Check the rear OS switch and the downloaded version. A preview can show changes from a newer build. |

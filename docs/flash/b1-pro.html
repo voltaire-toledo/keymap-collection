@@ -45,12 +45,13 @@
 <h2 id="2-set-both-rear-switches">2. Set both rear switches</h2>
 <p><img src="img/b1pro-0-switches.svg" alt="Rear view of the B1 Pro. The connection switch is centered on Cable and the system switch is set to Win." /></p>
 <ol type="1">
-<li>Move the three-position switch to <strong>Cable</strong>, the middle position. The Off marking means the keyboard turns off in this position when unplugged.</li>
-<li>Move the two-position switch to <strong>Win</strong>, even if you use a Mac. You can switch it back after the update.</li>
+<li>Move the three-position switch to <strong>Cable</strong>, the middle position. The Off marking means the keyboard turns off in this position when unplugged. This is the known-good setting. Update mode has also been reached from the <strong>BT</strong> and <strong>2.4G</strong> positions, so if Cable is not possible, the timing in step 3 matters more than the switch.</li>
+<li>Move the two-position switch to <strong>Win</strong>, even if you use a Mac. You can switch it back after the update. The Mac position also reaches update mode.</li>
 <li>Connect the keyboard directly to your computer with the USB-C data cable. Close Keychron Launcher if it is open. Confirm that you can type over USB.</li>
 </ol>
 <h2 id="3-open-the-keyboards-update-drive">3. Open the keyboard's update drive</h2>
 <p><img src="img/b1pro-1-bootloader.svg" alt="B1 Pro keyboard with Fn and the minus key between 0 and equals highlighted. Hold both for three seconds." /></p>
+<p><strong>Timing matters.</strong> Start this within a couple of seconds of plugging the USB cable in. If the keyboard has been plugged in for a while, holding the keys can still turn the indicator blue, but the keyboard returns to normal by itself after about two seconds and the drive never stays. If that happens, unplug the cable, plug it back in, and press the keys straight away.</p>
 <ol type="1">
 <li>Hold <strong>Fn</strong> next to the arrow keys.</li>
 <li>While holding Fn, press and hold the <strong>minus</strong> key between <strong>0</strong> and <strong>=</strong> on the number row.</li>
@@ -85,8 +86,8 @@
 <td>Try another known data cable and a direct USB port. Check the Cable position.</td>
 </tr>
 <tr>
-<td>NRF52BOOT never appears</td>
-<td>Check Win and Cable. Reconnect, then hold Fn and the number-row minus together for three seconds. Check your file manager even if no window opens.</td>
+<td>NRF52BOOT never appears, or the blue light goes out after a moment</td>
+<td>Unplug the cable, plug it in again, and hold Fn and the number-row minus right away (within about two seconds of plugging in). Holding the keys after the keyboard has been plugged in for a while makes it return to normal on its own. Check Win and Cable. Check your file manager even if no window opens.</td>
 </tr>
 <tr>
 <td>The computer asks to format the drive</td>

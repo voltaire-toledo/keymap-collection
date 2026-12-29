@@ -12,8 +12,11 @@
 <h1 id="flash-the-keychron-v1-max-qmk--vial-vial8">Flash the Keychron V1 Max (QMK + Vial, vial8)</h1>
 <p>For the <strong>ANSI V1 Max with the knob</strong>. Other boards (ISO, JIS, no knob, plain V1) need different firmware: don't use this file.</p>
 <p>Allow about ten minutes. Use a USB-C data cable connected directly to your computer. All keycaps stay in place.</p>
+<blockquote>
+<p><strong>Which firmware?</strong> The site's download button gives the v0.7 build, which has been checked on hardware. A build you make yourself from this repository (v0.14 or later, see <a href="https://github.com/voltaire-toledo/keymap-collection/blob/main/BUILD.adoc">BUILD.adoc</a>) has <strong>not</strong> been tested on hardware yet. Use it only if you are comfortable going back to Keychron's firmware (see the end of this guide).</p>
+</blockquote>
 <h2 id="1-download-and-check-the-firmware">1. Download and check the firmware</h2>
-<p>Choose <strong>Download firmware</strong> on the <a href="../index.html#v1max">V1 Max keymap</a>. The example below uses the <a href="../play/downloads/keychron_v1_max_ansi_encoder_vial8-v0.7.bin">v0.7 ANSI knob build</a>. For another release, substitute its filename and verify the checksum against that release.</p>
+<p>Choose <strong>Download firmware</strong> on the <a href="../index.html#v1max">V1 Max keymap</a>. The example below uses the <a href="../play/downloads/keychron_v1_max_ansi_encoder_vial8-v0.7.bin">v0.7 ANSI knob build</a>. For another file, such as one you built yourself or a GitHub release, substitute its filename everywhere below and check it against the <code>.sha256</code> or <code>SHA256SUMS</code> file that came with it.</p>
 <p>In PowerShell, open the download folder and run</p>
 <pre class="powershell"><code>Get-FileHash .\keychron_v1_max_ansi_encoder_vial8-v0.7.bin -Algorithm SHA256</code></pre>
 <p>On macOS use <code>shasum -a 256</code> or on Linux use <code>sha256sum</code> followed by the filename. The site's v0.7 file should match <code>186fae2727b5b3c1a24f43e5514711ebbf29c005bd22c8654a8e6bbcec56ab02</code>. Stop if it differs.</p>
@@ -28,11 +31,11 @@
 <tbody>
 <tr>
 <td>Windows</td>
-<td><code>scoop install dfu-util</code> (or <code>winget install --scope user dfu-util</code>)</td>
+<td><code>winget install --scope user dfu-util</code>. <a href="https://learn.microsoft.com/windows/package-manager/winget/">winget</a> is built into Windows 11. If you prefer <a href="https://scoop.sh/">Scoop</a>, run <code>scoop install dfu-util</code></td>
 </tr>
 <tr>
 <td>macOS</td>
-<td><code>brew install dfu-util</code></td>
+<td><code>brew install dfu-util</code>. This needs <a href="https://brew.sh/">Homebrew</a>; its home page has the one-line installer</td>
 </tr>
 <tr>
 <td>Linux</td>
@@ -40,8 +43,10 @@
 </tr>
 </tbody>
 </table>
+<p>Close and reopen your terminal, then run <code>dfu-util --version</code> to confirm it installed.</p>
+<p><strong>Windows only, if <code>dfu-util -l</code> later shows nothing or says <code>Cannot open DFU device</code>:</strong> the keyboard's bootloader needs the WinUSB driver. Download <a href="https://zadig.akeo.ie/">Zadig</a>, put the keyboard in bootloader mode (step 4), open Zadig, choose <strong>Options &gt; List All Devices</strong>, select <strong>STM32 BOOTLOADER</strong>, set the driver to <strong>WinUSB</strong>, and click <strong>Install Driver</strong>. This changes the driver for that one device only.</p>
 <h2 id="3-back-up-your-vial-layout">3. Back up your Vial layout</h2>
-<p>The first boot of a new version can reset the stored keymap. In Vial, use <strong>File → Save current layout</strong> to keep a <code>.vil</code> copy. Don't load an older <code>.vil</code> into a newer version if the release notes say the layers moved. Test builds numbered v0.1 and later reload the default keymap when first installed, and have seven layers instead of v0.7's eight.</p>
+<p>The first boot of a new version can reset the stored keymap. If your keyboard already runs Vial firmware, open Vial and use <strong>File → Save current layout</strong> to keep a <code>.vil</code> copy. A keyboard still on Keychron's stock firmware has no Vial layout to save, so skip this step. Don't load an older <code>.vil</code> into a newer version if the release notes say the layers moved. Test builds numbered v0.1 and later reload the default keymap when first installed, and have seven layers instead of v0.7's eight.</p>
 <h2 id="4-put-the-keyboard-into-bootloader-mode">4. Put the keyboard into bootloader mode</h2>
 <blockquote>
 <p><strong>Warning:</strong> Fn+J+Z is a factory reset, not a way into bootloader mode. Holding it for 3 seconds erases your Vial key changes and macros, resets lighting and wireless pairing, and turns permissive hold and chordal hold off until you unplug and replug the keyboard. To flash firmware, hold Esc while plugging in the cable.</p>
@@ -56,26 +61,39 @@
 <p>The keyboard may stay dark. Verify that the computer sees the bootloader before continuing.</p>
 <pre class="powershell"><code>dfu-util -l</code></pre>
 <p>You should see lines starting <code>Found DFU: [0483:df11]</code>. If the device is missing, verify Cable mode, try a different data cable or USB port, then repeat the Esc sequence. Disconnect any other DFU devices before flashing.</p>
-<p>On v0.1 test builds you can instead hold <strong>Fn</strong> and <strong>minus</strong> for 3 seconds. The v0.7 download may not have this.</p>
+<p>On v0.14 and later you can instead hold <strong>Fn</strong> and <strong>minus</strong> for 3 seconds. The v0.7 download may not have this.</p>
 <p>See <a href="https://www.keychron.com/pages/how-to-factory-reset-or-use-the-launcher-web-app-to-flash-firmware-for-your-keyboard">Keychron’s Esc procedure</a> for the USB reconnect sequence.</p>
 <h2 id="5-flash">5. Flash</h2>
-<pre class="powershell"><code>dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D keychron_v1_max_ansi_encoder_vial8-v0.7.bin</code></pre>
+<p>Open a terminal in the folder that holds the file. If you built it yourself, that is the <code>build_output</code> folder inside the project folder.</p>
+<pre class="powershell"><code># Windows PowerShell (adjust the path to where you cloned the project)
+cd $HOME\keymap-collection\build_output
+dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D keychron_v1_max_ansi_encoder_vial8-v0.14.bin</code></pre>
+<pre class="bash"><code># macOS or Linux
+cd ~/keymap-collection/build_output
+dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D keychron_v1_max_ansi_encoder_vial8-v0.14.bin</code></pre>
+<p>For the site's download, run the same command from your Downloads folder with <code>keychron_v1_max_ansi_encoder_vial8-v0.7.bin</code>.</p>
 <p>Expect <code>File downloaded successfully</code>.</p>
 <div class="warning">
 <div class="title">
 <p>Warning</p>
 </div>
-<p>A <code>Device's firmware is corrupt</code> message near the start is normal. <strong>Don't unplug during <code>Download</code></strong>; if it happens, go back to step 4 and flash again. The bootloader is in ROM, so the keyboard can always be recovered this way.</p>
+<p>A <code>Device's firmware is corrupt</code> message near the start is normal. <strong>Don't unplug during <code>Download</code></strong>; if it happens, go back to step 4 and flash again. The bootloader sits in protected memory that this process does not write, so a failed flash can normally be fixed by repeating step 4 and flashing again. If the keyboard never enters bootloader mode, contact Keychron support.</p>
 </div>
 <p>The keyboard restarts and lights up within about 3 seconds.</p>
 <h2 id="6-check-it-works">6. Check it works</h2>
 <ol type="1">
-<li>Open <a href="https://vial.rocks">https://vial.rocks</a> in Chrome or Edge (or the Vial app) and pick the Keychron V1 Max. On v0.7 you should see <strong>8 layer tabs</strong> (v0.1 test builds show 7).</li>
+<li>Open <a href="https://vial.rocks">https://vial.rocks</a> in Chrome or Edge (or install the <a href="https://get.vial.today/">Vial desktop app</a>) and pick the Keychron V1 Max. Safari cannot talk to keyboards this way, so on a Mac use the desktop app or Chrome. On v0.7 you should see <strong>8 layer tabs</strong> (v0.14 shows 7).</li>
 <li>Type a few words, turn the knob for volume, then hold <strong>Fn</strong> and turn it for RGB brightness.</li>
 <li>Check your OS selection on the <a href="../index.html#v1max">V1 Max keymap</a>. The preview can show a newer version than the download.</li>
 </ol>
 <h2 id="go-back-to-stock-firmware">Go back to stock firmware</h2>
-<p>Download Keychron's V1 Max firmware from keychron.com and flash it the same way (steps 4–5), or use a stock backup made with: <code>dfu-util -d 0483:df11 -a 0 -s 0x08000000:262144 -U stock-backup.bin</code></p>
+<p>Keychron publishes the original firmware on its <a href="https://www.keychron.com/pages/firmware-and-json-files-of-the-keychron-qmk-v-and-v-max-series-keyboards">V1 and V Max firmware page</a>. For the ANSI V1 Max with knob, use <em>Download V1 Max Knob Version ANSI Firmware</em>, or this direct link: <a href="https://cdn.shopify.com/s/files/1/0059/0630/1017/files/v1_max_ansi_encoder_v1.1.1_2504301037.bin?v=1746612974"><code>v1_max_ansi_encoder_v1.1.1_2504301037.bin</code></a>.</p>
+<ol type="1">
+<li>Download the file and check it. On the day this guide was checked (2026-12-29), its SHA-256 was <code>0727fdce9af4dfeaaa099e6a8a0c44d30da113ce770ac4bcc15c9e502c444498</code> (104,172 bytes). Keychron may publish a newer file later, so a different hash on a newer version is not a problem. Always take the file for the ANSI layout with knob.</li>
+<li>Put the keyboard in bootloader mode (step 4) and flash the file the same way as step 5, with the Keychron file after <code>-D</code>.</li>
+</ol>
+<p>Keychron also describes its own methods (Launcher web app, QMK Toolbox) in <a href="https://www.keychron.com/pages/how-to-factory-reset-or-use-the-launcher-web-app-to-flash-firmware-for-your-keyboard">this guide</a>.</p>
+<p>To keep a copy of the firmware that is on your keyboard <em>before</em> you replace it, put it in bootloader mode and run <code>dfu-util -d 0483:df11 -a 0 -s 0x08000000:262144 -U stock-backup.bin</code>. The file should be exactly 262,144 bytes.</p>
 
   </main>
 </body>
