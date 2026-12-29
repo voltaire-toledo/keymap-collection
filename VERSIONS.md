@@ -19,6 +19,8 @@
 
 | Board | Version | Built | SHA-256 | Tested |
 |---|---|---|---|---|
+| V1 Max | v0.1_b8 | 2026-12-28 | `b044b45a7fe4f9a18a3dba1eec340e41e3c7e509eee20d84aab70567fd552126` | no |
+| B1 Pro | v0.1_b5 | 2026-12-28 | `02d62b27aeaa6c959f3d98348fcaf276fc8b3c9436158b721d69970e1183a3d9` | no |
 | V1 Max | v0.1_b7 | 2026-12-26 | `439cecd2436c94baf71e70991e30ffe73b90785dfedab30ea1c8efbc7d6bc5f6` | no |
 | V1 Max | v0.1_b6 | 2026-12-26 | `818a6bf6c43c0342c2136f65dd0ffeae4cc4cfca91d52d81018bd4005d0e0f36` | no |
 | V1 Max | v0.1_b5 | 2026-12-24 | `eac78832314f92c80ed1d914d24373f0715e0fb75b73aa709b69cfbf0ffce407` | no |

@@ -46,6 +46,7 @@ CUSTOM = {
     "TD_TAG":   ("</ >", "Tap </ · Shift+tap > · double-tap </> with cursor before >"),
     "TD_COPY":  ("Copy", "Tap-dance: 1× Ctrl+C · 2× Ctrl+Shift+C"),
     "TD_PASTE": ("Paste", "Tap-dance: 1× Ctrl+V · 2× Ctrl+Shift+V · 3× Win+V"),
+    "TD_QUOT":  ("'", "Tap ' · Shift+tap \" · double-tap '' or \"\" with cursor inside"),
     "M_ARROW":  ("=>", "Macro: types =>"),
     "M_ANGLE":  ("<", "Tap to type <. Hold Shift and tap to type >."),
 }

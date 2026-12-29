@@ -6,11 +6,12 @@
 
 | Board | Stack | Working Source | Checked-in Builds (newest first) | Published Site Download |
 |---|---|---|---|---|
-| **Keychron V1 Max** (ANSI Encoder) | QMK + Vial (`vial8`) | `v0.1_b7` (`VIAL8_VERSION` in `keymap.c`) | `v0.1_b7`, not yet tested | `v0.7`, old numbering |
-| **Keychron B1 Pro** | ZMK | `v0.1_b4` (`keymaps/zmk/b1pro/VERSION`) | `v0.1_b4-candidate`, not yet tested | `v0.24`, old numbering |
+| **Keychron V1 Max** (ANSI Encoder) | QMK + Vial (`vial8`) | `v0.1_b8` (`VIAL8_VERSION` in `keymap.c`) | `v0.1_b8`, not yet tested | `v0.7`, old numbering |
+| **Keychron B1 Pro** | ZMK | `v0.1_b5` (`keymaps/zmk/b1pro/VERSION`) | `v0.1_b5-candidate`, not yet tested | `v0.24`, old numbering |
 
 ## Unreleased
 
+- V1 Max v0.1_b8 and B1 Pro v0.1_b5 (built 2026-12-28, not yet tested; the V1 Max reloads its default keymap on first boot): on Base, double-tap ' types '' and double-tap Shift+' types "", each leaving the cursor between the two characters. Window 200 ms, so a single tap types after that pause. Ctrl/Alt/GUI + ' stays a plain key; NoMods keeps the plain quote. The site shows both and no longer links to the old classic site.
 - Site accuracy pass: corrects V1 Max Mac-mode modifiers, shortcuts and rounded-corner keys; bracket descriptions; the B1 Pro Num Lock requirement and Fn+V; adds missing feature cards, download-versus-preview caveats and older-firmware notes on the classic and inspector pages.
 - V1 Max v0.1_b7: the green Caps light also works with the backlight off.
 - V1 Max v0.1_b6: the Caps key LED is green while Caps Lock or Caps Word is on. It reloads the default keymap on first boot.

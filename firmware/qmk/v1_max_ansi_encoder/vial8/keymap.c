@@ -19,7 +19,7 @@
 #include QMK_KEYBOARD_H
 
 /* vial8 firmware version: v0.N_bM for test builds, v0.N for releases. See VERSIONS.md. */
-#define VIAL8_VERSION "0.1_b7"
+#define VIAL8_VERSION "0.1_b8"
 #include "keychron_common.h"
 #include "qmk_settings.h"
 #include "dynamic_keymap.h"
@@ -61,6 +61,7 @@ enum custom_keycodes {
     FN_LOCK, /* Fn+Caps: lock the Fn/numpad layer on; Caps again unlocks */
     BOOT_H,  /* Fn+-: hold 3 s for the bootloader */
     M_ANGLE, /* Symbols comma: < on tap, > with Shift */
+    TD_QUOT, /* Base quote: tap = ' (or " with Shift), double-tap = pair with the cursor inside */
 };
 
 /* Alt + numpad code; a second code is the Shift (double-line) version. */
@@ -120,7 +121,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         ESC_CAP,  KC_F1,    KC_F2,    KC_F3,    KC_F4,    KC_F5,    KC_F6,    KC_F7,    KC_F8,    KC_F9,    KC_F10,   KC_F11,   KC_F12,   KC_DEL,             KC_MUTE,
         KC_GRV,   KC_1,     KC_2,     KC_3,     KC_4,     KC_5,     KC_6,     KC_7,     KC_8,     KC_9,     KC_0,     KC_MINS,  KC_EQL,   KC_BSPC,            KC_PSCR,
         TAB_HYP,  KC_Q,     KC_W,     KC_E,     KC_R,     KC_T,     KC_Y,     KC_U,     KC_I,     KC_O,     KC_P,     KC_LBRC,  KC_RBRC,  KC_BSLS,            KC_INS,
-        CAPS_NM,  HM_A,     HM_S,     HM_D,     HM_F,     G_SYM,    H_SYM,    HM_J,     HM_K,     HM_L,     HM_SCLN,  KC_QUOT,            KC_ENT,             KC_F17,
+        CAPS_NM,  HM_A,     HM_S,     HM_D,     HM_F,     G_SYM,    H_SYM,    HM_J,     HM_K,     HM_L,     HM_SCLN,  TD_QUOT,            KC_ENT,             KC_F17,
         KC_LSFT,            Z_OTH,    KC_X,     KC_C,     KC_V,     KC_B,     KC_N,     KC_M,     KC_COMM,  KC_DOT,   SL_OTH,             KC_RSFT,  KC_UP,
         KC_LCTL,  KC_LGUI,  KC_LALT,                                SPC_NAV,                                KC_RALT,  FN_KEY,   KC_RCTL,  KC_LEFT,  KC_DOWN,  KC_RGHT),
 
@@ -223,10 +224,11 @@ static void send_altcode(const char *digits) {
  * Copy/Paste: 1 / 2 / 3 taps. All resolve after DANCE_TERM or on another key. */
 #define DANCE_TERM 200     /* Copy/Paste */
 #define SYM_DANCE_TERM 275 /* Symbols brackets and tag */
-static uint16_t dance_term(uint16_t kc) { return (kc == TD_COPY || kc == TD_PASTE) ? DANCE_TERM : SYM_DANCE_TERM; }
+static uint16_t dance_term(uint16_t kc) { return (kc == TD_COPY || kc == TD_PASTE || kc == TD_QUOT) ? DANCE_TERM : SYM_DANCE_TERM; }
 static uint16_t dance_kc;
 static uint8_t  dance_n;
 static uint16_t dance_timer;
+static bool     quot_shift; /* Shift was held on the latest TD_QUOT tap */
 
 static void bracket(uint16_t kc, uint8_t what) { /* 0 open, 1 close, 2 pair */
     static const char *const s[][3] = {
@@ -284,6 +286,15 @@ static void dance_flush(void) {
     if (kc <= TD_TAG) { bracket(kc, n >= 2 ? 2 : 0); return; }
     if (kc >= TDC_PAREN && kc <= TDC_ANGLE) { bracket(kc - TDC_PAREN + TD_PAREN, n >= 2 ? 2 : 1); return; }
     switch (kc) {
+        case TD_QUOT: {
+            uint8_t mods = get_mods();
+            clear_mods();
+            clear_oneshot_mods();
+            if (n >= 2) { send_string(quot_shift ? "\"\"" : "''"); tap_code(KC_LEFT); }
+            else tap_code16(quot_shift ? S(KC_QUOT) : KC_QUOT);
+            set_mods(mods);
+            break;
+        }
         case TD_COPY:  tap_code16(plat_kc(n == 1 ? C(KC_C) : C(S(KC_C)))); break;
         case TD_PASTE: tap_code16(plat_kc(n == 1 ? C(KC_V) : n == 2 ? C(S(KC_V)) : G(KC_V))); break;
     }
@@ -560,6 +571,12 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         bracket(keycode, 1);
         return false;
     }
+    if (keycode == TD_QUOT) {
+        if ((get_mods() | get_oneshot_mods()) & ~MOD_MASK_SHIFT) { dance_flush(); tap_code(KC_QUOT); return false; } /* Ctrl/Alt/GUI + ' stays a plain key */
+        quot_shift = (get_mods() | get_oneshot_mods()) & MOD_MASK_SHIFT;
+        dance_press(TD_QUOT);
+        return false;
+    }
     if ((keycode >= TD_PAREN && keycode <= TD_PASTE) || (keycode >= TDC_PAREN && keycode <= TDC_ANGLE)) {
         dance_press(keycode);
         return false;
@@ -632,7 +649,7 @@ void housekeeping_task_user(void) {
 }
 
 /* ---------- Vial defaults (applied once after an EEPROM reset) ---------- */
-#define V3_DEFAULTS_MAGIC 0x5633000BUL /* bump every build: a new build wipes Vial settings */ /* internal reset value, NOT the version (see VIAL8_VERSION); bump to reload keymap + settings */
+#define V3_DEFAULTS_MAGIC 0x5633000CUL /* bump every build: a new build wipes Vial settings */ /* internal reset value, NOT the version (see VIAL8_VERSION); bump to reload keymap + settings */
 void keyboard_post_init_user(void) {
     uint32_t stored = eeconfig_read_user();
     frow_media = (stored & FROW_BIT) != 0;

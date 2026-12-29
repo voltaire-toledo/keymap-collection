@@ -6,7 +6,7 @@
       "id": "b1pro",
       "name": "B1 Pro",
       "source": "https://github.com/voltaire-toledo/Keychron-B1-Pro-Custom-Keymap",
-      "firmware": "ZMK · v0.1_b4",
+      "firmware": "ZMK · v0.1_b5",
       "download": {
         "version": "v0.24",
         "filename": "v0.24-sync-layers.uf2",
@@ -16,7 +16,7 @@
       "flashGuide": "flash/b1-pro.html",
       "releases": [
         {
-          "version": "v0.1_b4",
+          "version": "v0.1_b5",
           "badge": "Candidate",
           "notes": "Hardware checks pending. Numbering restarted at v0.1, so this is newer than the v0.24 download.",
           "changelog": [
@@ -25,6 +25,7 @@
             "Fn + V types keyboard and firmware details, including the serial number. It replaces the Windows graphics-driver shortcut.",
             "A S D F and J K L ; type < [ { ( and ( { [ < (Shift closes, double-tap types the pair, hold is the modifier). Double-tap window 275 ms.",
             "Other layer characters sit on the same keys as the V1 Max. Windows needs Num Lock on; box drawing, blocks, arrows and × type nothing on Mac.",
+            "Base layer: double-tap ' or Shift+' types the pair and puts the cursor between them. Double-tap window 200 ms; a single tap now types after that pause.",
             "Function-row preferences are saved separately for Mac and Windows.",
             "No Vial: changing keys means building new firmware."
           ]
@@ -1598,9 +1599,10 @@
                 },
                 {
                   "t": "'",
-                  "h": "",
                   "sh": "\"",
-                  "src": "&kp SQT"
+                  "n": "Tap to type `'`. Hold Shift and tap to type `\"`. A single tap types after a 200 ms pause or when you press the next key.",
+                  "doubleTap": "Double-tap to type `''` then `←` so the cursor is ready for you to type between the two quotes. Hold Shift and double-tap to do the same with `\"\"`. Base layer only.",
+                  "src": "&quote_key"
                 },
                 {
                   "t": "Enter",
@@ -3532,8 +3534,9 @@
                   "src": "&kp SEMI"
                 },
                 {
-                  "trans": true,
-                  "src": "&trans"
+                  "t": "'",
+                  "sh": "\"",
+                  "src": "&kp SQT"
                 },
                 {
                   "trans": true,
@@ -4467,9 +4470,10 @@
                 },
                 {
                   "t": "'",
-                  "h": "",
                   "sh": "\"",
-                  "src": "&kp SQT"
+                  "n": "Tap to type `'`. Hold Shift and tap to type `\"`. A single tap types after a 200 ms pause or when you press the next key.",
+                  "doubleTap": "Double-tap to type `''` then `←` so the cursor is ready for you to type between the two quotes. Hold Shift and double-tap to do the same with `\"\"`. Base layer only.",
+                  "src": "&quote_key"
                 },
                 {
                   "t": "Enter",
@@ -6946,8 +6950,9 @@
                   "src": "&kp SEMI"
                 },
                 {
-                  "trans": true,
-                  "src": "&trans"
+                  "t": "'",
+                  "sh": "\"",
+                  "src": "&kp SQT"
                 },
                 {
                   "trans": true,
@@ -7612,7 +7617,7 @@
       "id": "v1max",
       "name": "V1 Max",
       "source": "https://github.com/voltaire-toledo/VT-QMK-V1Max",
-      "firmware": "QMK + Vial · v0.1_b7",
+      "firmware": "QMK + Vial · v0.1_b8",
       "download": {
         "version": "v0.7",
         "filename": "keychron_v1_max_ansi_encoder_vial8-v0.7.bin",
@@ -7622,7 +7627,7 @@
       "flashGuide": "flash/v1-max.html",
       "releases": [
         {
-          "version": "v0.1_b7",
+          "version": "v0.1_b8",
           "badge": "Working source",
           "notes": "Hardware checks pending. Numbering restarted at v0.1, so this is newer than the v0.7 download.",
           "changelog": [
@@ -7630,6 +7635,7 @@
             "Hold Fn + Esc for 3 seconds to swap media and function keys. The choice survives new builds; a factory reset clears it.",
             "Fn or Caps + V types firmware and keyboard information, including the serial number.",
             "A S D F and J K L ; type brackets (Shift closes, double-tap types the pair). Double-tap window 275 ms.",
+            "Base layer: double-tap ' or Shift+' types the pair and puts the cursor between them. Double-tap window 200 ms; a single tap now types after that pause.",
             "Fn + Del sends Insert, the key right of Space is AltGr, and Fn + PrtSc / Ins send Pause / Scroll Lock.",
             "Other layer types common characters; in Mac mode box drawing, blocks, arrows and × type nothing.",
             "The Fn + Win + Alt swap is gone; use the rear switch.",
@@ -9355,11 +9361,12 @@
                   "n": "Tap to invoke the `KC_SCLN` keycode. Hold for the Right Control (`KC_RCTL`) modifier."
                 },
                 {
-                  "src": "KC_QUOT",
+                  "src": "TD_QUOT",
                   "t": "'",
                   "h": "",
-                  "n": "Tap to invoke the `KC_QUOT` keycode.",
-                  "sh": "\""
+                  "n": "Tap to type `'`. Hold Shift and tap to type `\"`. A single tap types after a 200 ms pause or when you press the next key.",
+                  "sh": "\"",
+                  "doubleTap": "Double-tap to type `''` then `←` so the cursor is ready for you to type between the two quotes. Hold Shift and double-tap to do the same with `\"\"`. Base layer only."
                 },
                 {
                   "src": "KC_ENT",
@@ -13694,11 +13701,12 @@
                   "n": "Tap to invoke the `KC_SCLN` keycode. Hold for the Right Control (`KC_RCTL`) modifier."
                 },
                 {
-                  "src": "KC_QUOT",
+                  "src": "TD_QUOT",
                   "t": "'",
                   "h": "",
-                  "n": "Tap to invoke the `KC_QUOT` keycode.",
-                  "sh": "\""
+                  "n": "Tap to type `'`. Hold Shift and tap to type `\"`. A single tap types after a 200 ms pause or when you press the next key.",
+                  "sh": "\"",
+                  "doubleTap": "Double-tap to type `''` then `←` so the cursor is ready for you to type between the two quotes. Hold Shift and double-tap to do the same with `\"\"`. Base layer only."
                 },
                 {
                   "src": "KC_ENT",

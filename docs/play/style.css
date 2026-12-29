@@ -361,7 +361,11 @@ footer {
   font-size: 15px;
 }
 #appearance {
-  margin-top: 12px;
+  justify-content: center;
+  margin-top: 0;
+}
+#appearance[hidden] {
+  display: none;
 }
 #features {
   justify-content: space-between;
@@ -594,7 +598,7 @@ footer {
   #finish {
     order: 3;
     width: 100%;
-    text-align: right;
+    text-align: center;
     font-size: 13px;
   }
 }

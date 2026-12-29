@@ -289,7 +289,7 @@ function mount({ schemaVersion, boards, defaultBoard, short, definitions, finish
     const [width, height] = device.size;
     document.body.dataset.board = device.id;
     const fixed = device.positions.some((p) => p.capTone);
-    $("colors").hidden = $("finish").hidden = fixed;
+    $("appearance").hidden = $("colors").hidden = $("finish").hidden = fixed;
     document.body.dataset.finish = fixed ? "" : $("finish").textContent;
     if ($("os").dataset.device !== device.id) {
       const choices = [...device.profiles].sort((a, b) =>
@@ -454,7 +454,6 @@ function mount({ schemaVersion, boards, defaultBoard, short, definitions, finish
     if (anchor && location.hash !== "#" + anchor && /^https?:$/.test(location.protocol)) {
       history.replaceState(null, "", "#" + anchor);
     }
-    $("legacy").hash = anchor?.replace(/^v1_mac_/, "v1_") || "";
     const box = hasVariants(current);
     const shifted = box && (physical || sticky);
     $("shift").hidden = !box;

@@ -56,6 +56,14 @@ SYMBOL_DANCES = {
 }
 
 
+QUOTE_DANCE = dict(
+    t="'", sh='"',
+    n="Tap to type `'`. Hold Shift and tap to type `\"`. A single tap types after a 200 ms pause or when you press the next key.",
+    doubleTap="Double-tap to type `''` then `←` so the cursor is ready for you to type between the two quotes. "
+              "Hold Shift and double-tap to do the same with `\"\"`. Base layer only.",
+)
+
+
 def symbol_dance_details(code):
     tap, note, pair = SYMBOL_DANCES[code]
     keys_to_type = "".join(f"`{char}`" for char in pair)
@@ -241,6 +249,8 @@ def zmk_layers(ref, platform, alt_codes):
         **{f"&ht_bt_{i} 0 0": dict(t=f"BT {i+1}", n="Tap to reconnect. Hold for 4 seconds to pair.") for i in range(3)},
         "&out OUT_BAT": dict(t="Battery", glyph="battery", n="Hold to show the battery level."),
         "&uc LG(LC(LS(B)))": dict(t="Display", n="Send Win + Ctrl + Shift + B to restart the graphics driver."),
+        "&quote_key": dict(QUOTE_DANCE),
+        "&kp SQT": dict(t="'", sh='"'),
         "&sym_comma": dict(t="<", sh=">", n="Tap to type `<`. Hold Shift and tap to type `>`."),
         **{src: symbol_dance_details(code) for src, code in {
             "&sym_hold_angle_brackets LCTRL 0": "S_A",
@@ -605,6 +615,8 @@ def qmk_layers(ref, text):
                 cell["sh"] = Q["SHIFTED"][t]
             if src in SYMBOL_DANCES:
                 cell.update(symbol_dance_details(src))
+            if src == "TD_QUOT":
+                cell.update(QUOTE_DANCE)
             if name == "OTHER" and t in OTHER_CHARACTER_USES:
                 tap_code, shift_code = alt_codes.get(src, ("", ""))
                 cell["characters"] = [other_character(t, tap_code)]
@@ -668,6 +680,7 @@ def release_history(meta):
                        "Fn + V types keyboard and firmware details, including the serial number. It replaces the Windows graphics-driver shortcut.",
                        "A S D F and J K L ; type < [ { ( and ( { [ < (Shift closes, double-tap types the pair, hold is the modifier). Double-tap window 275 ms.",
                        "Other layer characters sit on the same keys as the V1 Max. Windows needs Num Lock on; box drawing, blocks, arrows and × type nothing on Mac.",
+                       "Base layer: double-tap ' or Shift+' types the pair and puts the cursor between them. Double-tap window 200 ms; a single tap now types after that pause.",
                        "Function-row preferences are saved separately for Mac and Windows.",
                        "No Vial: changing keys means building new firmware."]))
     if meta["id"] == "v1max":
@@ -681,6 +694,7 @@ def release_history(meta):
                        "Hold Fn + Esc for 3 seconds to swap media and function keys. The choice survives new builds; a factory reset clears it.",
                        "Fn or Caps + V types firmware and keyboard information, including the serial number.",
                        "A S D F and J K L ; type brackets (Shift closes, double-tap types the pair). Double-tap window 275 ms.",
+                       "Base layer: double-tap ' or Shift+' types the pair and puts the cursor between them. Double-tap window 200 ms; a single tap now types after that pause.",
                        "Fn + Del sends Insert, the key right of Space is AltGr, and Fn + PrtSc / Ins send Pause / Scroll Lock.",
                        "Other layer types common characters; in Mac mode box drawing, blocks, arrows and × type nothing.",
                        "The Fn + Win + Alt swap is gone; use the rear switch.",
@@ -863,8 +877,7 @@ def write_preview(payload):
     )
     (ROOT / "design").mkdir(exist_ok=True)
     (ROOT / "design/preview.html").write_text(
-        html.replace('href="legacy.html"', 'href="../docs/legacy.html"')
-        .replace('href="v1max/index.html"', 'href="../docs/v1max/index.html"'),
+        html,
         encoding="utf8",
     )
 
