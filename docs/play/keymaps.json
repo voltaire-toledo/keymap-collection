@@ -18,7 +18,7 @@
         {
           "version": "v0.28",
           "badge": "Latest release",
-          "notes": "Released 2026-12-29. Hardware checks pending. Includes the changes from every earlier test build.",
+          "notes": "Released 2026-12-29. The quote double-tap was checked on hardware. Includes the changes from every earlier test build.",
           "changelog": [
             "Function and Numpad share one layer, accessible with Fn or Caps.",
             "Fn + Del sends Insert and Fn + X sends Win or Command + Shift + X.",
@@ -7608,7 +7608,7 @@
         {
           "version": "v0.14",
           "badge": "Latest release",
-          "notes": "Released 2026-12-29. Hardware checks pending. Includes the changes from every earlier test build.",
+          "notes": "Released 2026-12-29. The quote double-tap was checked on hardware. Includes the changes from every earlier test build.",
           "changelog": [
             "Seven layers. Function and Numpad share one, accessible with Fn or Caps; Fn + Caps locks it.",
             "Hold Fn + Esc for 3 seconds to swap media and function keys. The choice survives new builds; a factory reset clears it.",

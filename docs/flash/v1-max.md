@@ -4,7 +4,7 @@ For the **ANSI V1 Max with the knob**. Other boards (ISO, JIS, no knob, plain V1
 
 Allow about ten minutes. Use a USB-C data cable connected directly to your computer. All keycaps stay in place.
 
-> **Which firmware?** The site's download button gives the v0.7 build, which has been checked on hardware. A build you make yourself from this repository (v0.14 or later, see [BUILD.adoc](https://github.com/voltaire-toledo/keymap-collection/blob/main/BUILD.adoc)) has **not** been tested on hardware yet. Use it only if you are comfortable going back to Keychron's firmware (see the end of this guide).
+> **Which firmware?** The site's download button gives the v0.7 build, which has been checked on hardware. A build you make yourself from this repository (v0.14 or later, see [BUILD.adoc](https://github.com/voltaire-toledo/keymap-collection/blob/main/BUILD.adoc)) has only had its quote double-tap checked on hardware so far. Use it only if you are comfortable going back to Keychron's firmware (see the end of this guide).
 
 ## 1. Download and check the firmware
 

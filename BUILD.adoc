@@ -161,7 +161,7 @@ Your file is in a folder called `build_output` inside `keymap-collection`. Open 
 
 You will see the firmware file and a `.sha256` file holding its checksum. Keep both.
 
-WARNING: Firmware you build here has *not* been tested on a keyboard. The checked releases are the ones on the project's download buttons (V1 Max v0.7, B1 Pro v0.24). The current source builds are V1 Max v0.14 and B1 Pro v0.28. Make sure you can go back to Keychron's firmware before you flash one. Both flash guides end with that.
+WARNING: Firmware you build here is only lightly tested. The current source (V1 Max v0.14, B1 Pro v0.28) has had its quote double-tap checked on hardware, but nothing else has been re-checked since v0.7 and v0.24, the releases on the project's download buttons. Make sure you can go back to Keychron's firmware before you flash one. Both flash guides end with that.
 
 [#next]
 == Step 6: Flash it

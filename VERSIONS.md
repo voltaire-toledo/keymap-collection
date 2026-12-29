@@ -19,8 +19,8 @@
 
 | Board | Version | Built | SHA-256 | Tested |
 |---|---|---|---|---|
-| V1 Max | v0.14 | 2026-12-28 | `293eae0ed4aa680ab116696a693de255cd25f700e277a9be1ab45db7a11a9db6` | no |
-| B1 Pro | v0.28 | 2026-12-28 | `a42fc1d183bcab04cec2e7b03426df5e5f53fc7c692589c4a9555adee5cbc068` | no |
+| V1 Max | v0.14 | 2026-12-28 | `293eae0ed4aa680ab116696a693de255cd25f700e277a9be1ab45db7a11a9db6` | yes, quote double-tap, 2026-12-29 (flashed the CI release build, `07a0e669…`) |
+| B1 Pro | v0.28 | 2026-12-28 | `a42fc1d183bcab04cec2e7b03426df5e5f53fc7c692589c4a9555adee5cbc068` | yes, quote double-tap, 2026-12-29 (flashed the release build, same hash) |
 | V1 Max | v0.1_b8 | 2026-12-28 | `b044b45a7fe4f9a18a3dba1eec340e41e3c7e509eee20d84aab70567fd552126` | no |
 | B1 Pro | v0.1_b5 | 2026-12-28 | `02d62b27aeaa6c959f3d98348fcaf276fc8b3c9436158b721d69970e1183a3d9` | no |
 | V1 Max | v0.1_b7 | 2026-12-26 | `439cecd2436c94baf71e70991e30ffe73b90785dfedab30ea1c8efbc7d6bc5f6` | no |

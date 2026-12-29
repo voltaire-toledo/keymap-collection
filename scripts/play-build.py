@@ -679,7 +679,7 @@ def release_history(meta):
         items.append(row)
     if meta["id"] == "b1pro":
         items.insert(0, dict(version=B1_VERSION, badge="Latest release",
-            notes="Released 2026-12-29. Hardware checks pending. Includes the changes from every earlier test build.",
+            notes="Released 2026-12-29. The quote double-tap was checked on hardware. Includes the changes from every earlier test build.",
             changelog=["Function and Numpad share one layer, accessible with Fn or Caps.",
                        "Fn + Del sends Insert and Fn + X sends Win or Command + Shift + X.",
                        "Fn + V types keyboard and firmware details, including the serial number. It replaces the Windows graphics-driver shortcut.",
@@ -691,7 +691,7 @@ def release_history(meta):
     if meta["id"] == "v1max":
         items.insert(0, dict(
             version="v" + re.search(r'#define VIAL8_VERSION "([^"]+)"', Q["KEYMAP"].read_text(encoding="utf8"))[1], badge="Latest release",
-            notes="Released 2026-12-29. Hardware checks pending. Includes the changes from every earlier test build.",
+            notes="Released 2026-12-29. The quote double-tap was checked on hardware. Includes the changes from every earlier test build.",
             changelog=["Seven layers. Function and Numpad share one, accessible with Fn or Caps; Fn + Caps locks it.",
                        "Hold Fn + Esc for 3 seconds to swap media and function keys. The choice survives new builds; a factory reset clears it.",
                        "Fn or Caps + V types firmware and keyboard information, including the serial number.",
