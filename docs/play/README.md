@@ -1,7 +1,7 @@
 # Keymaps site
 
 Serve docs and open / for the main site. The former /play/ address redirects there. Open design/preview.html directly for the offline build. The entry template is docs/index.html. Keep docs/js/config and docs/js/layers for the exporter and classic site at /legacy.html.
-Run `python scripts/build-play.py` from the repo root with Python 3.10+ and Node 22.13+ to refresh both outputs.
+Run `python scripts/play-build.py` from the repo root with Python 3.10+ and Node 22.13+ to refresh both outputs.
 
 ## Data
 
